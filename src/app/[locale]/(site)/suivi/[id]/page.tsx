@@ -1,5 +1,6 @@
-import { asc, desc, eq } from "drizzle-orm";
-import { CheckCircle2 } from "lucide-react";
+import { asc, desc, eq, inArray } from "drizzle-orm";
+import { CheckCircle2, FileText, Pencil, Upload, Eye } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { OrderTimeline } from "@/components/orders/order-timeline";
@@ -7,7 +8,7 @@ import { StatusBadge } from "@/components/orders/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { db } from "@/db";
-import { orderItems, orderStatusHistory, payments } from "@/db/schema";
+import { orderItems, orderStatusHistory, payments, proofs } from "@/db/schema";
 import { Link } from "@/i18n/navigation";
 import { lt } from "@/lib/i18n-text";
 import { money } from "@/lib/money";
@@ -32,6 +33,12 @@ export default async function TrackingPage({ params, searchParams }: PageProps<"
     db.select().from(orderStatusHistory).where(eq(orderStatusHistory.orderId, order.id)).orderBy(asc(orderStatusHistory.createdAt)),
     db.select().from(payments).where(eq(payments.orderId, order.id)).orderBy(desc(payments.createdAt)),
   ]);
+  const itemIds = items.map((i) => i.id);
+  const proofRows = itemIds.length
+    ? await db.select({ id: proofs.id, itemId: proofs.orderItemId, version: proofs.version }).from(proofs).where(inArray(proofs.orderItemId, itemIds)).orderBy(desc(proofs.version))
+    : [];
+  const latestProof = new Map<string, { id: string; version: number }>();
+  for (const p of proofRows) if (!latestProof.has(p.itemId)) latestProof.set(p.itemId, p);
   const deposit = pays.find((p) => p.type === "deposit");
   const depositOpen = deposit && ["pending", "rejected"].includes(deposit.status) && order.status !== "cancelled";
 
@@ -49,7 +56,15 @@ export default async function TrackingPage({ params, searchParams }: PageProps<"
           <h1 className="text-2xl font-bold">{t("tracking.title", { number: order.number })}</h1>
           <p className="text-sm text-muted-foreground">{t("tracking.placedOn", { date: f.dateTime(order.createdAt, { dateStyle: "long" }) })}</p>
         </div>
-        <StatusBadge status={order.status} />
+        <div className="flex items-center gap-2">
+          <StatusBadge status={order.status} />
+          <Button asChild size="sm" variant="ghost">
+            <Link href={`/suivi/${order.id}/facture${q}`}>
+              <FileText className="size-4" aria-hidden />
+              {t("design.invoice")}
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <section className="rounded-xl border p-4">
@@ -65,6 +80,41 @@ export default async function TrackingPage({ params, searchParams }: PageProps<"
               </div>
               {it.options.length > 0 && (
                 <div className="text-xs text-muted-foreground">{it.options.map((o) => lt(o.label, locale)).join(" · ")}</div>
+              )}
+              {it.designStatus !== "not_required" && (
+                <div className="mt-2 flex flex-wrap items-center gap-2">
+                  <Badge variant={it.designStatus === "proof_sent" ? "default" : "secondary"}>
+                    {it.designMode === "own_file" && it.designStatus === "awaiting_brief"
+                      ? t("design.awaitingFile")
+                      : it.designMode === "own_file" && it.designStatus === "in_design"
+                        ? t("design.fileUnderReview")
+                        : t(`design.itemStatus.${it.designStatus}`)}
+                  </Badge>
+                  {order.status !== "cancelled" && it.designStatus !== "approved" && it.designMode === "we_design" && (
+                    <Button asChild size="sm" variant={it.designStatus === "awaiting_brief" ? "default" : "outline"}>
+                      <Link href={`/suivi/${order.id}/brief/${it.id}${q}`}>
+                        <Pencil className="size-3.5" aria-hidden />
+                        {t("tracking.completeBrief")}
+                      </Link>
+                    </Button>
+                  )}
+                  {order.status !== "cancelled" && it.designStatus !== "approved" && it.designMode === "own_file" && (
+                    <Button asChild size="sm" variant={it.designStatus === "awaiting_brief" ? "default" : "outline"}>
+                      <Link href={`/suivi/${order.id}/brief/${it.id}${q}`}>
+                        <Upload className="size-3.5" aria-hidden />
+                        {t("tracking.uploadFile")}
+                      </Link>
+                    </Button>
+                  )}
+                  {latestProof.get(it.id) && (
+                    <Button asChild size="sm" variant={it.designStatus === "proof_sent" ? "default" : "outline"}>
+                      <Link href={`/suivi/${order.id}/epreuve/${latestProof.get(it.id)!.id}${q}`}>
+                        <Eye className="size-3.5" aria-hidden />
+                        {t("design.viewProof")} · v{latestProof.get(it.id)!.version}
+                      </Link>
+                    </Button>
+                  )}
+                </div>
               )}
             </li>
           ))}

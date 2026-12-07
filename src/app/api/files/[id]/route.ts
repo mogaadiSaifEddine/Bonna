@@ -44,7 +44,11 @@ export async function GET(request: Request, ctx: RouteContext<"/api/files/[id]">
       "Cache-Control":
         upload.visibility === "public" ? "public, max-age=31536000, immutable" : "private, max-age=300",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
+      // Sandbox everything except PDFs (browsers' PDF viewers refuse sandboxed documents).
+      "Content-Security-Policy":
+        file.contentType === "application/pdf"
+          ? "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'"
+          : "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; sandbox",
     },
   });
 }

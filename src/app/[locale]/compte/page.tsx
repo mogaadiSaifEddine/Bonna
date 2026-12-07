@@ -4,7 +4,7 @@ import { SignOutButton } from "@/components/layout/sign-out-button";
 import { StatusBadge } from "@/components/orders/status-badge";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
-import { redirect } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import { isStaff, requireUser } from "@/lib/auth/session";
 import { money } from "@/lib/money";
 import { getClientForUser } from "@/server/clients";
@@ -40,12 +40,14 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
         ) : (
           <ul className="divide-y rounded-xl border">
             {rows.map((o) => (
-              <li key={o.id} className="flex items-center justify-between gap-3 p-4">
-                <div>
-                  <div className="font-medium">{o.number}</div>
-                  <div className="text-sm text-muted-foreground">{money(o.total)}</div>
-                </div>
-                <StatusBadge status={o.status} />
+              <li key={o.id}>
+                <Link href={`/suivi/${o.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-muted/50">
+                  <div>
+                    <div className="font-medium">{o.number}</div>
+                    <div className="text-sm text-muted-foreground">{money(o.total)}</div>
+                  </div>
+                  <StatusBadge status={o.status} />
+                </Link>
               </li>
             ))}
           </ul>

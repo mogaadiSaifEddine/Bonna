@@ -1,6 +1,7 @@
 import type { Viewport } from "next";
 import { dirFor, menuLocales } from "@/i18n/routing";
 import "../../../globals.css";
+import "./menu.css";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
@@ -10,7 +11,7 @@ export default async function MenuLayout({ children, params }: LayoutProps<"/m/[
   const l = lang?.[0] && (menuLocales as readonly string[]).includes(lang[0]) ? lang[0] : "fr";
   return (
     <html lang={l} dir={dirFor(l)} className="scroll-smooth antialiased">
-      <body className="min-h-dvh bg-stone-50 text-stone-900">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

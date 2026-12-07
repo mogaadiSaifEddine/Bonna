@@ -369,9 +369,9 @@
     "textsHint": "Slogan, address, phone, opening hours, social links…",
     "menuContent": "Menu content",
     "menuContentHint": "One line per item: name — price. Add categories as headings.",
-    "colors": "Colors",
+    "colors": "Colours",
     "addColor": "Add a color",
-    "style": "Style",
+    "style": "Style and layout",
     "styles": {
       "modern": "Modern",
       "traditional": "Traditional Tunisian",
@@ -440,7 +440,79 @@
     "seller": "Bonna — print & digital menus",
     "compare": "Version comparison",
     "closeCompare": "Close",
-    "compareWith": "Compare with v{v}"
+    "compareWith": "Compare with v{v}",
+    "readOnly": "Your plan doesn't allow editing the design. You can view it here.",
+    "templates": "Design templates",
+    "templatesHint": "Pick a starting point, then fine-tune colours, fonts and style. Nothing is published until you press Save.",
+    "primary": "Primary",
+    "accent": "Accent",
+    "background": "Background",
+    "surface": "Cards",
+    "text": "Text",
+    "typography": "Fonts",
+    "headingFont": "Headings",
+    "bodyFont": "Body text",
+    "fontHint": "Arabic fonts (Cairo, Noto Naskh) also apply to Arabic menus.",
+    "announcement": "Announcement",
+    "announcementHint": "A banner shown above the menu (promo, closing day…). Leave empty to hide it.",
+    "save": "Save design",
+    "reset": "Discard",
+    "unsaved": "Unsaved changes",
+    "saveTemplateTitle": "Save this design as a template",
+    "preview": "Live preview",
+    "previewLanguage": "Preview language",
+    "previewHint": "The preview updates as you edit.",
+    "group": {
+      "layout": "Dish layout",
+      "radius": "Corners",
+      "header": "Header",
+      "catNav": "Category navigation",
+      "imageShape": "Photos",
+      "priceStyle": "Prices",
+      "density": "Density"
+    },
+    "opt": {
+      "layout": {
+        "list": "List",
+        "cards": "Cards",
+        "grid": "Grid",
+        "compact": "Compact"
+      },
+      "radius": {
+        "none": "Square",
+        "soft": "Soft",
+        "round": "Very round"
+      },
+      "header": {
+        "banner": "Banner",
+        "centered": "Centered",
+        "minimal": "Minimal"
+      },
+      "catNav": {
+        "pills": "Pills",
+        "underline": "Underline"
+      },
+      "imageShape": {
+        "rounded": "Rounded",
+        "circle": "Round",
+        "square": "Square",
+        "large": "Large"
+      },
+      "priceStyle": {
+        "plain": "Plain",
+        "badge": "Badge",
+        "leader": "Dotted leader"
+      },
+      "density": {
+        "comfortable": "Airy",
+        "compact": "Tight"
+      }
+    },
+    "issues": {
+      "text_background": "Text doesn't contrast enough with the background.",
+      "text_surface": "Text doesn't contrast enough with the cards.",
+      "primary_background": "The primary colour barely stands out from the background (headings hard to read)."
+    }
   },
   "adminOrders": {
     "title": "Orders",
@@ -584,7 +656,8 @@
     "presets": "Preset palettes",
     "themePreview": "Header preview",
     "themeTag": "Vegetarian",
-    "lowContrast": "Low contrast ({ratio}:1): header text will be hard to read. Pick a lighter or darker colour."
+    "lowContrast": "Low contrast ({ratio}:1): header text will be hard to read. Pick a lighter or darker colour.",
+    "tabDesign": "Design"
   },
   "menuEditor": {
     "saved": "Saved",
@@ -651,7 +724,7 @@
       "pack_price": "Pack price ≥ components value: pack disabled.",
       "pricing": "Inconsistent price grid.",
       "empty_menu": "The menu is empty: add some dishes first.",
-      "contrast": "Not enough contrast for a readable QR code."
+      "contrast": "Not enough contrast: colours are hard to read."
     },
     "preview": "Preview",
     "previewLanguage": "Preview language",

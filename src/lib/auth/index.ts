@@ -60,6 +60,8 @@ export const auth = betterAuth({
     enabled: true,
     window: 60,
     max: 30,
+    // End-to-end runs sign in dozens of times from one IP; never set this in production.
+    ...(process.env.AUTH_RATE_LIMIT_RELAXED === "1" ? { customRules: { "/sign-in/email": false as const } } : {}),
   },
   user: {
     additionalFields: {

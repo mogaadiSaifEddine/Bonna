@@ -7,7 +7,7 @@ import { db } from "@/db";
 import { menuCategories, menuCategoryTranslations, menuItems, menuItemTranslations, templates } from "@/db/schema";
 import { AuthError, getCurrentUser } from "@/lib/auth/session";
 import { qrColorsOk } from "@/lib/links";
-import { linkTemplateData, menuTemplateData, nfcTemplateData, qrTemplateData } from "@/lib/templates";
+import { linkTemplateData, menuTemplateData, nfcTemplateData, qrTemplateData, themeTemplateData } from "@/lib/templates";
 import { ensureMenu, getMenuTree, restaurantEditAccess } from "@/server/menus";
 import { canManage, getUsableTemplate } from "@/server/templates";
 import { revalidatePublicMenu } from "@/server/menus";
@@ -150,7 +150,7 @@ export async function applyMenuTemplate(restaurantId: string, templateId: string
 
 /* ------------------------ qr / link / nfc (plain data) ------------------------ */
 
-const SCHEMAS = { qr: qrTemplateData, link: linkTemplateData, nfc: nfcTemplateData } as const;
+const SCHEMAS = { qr: qrTemplateData, link: linkTemplateData, nfc: nfcTemplateData, theme: themeTemplateData } as const;
 
 async function saveSimple(kind: keyof typeof SCHEMAS, input: { name?: unknown; data: unknown; predefined?: boolean; replaceId?: string }): Promise<TemplateResult> {
   return run(async (user) => {
@@ -178,3 +178,4 @@ type Save = { name?: unknown; data: unknown; predefined?: boolean; replaceId?: s
 export async function saveQrTemplate(input: Save) { return saveSimple("qr", input); }
 export async function saveLinkTemplate(input: Save) { return saveSimple("link", input); }
 export async function saveNfcTemplate(input: Save) { return saveSimple("nfc", input); }
+export async function saveThemeTemplate(input: Save) { return saveSimple("theme", input); }

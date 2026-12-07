@@ -371,7 +371,7 @@
     "menuContentHint": "Une ligne par article : nom — prix. Ajoutez les catégories en titres.",
     "colors": "Couleurs",
     "addColor": "Ajouter une couleur",
-    "style": "Style",
+    "style": "Style et mise en page",
     "styles": {
       "modern": "Moderne",
       "traditional": "Traditionnel tunisien",
@@ -440,7 +440,79 @@
     "seller": "Bonna — impression & menus digitaux",
     "compare": "Comparaison des versions",
     "closeCompare": "Fermer",
-    "compareWith": "Comparer avec la v{v}"
+    "compareWith": "Comparer avec la v{v}",
+    "readOnly": "Votre formule ne permet pas de modifier le design. Vous pouvez le consulter ici.",
+    "templates": "Modèles de design",
+    "templatesHint": "Choisissez un point de départ, puis ajustez couleurs, polices et style. Rien n'est publié avant « Enregistrer ».",
+    "primary": "Principale",
+    "accent": "Accent",
+    "background": "Fond",
+    "surface": "Cartes",
+    "text": "Texte",
+    "typography": "Polices",
+    "headingFont": "Titres",
+    "bodyFont": "Texte courant",
+    "fontHint": "Les polices arabes (Cairo, Noto Naskh) s'appliquent aussi aux menus en arabe.",
+    "announcement": "Annonce",
+    "announcementHint": "Un bandeau affiché au-dessus du menu (promo, jour de fermeture…). Laissez vide pour le masquer.",
+    "save": "Enregistrer le design",
+    "reset": "Annuler",
+    "unsaved": "Modifications non enregistrées",
+    "saveTemplateTitle": "Enregistrer ce design comme modèle",
+    "preview": "Aperçu en direct",
+    "previewLanguage": "Langue de l'aperçu",
+    "previewHint": "L'aperçu se met à jour pendant que vous modifiez.",
+    "group": {
+      "layout": "Disposition des plats",
+      "radius": "Coins",
+      "header": "En-tête",
+      "catNav": "Navigation des catégories",
+      "imageShape": "Photos",
+      "priceStyle": "Prix",
+      "density": "Densité"
+    },
+    "opt": {
+      "layout": {
+        "list": "Liste",
+        "cards": "Cartes",
+        "grid": "Grille",
+        "compact": "Compact"
+      },
+      "radius": {
+        "none": "Droits",
+        "soft": "Doux",
+        "round": "Très arrondis"
+      },
+      "header": {
+        "banner": "Bandeau",
+        "centered": "Centré",
+        "minimal": "Minimal"
+      },
+      "catNav": {
+        "pills": "Pastilles",
+        "underline": "Soulignement"
+      },
+      "imageShape": {
+        "rounded": "Arrondies",
+        "circle": "Rondes",
+        "square": "Carrées",
+        "large": "Grandes"
+      },
+      "priceStyle": {
+        "plain": "Simple",
+        "badge": "Pastille",
+        "leader": "Pointillés"
+      },
+      "density": {
+        "comfortable": "Aérée",
+        "compact": "Serrée"
+      }
+    },
+    "issues": {
+      "text_background": "Le texte est trop peu contrasté avec le fond.",
+      "text_surface": "Le texte est trop peu contrasté avec les cartes.",
+      "primary_background": "La couleur principale se distingue mal du fond (titres illisibles)."
+    }
   },
   "adminOrders": {
     "title": "Commandes",
@@ -584,7 +656,8 @@
     "presets": "Palettes prédéfinies",
     "themePreview": "Aperçu de l'en-tête",
     "themeTag": "Végétarien",
-    "lowContrast": "Contraste faible ({ratio}:1) : le texte de l'en-tête sera difficile à lire. Choisissez une couleur plus claire ou plus foncée."
+    "lowContrast": "Contraste faible ({ratio}:1) : le texte de l'en-tête sera difficile à lire. Choisissez une couleur plus claire ou plus foncée.",
+    "tabDesign": "Design"
   },
   "menuEditor": {
     "saved": "Enregistré",
@@ -651,7 +724,7 @@
       "pack_price": "Prix du pack ≥ valeur des composants : pack désactivé.",
       "pricing": "Grille de prix incohérente.",
       "empty_menu": "Le menu est vide : ajoutez d'abord des plats.",
-      "contrast": "Contraste insuffisant pour un QR code lisible."
+      "contrast": "Contraste insuffisant : couleurs illisibles."
     },
     "preview": "Aperçu",
     "previewLanguage": "Langue de l'aperçu",

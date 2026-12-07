@@ -1,0 +1,73 @@
+/* Public menu: every look is driven by CSS variables (--m-*) and data-m-* attributes on #menu-root,
+   so the same markup serves all themes and the editor can preview changes live. */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/outfit/wght.css";
+@import "@fontsource-variable/space-grotesk/wght.css";
+@import "@fontsource-variable/playfair-display/wght.css";
+@import "@fontsource-variable/lora/wght.css";
+@import "@fontsource-variable/noto-naskh-arabic/wght.css";
+
+#menu-root {
+  --m-line: color-mix(in oklab, var(--m-text) 14%, transparent);
+  --m-muted: color-mix(in oklab, var(--m-text) 72%, var(--m-surface));
+  min-height: 100dvh;
+  background: var(--m-bg);
+  color: var(--m-text);
+  font-family: var(--m-font-body);
+}
+#menu-root h1, #menu-root h2, #menu-root h3 { font-family: var(--m-font-heading); }
+#menu-root .m-muted { color: var(--m-muted); }
+#menu-root .m-card { background: var(--m-surface); border: 1px solid var(--m-line); border-radius: var(--m-radius); }
+#menu-root .m-btn { background: var(--m-surface); border: 1px solid var(--m-line); border-radius: calc(var(--m-radius) * 0.7); }
+#menu-root .m-heading { color: var(--m-primary); }
+
+/* header */
+#menu-root .m-header { background: var(--m-primary); color: var(--m-on-primary); }
+#menu-root .m-lang { border: 1px solid var(--m-on-primary); border-radius: 999px; }
+#menu-root .m-lang[aria-current="page"] { background: var(--m-on-primary); color: var(--m-primary); }
+#menu-root[data-m-header="centered"] .m-head { flex-direction: column; text-align: center; }
+#menu-root[data-m-header="centered"] .m-langs { justify-content: center; }
+#menu-root[data-m-header="minimal"] .m-header { background: var(--m-surface); color: var(--m-text); border-bottom: 1px solid var(--m-line); }
+#menu-root[data-m-header="minimal"] .m-cover { display: none; }
+#menu-root[data-m-header="minimal"] .m-lang { border-color: var(--m-line); }
+#menu-root[data-m-header="minimal"] .m-lang[aria-current="page"] { background: var(--m-primary); color: var(--m-on-primary); border-color: var(--m-primary); }
+
+#menu-root .m-announce { background: var(--m-accent); color: var(--m-on-accent); }
+
+/* category navigation */
+#menu-root .m-nav { background: color-mix(in oklab, var(--m-bg) 94%, transparent); border-bottom: 1px solid var(--m-line); }
+#menu-root .m-cat { border-radius: 999px; background: color-mix(in oklab, var(--m-accent) 22%, transparent); }
+#menu-root[data-m-catnav="underline"] .m-cat { border-radius: 0; background: none; border-bottom: 2px solid transparent; }
+#menu-root[data-m-catnav="underline"] .m-cat:hover, #menu-root[data-m-catnav="underline"] .m-cat[aria-current="true"] { border-bottom-color: var(--m-primary); }
+
+/* items */
+#menu-root .m-items { background: var(--m-surface); border: 1px solid var(--m-line); border-radius: var(--m-radius); overflow: hidden; list-style: none; padding: 0; margin: 0; }
+#menu-root .m-item { display: flex; gap: 12px; padding: 16px; border-top: 1px solid var(--m-line); }
+#menu-root .m-item:first-child { border-top: 0; }
+#menu-root .m-item[hidden] { display: none; }
+#menu-root .m-body { min-width: 0; flex: 1; }
+#menu-root .m-row { display: flex; align-items: baseline; gap: 8px; }
+#menu-root .m-row h3 { font-weight: 600; }
+#menu-root .m-lead { display: none; flex: 1; border-bottom: 2px dotted var(--m-line); transform: translateY(-4px); }
+#menu-root .m-price { flex-shrink: 0; font-weight: 600; font-variant-numeric: tabular-nums; margin-inline-start: auto; }
+#menu-root .m-tag { border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 500; background: color-mix(in oklab, var(--m-accent) 28%, transparent); }
+#menu-root .m-photo { width: 80px; height: 80px; flex-shrink: 0; object-fit: cover; border-radius: calc(var(--m-radius) * 0.7); }
+
+#menu-root[data-m-layout="cards"] .m-items { background: none; border: 0; overflow: visible; display: flex; flex-direction: column; gap: 12px; }
+#menu-root[data-m-layout="cards"] .m-item { background: var(--m-surface); border: 1px solid var(--m-line); border-radius: var(--m-radius); }
+#menu-root[data-m-layout="grid"] .m-items { background: none; border: 0; overflow: visible; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#menu-root[data-m-layout="grid"] .m-item { flex-direction: column; background: var(--m-surface); border: 1px solid var(--m-line); border-radius: var(--m-radius); padding: 12px; }
+#menu-root[data-m-layout="grid"] .m-photo { width: 100%; height: auto; aspect-ratio: 4 / 3; }
+#menu-root[data-m-layout="grid"] .m-row { flex-wrap: wrap; }
+#menu-root[data-m-layout="compact"] .m-photo { display: none; }
+#menu-root[data-m-layout="compact"] .m-item { padding: 10px 14px; }
+#menu-root[data-m-density="compact"] .m-item { padding: 10px 14px; }
+#menu-root[data-m-density="compact"] main { row-gap: 20px; }
+
+#menu-root[data-m-image="circle"] .m-photo { border-radius: 999px; }
+#menu-root[data-m-image="square"] .m-photo { border-radius: 0; }
+#menu-root[data-m-image="large"]:not([data-m-layout="grid"]) .m-item { flex-direction: column; }
+#menu-root[data-m-image="large"]:not([data-m-layout="grid"]) .m-photo { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+
+#menu-root[data-m-price="badge"] .m-price { background: color-mix(in oklab, var(--m-accent) 28%, transparent); border-radius: 999px; padding: 2px 10px; }
+#menu-root[data-m-price="leader"] .m-lead { display: block; }

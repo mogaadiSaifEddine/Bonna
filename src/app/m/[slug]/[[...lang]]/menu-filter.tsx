@@ -40,7 +40,7 @@ export function MenuFilter({ tags, labels, accent }: { tags: { key: string; labe
         onChange={(e) => setQ(e.target.value)}
         placeholder={labels.search}
         aria-label={labels.search}
-        className="w-full rounded-lg border bg-white px-3 py-2 text-sm"
+        className="m-card w-full px-3 py-2 text-sm"
       />
       {tags.length ? (
         <div className="flex flex-wrap gap-1.5">
@@ -53,7 +53,7 @@ export function MenuFilter({ tags, labels, accent }: { tags: { key: string; labe
                 aria-pressed={on}
                 onClick={() => setActive(on ? active.filter((x) => x !== t.key) : [...active, t.key])}
                 className="rounded-full border px-3 py-1 text-xs font-medium"
-                style={on ? { backgroundColor: accent, borderColor: accent, color: "#111" } : undefined}
+                style={on ? { backgroundColor: "var(--m-accent)", borderColor: "var(--m-accent)", color: "var(--m-on-accent)" } : undefined}
               >
                 {t.label}
               </button>
@@ -61,7 +61,7 @@ export function MenuFilter({ tags, labels, accent }: { tags: { key: string; labe
           })}
         </div>
       ) : null}
-      {none ? <p className="py-6 text-center text-sm text-stone-600">{labels.noResults}</p> : null}
+      {none ? <p className="m-muted py-6 text-center text-sm">{labels.noResults}</p> : null}
     </div>
   );
 }

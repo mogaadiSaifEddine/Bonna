@@ -4,8 +4,9 @@ import { notFound } from "next/navigation";
 import type { OpeningHours } from "@/db/schema";
 import { appUrl } from "@/lib/env";
 import { lt } from "@/lib/i18n-text";
-import { LANGUAGE_NAMES, MENU_DICT, readableOn } from "@/lib/menu-i18n";
+import { LANGUAGE_NAMES, MENU_DICT } from "@/lib/menu-i18n";
 import { PLAN_FEATURES, publishedLanguages } from "@/lib/menu-plans";
+import { resolveTheme, themeProps } from "@/lib/menu-theme";
 import { money } from "@/lib/money";
 import { publicFileUrl } from "@/lib/storage";
 import { waLink } from "@/lib/whatsapp";
@@ -61,19 +62,20 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
   const t = MENU_DICT[locale];
   const features = PLAN_FEATURES[plan];
   const fallback = languages[0];
-  const primary = r.primaryColor;
-  const onPrimary = readableOn(primary);
+  const theme = resolveTheme(r.menuTheme);
+  const { vars, attrs } = themeProps(theme, r.primaryColor, r.accentColor);
+  const announcement = lt(theme.announcement, locale);
   const base = `/m/${r.slug}`;
   const hours = (r.openingHours ?? {}) as OpeningHours;
   const reviewUrl = r.googlePlaceId ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(r.googlePlaceId)}` : null;
   const wa = r.whatsapp ? waLink("", r.whatsapp) : null;
 
   const header = (
-    <header style={{ backgroundColor: primary, color: onPrimary }}>
+    <header className="m-header">
       {r.coverUploadId && online ? (
-        <img src={publicFileUrl(r.coverUploadId)} alt="" width={1600} height={600} fetchPriority="high" className="h-40 w-full object-cover sm:h-56" />
+        <img src={publicFileUrl(r.coverUploadId)} alt="" width={1600} height={600} fetchPriority="high" className="m-cover h-40 w-full object-cover sm:h-56" />
       ) : null}
-      <div className="mx-auto flex max-w-2xl items-center gap-4 px-4 py-5">
+      <div className="m-head mx-auto flex max-w-2xl items-center gap-4 px-4 py-5">
         {r.logoUploadId ? (
           <img src={publicFileUrl(r.logoUploadId)} alt={r.name} width={64} height={64} className="size-16 shrink-0 rounded-full bg-white object-cover" />
         ) : null}
@@ -83,7 +85,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
         </div>
       </div>
       {languages.length > 1 ? (
-        <nav aria-label={t.language} className="mx-auto flex max-w-2xl flex-wrap gap-2 px-4 pb-4">
+        <nav aria-label={t.language} className="m-langs mx-auto flex max-w-2xl flex-wrap gap-2 px-4 pb-4">
           {languages.map((l, i) => (
             <a
               key={l}
@@ -91,8 +93,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
               hrefLang={l}
               lang={l}
               aria-current={l === locale ? "page" : undefined}
-              className="rounded-full border px-3 py-1 text-sm"
-              style={l === locale ? { backgroundColor: onPrimary, color: primary, borderColor: onPrimary } : { borderColor: onPrimary }}
+              className="m-lang px-3 py-1 text-sm"
             >
               {LANGUAGE_NAMES[l]}
             </a>
@@ -106,18 +107,18 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
     <section aria-labelledby="info" className="mx-auto max-w-2xl space-y-4 px-4 py-8">
       <h2 id="info" className="text-lg font-semibold">{t.info}</h2>
       <div className="flex flex-wrap gap-2">
-        {r.phone ? <a href={`tel:+216${r.phone.replace(/^216/, "")}`} className="rounded-lg border bg-white px-4 py-2 text-sm font-medium">{t.call}</a> : null}
-        {wa ? <a href={wa} className="rounded-lg border bg-white px-4 py-2 text-sm font-medium">{t.whatsapp}</a> : null}
-        {reviewUrl ? <a href={reviewUrl} rel="noopener" className="rounded-lg border bg-white px-4 py-2 text-sm font-medium">{t.review}</a> : null}
+        {r.phone ? <a href={`tel:+216${r.phone.replace(/^216/, "")}`} className="m-btn px-4 py-2 text-sm font-medium">{t.call}</a> : null}
+        {wa ? <a href={wa} className="m-btn px-4 py-2 text-sm font-medium">{t.whatsapp}</a> : null}
+        {reviewUrl ? <a href={reviewUrl} rel="noopener" className="m-btn px-4 py-2 text-sm font-medium">{t.review}</a> : null}
         {Object.entries(r.socials ?? {}).filter(([, v]) => v).map(([k, v]) => (
-          <a key={k} href={v} rel="noopener" className="rounded-lg border bg-white px-4 py-2 text-sm font-medium capitalize">{k}</a>
+          <a key={k} href={v} rel="noopener" className="m-btn px-4 py-2 text-sm font-medium capitalize">{k}</a>
         ))}
       </div>
       {r.address ? (
         <p className="text-sm"><span className="font-medium">{t.address}: </span>{[r.address, r.city].filter(Boolean).join(", ")}</p>
       ) : null}
       {Object.keys(hours).length ? (
-        <details className="rounded-lg border bg-white p-3 text-sm">
+        <details className="m-card p-3 text-sm">
           <summary className="cursor-pointer font-medium">{t.hours}</summary>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             {DAYS.map((d) => (
@@ -130,7 +131,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
         </details>
       ) : null}
       {online && r.wifiSsid ? (
-        <details className="rounded-lg border bg-white p-3 text-sm">
+        <details className="m-card p-3 text-sm">
           <summary className="cursor-pointer font-medium">{t.wifi}</summary>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             <dt>{t.network}</dt><dd dir="ltr" className="font-mono">{r.wifiSsid}</dd>
@@ -143,14 +144,14 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
 
   if (!online) {
     return (
-      <>
+      <Root vars={vars} attrs={attrs}>
         {header}
         <main className="mx-auto max-w-2xl px-4 py-10 text-center">
           <h2 className="text-xl font-semibold">{t.unavailableTitle}</h2>
-          <p className="mt-2 text-stone-700">{t.unavailableText}</p>
+          <p className="m-muted mt-2">{t.unavailableText}</p>
         </main>
         {contact}
-      </>
+      </Root>
     );
   }
 
@@ -161,14 +162,15 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
   const timeLabel = (label: string, start?: string | null, end?: string | null) => (start && end ? `${label} (${start}–${end})` : label);
 
   return (
-    <>
+    <Root vars={vars} attrs={attrs}>
       {header}
+      <p role="note" hidden={!announcement} className="m-announce px-4 py-2 text-center text-sm font-medium">{announcement}</p>
       {visible.length > 1 && !fileMenu ? (
-        <nav aria-label={t.categories} className="sticky top-0 z-10 border-b bg-white/95 backdrop-blur">
+        <nav aria-label={t.categories} className="m-nav sticky top-0 z-10 backdrop-blur">
           <ul className="mx-auto flex max-w-2xl gap-2 overflow-x-auto px-4 py-2">
             {visible.map((c) => (
               <li key={c.id} className="shrink-0">
-                <a href={`#c-${c.id}`} data-catnav={`c-${c.id}`} className="block rounded-full px-3 py-1.5 text-sm font-medium" style={{ backgroundColor: `${r.accentColor}26` }}>
+                <a href={`#c-${c.id}`} data-catnav={`c-${c.id}`} className="m-cat block px-3 py-1.5 text-sm font-medium">
                   {tr(c.t, locale, fallback).name}
                 </a>
               </li>
@@ -183,35 +185,36 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
         {fileMenu ? (
           <div className="space-y-3 text-center">
             {menu?.menuFileUploadId && fileMenu ? (
-              <a href={fileMenu} className="inline-block rounded-lg px-5 py-3 font-medium" style={{ backgroundColor: primary, color: onPrimary }}>
+              <a href={fileMenu} className="inline-block rounded-lg px-5 py-3 font-medium" style={{ backgroundColor: "var(--m-primary)", color: "var(--m-on-primary)" }}>
                 {t.openPdf}
               </a>
             ) : null}
           </div>
         ) : visible.length === 0 ? (
-          <p className="py-10 text-center text-stone-600">{t.empty}</p>
+          <p className="m-muted py-10 text-center">{t.empty}</p>
         ) : (
           visible.map((c) => {
             const ct = tr(c.t, locale, fallback);
             return (
               <section key={c.id} id={`c-${c.id}`} data-cat aria-labelledby={`h-${c.id}`} className="scroll-mt-16">
-                <h2 id={`h-${c.id}`} className="mb-1 text-xl font-bold" style={{ color: primary }}>{ct.name}</h2>
-                {ct.description ? <p className="mb-3 text-sm text-stone-600">{ct.description}</p> : null}
-                <ul className="divide-y rounded-xl border bg-white">
+                <h2 id={`h-${c.id}`} className="m-heading mb-1 text-xl font-bold">{ct.name}</h2>
+                {ct.description ? <p className="m-muted mb-3 text-sm">{ct.description}</p> : null}
+                <ul className="m-items">
                   {c.items.map((it) => {
                     const itr = tr(it.t, locale, fallback);
                     const timed = features.timePrices && (it.priceLunchMillimes != null || it.priceDinnerMillimes != null);
                     return (
-                      <li key={it.id} data-search={`${itr.name} ${itr.description ?? ""}`.toLowerCase()} data-tags={it.tags.join(" ")} className={`flex gap-3 p-4 [&[hidden]]:hidden`}>
+                      <li key={it.id} data-search={`${itr.name} ${itr.description ?? ""}`.toLowerCase()} data-tags={it.tags.join(" ")} className="m-item">
                         {features.photos && it.photoUploadId ? (
-                          <img src={publicFileUrl(it.photoUploadId)} alt="" width={80} height={80} loading="lazy" decoding="async" className={`size-20 shrink-0 rounded-lg object-cover ${it.available ? "" : "opacity-50 grayscale"}`} />
+                          <img src={publicFileUrl(it.photoUploadId)} alt="" width={80} height={80} loading="lazy" decoding="async" className={`m-photo ${it.available ? "" : "opacity-50 grayscale"}`} />
                         ) : null}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-3">
-                            <h3 className="font-semibold">{itr.name}</h3>
-                            {!timed && it.priceMillimes != null ? <span className="shrink-0 font-semibold tabular-nums">{money(it.priceMillimes)}</span> : null}
+                        <div className="m-body">
+                          <div className="m-row">
+                            <h3>{itr.name}</h3>
+                            <span className="m-lead" aria-hidden />
+                            {!timed && it.priceMillimes != null ? <span className="m-price">{money(it.priceMillimes)}</span> : null}
                           </div>
-                          {itr.description ? <p className="mt-0.5 text-sm text-stone-600">{itr.description}</p> : null}
+                          {itr.description ? <p className="m-muted mt-0.5 text-sm">{itr.description}</p> : null}
                           {timed ? (
                             <p className="mt-1 flex flex-wrap gap-x-4 text-sm tabular-nums">
                               {it.priceLunchMillimes != null ? <span>{timeLabel(t.lunch, menu?.lunchStart, menu?.lunchEnd)}: <strong>{money(it.priceLunchMillimes)}</strong></span> : null}
@@ -220,9 +223,9 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
                           ) : null}
                           {it.tags.length || !it.available ? (
                             <p className="mt-2 flex flex-wrap gap-1.5">
-                              {!it.available ? <span className="rounded bg-stone-200 px-2 py-0.5 text-xs font-medium text-stone-800">{t.unavailable}</span> : null}
+                              {!it.available ? <span className="m-tag" style={{ background: "var(--m-line)" }}>{t.unavailable}</span> : null}
                               {it.tags.map((tag) => (
-                                <span key={tag} className="rounded px-2 py-0.5 text-xs font-medium text-stone-900" style={{ backgroundColor: `${r.accentColor}33` }}>
+                                <span key={tag} className="m-tag">
                                   {t.tags[tag as keyof typeof t.tags] ?? tag}
                                 </span>
                               ))}
@@ -237,12 +240,29 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
             );
           })
         )}
-        <p className="text-center text-xs text-stone-600">{t.priceNote}</p>
+        <p className="m-muted text-center text-xs">{t.priceNote}</p>
       </main>
       {contact}
-      <footer className="pb-8 text-center text-xs text-stone-600">
+      <footer className="m-muted pb-8 text-center text-xs">
         <a href={appUrl()} className="underline-offset-2 hover:underline">{t.poweredBy}</a>
       </footer>
-    </>
+    </Root>
+  );
+}
+
+/**
+ * Themed wrapper. The tiny script lets the design editor (same origin) preview unsaved changes
+ * by posting CSS variables / data attributes; it ignores everything else.
+ */
+function Root({ vars, attrs, children }: { vars: Record<string, string>; attrs: Record<string, string>; children: React.ReactNode }) {
+  return (
+    <div id="menu-root" style={vars as React.CSSProperties} {...attrs}>
+      {children}
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `addEventListener("message",function(e){if(e.origin!==location.origin)return;var d=e.data;if(!d||d.type!=="bonna-theme")return;var r=document.getElementById("menu-root");if(!r)return;for(var k in d.vars)if(/^--m-[a-z-]+$/.test(k))r.style.setProperty(k,String(d.vars[k]));for(var a in d.attrs)if(/^data-m-[a-z]+$/.test(a))r.setAttribute(a,String(d.attrs[a]));var n=document.querySelector(".m-announce");if(n&&typeof d.announcement==="string"){n.textContent=d.announcement;n.hidden=!d.announcement}});`,
+        }}
+      />
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LINK_KINDS, QR_STYLES } from "./links";
+import { menuThemeSchema } from "./menu-theme";
 import { MENU_TAGS } from "./menu-tags";
 
 const locales = ["fr", "ar", "en", "de", "it", "ru"] as const;
@@ -56,3 +57,7 @@ export const nfcTemplateData = z.object({
   kind: z.enum(LINK_KINDS),
 });
 export type NfcTemplateData = z.infer<typeof nfcTemplateData>;
+
+/** Menu design template: brand colours + the whole theme. */
+export const themeTemplateData = z.object({ primary: hex, accent: hex, theme: menuThemeSchema });
+export type ThemeTemplateData = z.infer<typeof themeTemplateData>;

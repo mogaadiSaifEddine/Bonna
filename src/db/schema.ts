@@ -308,6 +308,8 @@ export const restaurants = pgTable(
     wifiSecurity: text().default("WPA"),
     socials: jsonb().$type<SocialLinks>(),
     googlePlaceId: text(),
+    /** Public-menu design (fonts, colours, layout…); null = defaults. See lib/menu-theme.ts. */
+    menuTheme: jsonb().$type<Record<string, unknown>>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     deletedAt: deletedAt(),
@@ -869,7 +871,7 @@ export const auditLog = pgTable(
 /* Templates (predefined by Bonna, or a user's own copy)                       */
 /* -------------------------------------------------------------------------- */
 
-export const templateKind = pgEnum("template_kind", ["menu", "qr", "link", "nfc"]);
+export const templateKind = pgEnum("template_kind", ["menu", "qr", "link", "nfc", "theme"]);
 
 export const templates = pgTable(
   "templates",

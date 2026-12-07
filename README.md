@@ -109,3 +109,13 @@ QR codes that lead to a Google review page must not gate reviews (no filtering o
 ## Roadmap
 
 All six phases are implemented.
+
+## Menu design studio
+
+Owners (standard/premium) and staff restyle the public menu from **Design** on the restaurant page:
+brand colours, heading/body fonts, layout (list, cards, grid, compact), corner radius, header, category
+navigation, photo shape, price style, density and an announcement banner, with a live phone preview.
+Design templates (predefined or your own) are stored in the `templates` table (`kind = 'theme'`).
+The public page is still statically generated; its look is driven by `--m-*` CSS variables and `data-m-*`
+attributes (`src/lib/menu-theme.ts`, `src/app/m/[slug]/[[...lang]]/menu.css`). Text/background contrast is
+enforced on save. Seed predefined templates with `pnpm db:templates`.

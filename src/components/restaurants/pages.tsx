@@ -10,6 +10,9 @@ import { daysLeft, isOnline, todayInTunis } from "@/lib/subscription";
 import { waLink } from "@/lib/whatsapp";
 import { currentSubscription, ensureMenu, getMenuTree, restaurantViewAccess, subState } from "@/server/menus";
 import { getSetting } from "@/server/settings";
+import { DesignStudio, type ThemeTemplateView } from "./design-studio";
+import { resolveTheme } from "@/lib/menu-theme";
+import type { ThemeTemplateData } from "@/lib/templates";
 import { MenuTemplates } from "@/components/templates/menu-templates";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listTemplates, templateView } from "@/server/templates";
@@ -57,6 +60,7 @@ export async function RestaurantHeader({ data, base }: { data: PageData; base: s
         items={[
           { href: base, label: t("tabProfile"), exact: true },
           { href: `${base}/menu`, label: t("tabMenu") },
+          { href: `${base}/design`, label: t("tabDesign") },
           { href: `${base}/liens`, label: t("tabLinks") },
         ]}
       />
@@ -196,6 +200,32 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
       ) : null}
     </div>
     {features.structured && isOnline(data.state) ? <MenuPreview slug={restaurant.slug} languages={languages} version={version} /> : null}
+    </div>
+  );
+}
+
+export async function RestaurantDesignView({ data }: { data: PageData }) {
+  const { menu, restaurant, features } = data;
+  const viewer = await getCurrentUser();
+  const locale = await getLocale();
+  const languages = [menu.defaultLanguage, ...menu.languages.filter((l) => l !== menu.defaultLanguage)];
+  const templates = viewer
+    ? (await listTemplates("theme", viewer)).map((x) => ({ ...templateView(x, viewer, locale), data: x.data as ThemeTemplateData }) as ThemeTemplateView)
+    : [];
+  return (
+    <div className="space-y-6">
+      <EditNotice data={data} />
+      <DesignStudio
+        restaurantId={restaurant.id}
+        slug={restaurant.slug}
+        languages={features.structured || data.staff ? languages : languages.slice(0, 1)}
+        canEdit={data.canEdit}
+        isAdmin={viewer?.role === "admin"}
+        primary={restaurant.primaryColor}
+        accent={restaurant.accentColor}
+        theme={resolveTheme(restaurant.menuTheme)}
+        templates={templates}
+      />
     </div>
   );
 }

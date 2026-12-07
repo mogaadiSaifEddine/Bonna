@@ -1,4 +1,5 @@
-import type { LinkTemplateData, MenuTemplateData, NfcTemplateData, QrTemplateData } from "./templates";
+import { resolveTheme, type MenuTheme } from "./menu-theme";
+import type { LinkTemplateData, MenuTemplateData, NfcTemplateData, QrTemplateData, ThemeTemplateData } from "./templates";
 
 type L = { fr: string; ar: string; en: string };
 const t = (fr: string, ar: string, en: string) => ({ fr: { name: fr }, ar: { name: ar }, en: { name: en } });
@@ -123,4 +124,29 @@ export const NFC_PRESETS: { name: L; description: L; data: NfcTemplateData }[] =
   nfc("wifi", "NTAG215", "tent", true, "Chevalet Wi-Fi", "حامل واي فاي", "Wi-Fi table tent", "Wi-Fi gratuit : approchez votre téléphone", "واي فاي مجاني: قرّب هاتفك", "Free Wi-Fi: tap your phone"),
   nfc("instagram", "NTAG213", "keyfob", false, "Porte-clés réseaux sociaux", "ميدالية شبكات اجتماعية", "Social keyfob", "Retrouvez-nous sur Instagram", "تابعونا على إنستغرام", "Find us on Instagram"),
   nfc("url", "NTAG216", "card", true, "Carte promo (lien long)", "بطاقة عرض (رابط طويل)", "Promo card (long link)", "Offre du moment : approchez votre téléphone", "عرض اليوم: قرّب هاتفك", "Today's offer: tap your phone"),
+];
+
+const theme = (fr: string, ar: string, en: string, dfr: string, dar: string, den: string, primary: string, accent: string, t: Partial<MenuTheme>) => ({
+  name: { fr, ar, en },
+  description: { fr: dfr, ar: dar, en: den } as L,
+  data: { primary, accent, theme: resolveTheme(t) } satisfies ThemeTemplateData,
+});
+
+export const THEME_PRESETS: { name: L; description: L; data: ThemeTemplateData }[] = [
+  theme("Médina classique", "المدينة العتيقة", "Classic Medina", "Serif élégant, tons chauds, liste traditionnelle.", "خط أنيق وألوان دافئة وقائمة تقليدية.", "Elegant serif, warm tones, traditional list.",
+    "#7c2d12", "#e8b86b", { headingFont: "playfair-display", bodyFont: "lora", background: "#fbf6ec", surface: "#fffdf8", text: "#2b1a10", layout: "list", radius: "soft", header: "centered", priceStyle: "leader" }),
+  theme("Bleu Sidi Bou Saïd", "أزرق سيدي بوسعيد", "Sidi Bou Said blue", "Bleu et blanc, cartes arrondies, très lisible.", "أزرق وأبيض وبطاقات مستديرة وسهل القراءة.", "Blue and white, rounded cards, very readable.",
+    "#1d3a8a", "#facc15", { headingFont: "sora", bodyFont: "dm-sans", background: "#f5f8ff", surface: "#ffffff", text: "#0f1b3d", layout: "cards", radius: "round", header: "banner", catNav: "pills", priceStyle: "badge" }),
+  theme("Bistrot moderne", "بيسترو عصري", "Modern bistro", "Sobre et net, en-tête minimal, compact.", "بسيط وواضح مع ترويسة مبسطة.", "Clean and sharp, minimal header, compact.",
+    "#111827", "#f59e0b", { headingFont: "space-grotesk", bodyFont: "inter", background: "#ffffff", surface: "#ffffff", text: "#111827", layout: "list", radius: "none", header: "minimal", catNav: "underline", priceStyle: "plain", density: "compact" }),
+  theme("Nuit café", "ليل المقهى", "Café night", "Fond sombre chaleureux, accents dorés.", "خلفية داكنة دافئة ولمسات ذهبية.", "Warm dark background, golden accents.",
+    "#fbbf24", "#fbbf24", { headingFont: "playfair-display", bodyFont: "outfit", background: "#1c1410", surface: "#2a1f18", text: "#f8efe4", layout: "cards", radius: "soft", header: "centered", catNav: "underline" }),
+  theme("Plage & jus frais", "شاطئ وعصائر", "Beach & juices", "Photos en grand, couleurs fraîches.", "صور كبيرة وألوان منعشة.", "Big photos, fresh colours.",
+    "#0f766e", "#fb923c", { headingFont: "outfit", bodyFont: "outfit", background: "#f0fdfa", surface: "#ffffff", text: "#12302d", layout: "grid", radius: "round", imageShape: "rounded", priceStyle: "badge" }),
+  theme("Street food", "أكل الشارع", "Street food", "Énergique, photos rondes, prix en pastille.", "حيوي مع صور دائرية وأسعار في شارات.", "Energetic, round photos, price badges.",
+    "#b91c1c", "#facc15", { headingFont: "space-grotesk", bodyFont: "dm-sans", background: "#fff7ed", surface: "#ffffff", text: "#2a1204", layout: "cards", radius: "soft", header: "banner", imageShape: "circle", priceStyle: "badge" }),
+  theme("Salon de thé", "صالون شاي", "Tea room", "Doux et aéré, serif, photos larges.", "ناعم ومريح مع خط تقليدي وصور واسعة.", "Soft and airy, serif, large photos.",
+    "#9d2a5b", "#f4b6c2", { headingFont: "lora", bodyFont: "lora", background: "#fff8fa", surface: "#ffffff", text: "#35121f", layout: "list", radius: "round", header: "centered", imageShape: "large", priceStyle: "leader" }),
+  theme("Arabesque", "أرابيسك", "Arabesque", "Calligraphie arabe, idéal pour les menus en arabe.", "خط عربي مناسب للقوائم العربية.", "Arabic calligraphy, great for Arabic menus.",
+    "#14532d", "#d9a441", { headingFont: "noto-naskh-arabic", bodyFont: "cairo", background: "#f7f5ee", surface: "#ffffff", text: "#13240f", layout: "list", radius: "soft", header: "banner", priceStyle: "plain" }),
 ];

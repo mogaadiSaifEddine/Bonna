@@ -3,13 +3,14 @@ import "dotenv/config";
 import { and, eq, isNull, sql } from "drizzle-orm";
 import { closeDb, createDb } from "../src/db/client";
 import { templates } from "../src/db/schema";
-import { LINK_PRESETS, MENU_PRESETS, NFC_PRESETS, QR_PRESETS } from "../src/lib/template-presets";
+import { LINK_PRESETS, MENU_PRESETS, NFC_PRESETS, QR_PRESETS, THEME_PRESETS } from "../src/lib/template-presets";
 
 const db = createDb(process.env.DATABASE_URL);
 const all = [
   ...MENU_PRESETS.map((p) => ({ kind: "menu" as const, name: p.name, description: p.description, data: p.data })),
   ...QR_PRESETS.map((p) => ({ kind: "qr" as const, name: p.name, description: null, data: p.data })),
   ...LINK_PRESETS.map((p) => ({ kind: "link" as const, name: p.name, description: p.description, data: p.data })),
+  ...THEME_PRESETS.map((p) => ({ kind: "theme" as const, name: p.name, description: p.description, data: p.data })),
   ...NFC_PRESETS.map((p) => ({ kind: "nfc" as const, name: p.name, description: p.description, data: p.data })),
 ];
 async function main() {

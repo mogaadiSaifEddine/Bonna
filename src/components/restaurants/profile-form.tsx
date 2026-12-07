@@ -8,6 +8,7 @@ import { GOVERNORATES } from "@/lib/data/governorates";
 import { LANGUAGE_NAMES } from "@/lib/menu-i18n";
 import type { MenuLocale } from "@/i18n/routing";
 import { updateRestaurantProfile } from "@/server/actions/menu";
+import { ThemePicker } from "./theme-picker";
 import { useAction } from "./use-action";
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
@@ -68,16 +69,7 @@ export function ProfileForm({ data, languages, canEdit, staff, locale }: {
           {languages.map((l) => (
             <Field key={l} label={`${t("tagline")} (${LANGUAGE_NAMES[l]})`} name={`tagline.${l}`} defaultValue={data.tagline?.[l] ?? ""} maxLength={140} dir={l === "ar" ? "rtl" : "ltr"} />
           ))}
-          <div className="flex gap-6">
-            <div className="space-y-1.5">
-              <Label htmlFor="primaryColor">{t("primaryColor")}</Label>
-              <input id="primaryColor" name="primaryColor" type="color" defaultValue={data.primaryColor} className="block h-10 w-16 rounded border" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="accentColor">{t("accentColor")}</Label>
-              <input id="accentColor" name="accentColor" type="color" defaultValue={data.accentColor} className="block h-10 w-16 rounded border" />
-            </div>
-          </div>
+          <ThemePicker primary={data.primaryColor} accent={data.accentColor} />
           <div className="space-y-2 sm:col-span-2 sm:grid sm:grid-cols-2 sm:gap-4 sm:space-y-0">
             {(["logo", "cover"] as const).map((k) => {
               const url = k === "logo" ? data.logoUrl : data.coverUrl;

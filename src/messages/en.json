@@ -566,7 +566,11 @@
       "basicMessage": "Hello Bonna, I'd like to update the menu of {name}.",
       "expiredMessage": "Hello Bonna, I'd like to renew the digital menu subscription of {name}."
     },
-    "contactWhatsapp": "Contact us on WhatsApp"
+    "contactWhatsapp": "Contact us on WhatsApp",
+    "presets": "Preset palettes",
+    "themePreview": "Header preview",
+    "themeTag": "Vegetarian",
+    "lowContrast": "Low contrast ({ratio}:1): header text will be hard to read. Pick a lighter or darker colour."
   },
   "menuEditor": {
     "saved": "Saved",
@@ -928,5 +932,11 @@
       "saveDeliveryZones": "Delivery fees changed",
       "saveSettings": "Settings changed"
     }
+  },
+  "errors": {
+    "title": "Something went wrong",
+    "text": "We have been notified. Try again or go back home.",
+    "retry": "Try again",
+    "home": "Home"
   }
 }

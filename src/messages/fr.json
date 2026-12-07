@@ -566,7 +566,11 @@
       "basicMessage": "Bonjour Bonna, je souhaite modifier le menu de {name}.",
       "expiredMessage": "Bonjour Bonna, je souhaite renouveler l'abonnement du menu digital de {name}."
     },
-    "contactWhatsapp": "Nous contacter sur WhatsApp"
+    "contactWhatsapp": "Nous contacter sur WhatsApp",
+    "presets": "Palettes prédéfinies",
+    "themePreview": "Aperçu de l'en-tête",
+    "themeTag": "Végétarien",
+    "lowContrast": "Contraste faible ({ratio}:1) : le texte de l'en-tête sera difficile à lire. Choisissez une couleur plus claire ou plus foncée."
   },
   "menuEditor": {
     "saved": "Enregistré",
@@ -928,5 +932,11 @@
       "saveDeliveryZones": "Frais de livraison modifiés",
       "saveSettings": "Paramètres modifiés"
     }
+  },
+  "errors": {
+    "title": "Une erreur est survenue",
+    "text": "Nous avons été prévenus. Réessayez ou revenez à l'accueil.",
+    "retry": "Réessayer",
+    "home": "Accueil"
   }
 }

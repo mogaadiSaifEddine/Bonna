@@ -8,6 +8,13 @@
       "when": 1796641752380,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796653430983,
+      "tag": "0001_lowly_wolfsbane",
+      "breakpoints": true
     }
   ]
 }

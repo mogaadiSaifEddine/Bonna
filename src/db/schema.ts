@@ -848,3 +848,19 @@ export const notificationLog = pgTable(
   },
   (t) => [index("notification_log_order_idx").on(t.orderId)],
 );
+
+/* -------------------------------------------------------------------------- */
+/* Audit log (back-office changes)                                             */
+/* -------------------------------------------------------------------------- */
+
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: id(),
+    actorId: uuid().references(() => users.id, { onDelete: "set null" }),
+    action: text().notNull(),
+    entityId: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_log_created_idx").on(t.createdAt)],
+);

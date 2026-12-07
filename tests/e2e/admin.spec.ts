@@ -35,6 +35,12 @@ test("admin back-office", async ({ browser, request }) => {
   const row = page.locator("li, tr").filter({ hasText: `Pack E2E ${slug}` }).first();
   await expect(row.getByText("Prix ≥ valeur : désactivé")).toBeVisible();
 
+  // The change is in the activity log, and the board view renders.
+  await page.goto("/admin/journal");
+  await expect(page.getByText("Pack enregistré").first()).toBeVisible();
+  await page.goto("/admin/commandes?view=board");
+  await expect(page.getByRole("heading", { name: /À concevoir/ })).toBeVisible();
+
   // Other admin screens render.
   for (const [path, heading] of [
     ["/admin/produits", "Produits"],

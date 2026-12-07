@@ -104,7 +104,8 @@
     "subscriptions": "الاشتراكات",
     "links": "الروابط و QR",
     "reports": "التقارير",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "audit": "السجل"
   },
   "status": {
     "brief_received": "تم استلام الطلب",
@@ -491,6 +492,17 @@
       "locked": "عنصر مقفل.",
       "nothing_due": "لا شيء للتحصيل.",
       "generic": "خطأ."
+    },
+    "view": "العرض",
+    "list": "قائمة",
+    "board": "لوحة",
+    "columns": {
+      "toDesign": "للتصميم",
+      "awaitingClient": "بانتظار الحريف",
+      "payment": "الموافقة والتسبقة",
+      "toPrint": "الطباعة",
+      "shipping": "الشحن",
+      "done": "تم التسليم"
     }
   },
   "restaurants": {
@@ -889,5 +901,23 @@
     "none": "لا شيء للإبلاغ.",
     "overdue": "طلبات متأخرة",
     "overdueHint": "لا نشاط منذ أكثر من 3 أيام."
+  },
+  "auditAdmin": {
+    "title": "سجل النشاط",
+    "hint": "تغييرات الكتالوج والأسعار والإعدادات.",
+    "empty": "لا نشاط مسجل.",
+    "when": "التاريخ",
+    "who": "بواسطة",
+    "what": "الإجراء",
+    "ref": "المرجع",
+    "actions": {
+      "saveProduct": "تم حفظ المنتج",
+      "uploadProductImage": "تم رفع صورة",
+      "deleteProduct": "تم حذف المنتج",
+      "savePack": "تم حفظ الباقة",
+      "deletePack": "تم حذف الباقة",
+      "saveDeliveryZones": "تم تعديل معاليم التوصيل",
+      "saveSettings": "تم تعديل الإعدادات"
+    }
   }
 }

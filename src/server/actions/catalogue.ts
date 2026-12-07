@@ -13,15 +13,17 @@ import { slugify } from "@/lib/slug";
 import { IMAGE_TYPES, saveUpload, UploadError } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation";
 import { getPacksByIds, getProductsByIds, quoteProduct, type FullProduct } from "@/server/catalogue";
+import { audit } from "@/server/audit";
 import { setSetting } from "@/server/settings";
 
 export type CatalogueResult = { ok: true; id?: string } | { ok: false; error: string };
 
-async function admin(fn: (userId: string) => Promise<CatalogueResult>): Promise<CatalogueResult> {
+async function admin(action: string, fn: (userId: string) => Promise<CatalogueResult>): Promise<CatalogueResult> {
   try {
     const user = await assertRole(["admin"]);
     const res = await fn(user.id);
     if (res.ok) {
+      await audit(user.id, action, res.id);
       // Storefront pages are statically generated: refresh them.
       revalidatePath("/[locale]", "layout");
     }
@@ -89,7 +91,7 @@ const productSchema = z.object({
 export type ProductInput = z.input<typeof productSchema>;
 
 export async function saveProduct(input: unknown): Promise<CatalogueResult> {
-  return admin(async () => {
+  return admin("saveProduct", async () => {
     const parsed = productSchema.safeParse(input);
     if (!parsed.success) return fail(parsed.error);
     const d = parsed.data;
@@ -147,7 +149,7 @@ export async function saveProduct(input: unknown): Promise<CatalogueResult> {
 }
 
 export async function uploadProductImage(formData: FormData): Promise<CatalogueResult> {
-  return admin(async (userId) => {
+  return admin("uploadProductImage", async (userId) => {
     const id = String(formData.get("productId") ?? "");
     const target = formData.get("target") === "pack" ? "pack" : "product";
     if (!z.uuid().safeParse(id).success) return { ok: false, error: "validation" };
@@ -161,7 +163,7 @@ export async function uploadProductImage(formData: FormData): Promise<CatalogueR
 }
 
 export async function deleteProduct(id: string): Promise<CatalogueResult> {
-  return admin(async () => {
+  return admin("deleteProduct", async () => {
     if (!z.uuid().safeParse(id).success) return { ok: false, error: "validation" };
     const used = await db
       .select({ id: packs.id })
@@ -171,7 +173,7 @@ export async function deleteProduct(id: string): Promise<CatalogueResult> {
       .limit(1);
     if (used.length) return { ok: false, error: "in_pack" };
     await db.update(products).set({ deletedAt: new Date(), active: false }).where(eq(products.id, id));
-    return { ok: true };
+    return { ok: true, id };
   });
 }
 
@@ -196,7 +198,7 @@ const packSchema = z.object({
 export type PackInput = z.input<typeof packSchema>;
 
 export async function savePack(input: unknown): Promise<CatalogueResult> {
-  return admin(async () => {
+  return admin("savePack", async (userId) => {
     const parsed = packSchema.safeParse(input);
     if (!parsed.success) return fail(parsed.error);
     const d = parsed.data;
@@ -239,6 +241,7 @@ export async function savePack(input: unknown): Promise<CatalogueResult> {
     const check = validatePackPrice(d.priceMillimes, full.componentsValueMillimes);
     if (!check.ok && d.active) {
       await db.update(packs).set({ active: false }).where(eq(packs.id, id));
+      await audit(userId, "savePack", id); // saved, but forced inactive
       return { ok: false, error: `pack_price:${formatTND(full.componentsValueMillimes)}` };
     }
     return { ok: true, id };
@@ -246,17 +249,17 @@ export async function savePack(input: unknown): Promise<CatalogueResult> {
 }
 
 export async function deletePack(id: string): Promise<CatalogueResult> {
-  return admin(async () => {
+  return admin("deletePack", async () => {
     if (!z.uuid().safeParse(id).success) return { ok: false, error: "validation" };
     await db.update(packs).set({ deletedAt: new Date(), active: false }).where(eq(packs.id, id));
-    return { ok: true };
+    return { ok: true, id };
   });
 }
 
 /* ------------------------------ delivery zones ----------------------------- */
 
 export async function saveDeliveryZones(input: unknown): Promise<CatalogueResult> {
-  return admin(async () => {
+  return admin("saveDeliveryZones", async () => {
     const parsed = z.array(z.object({ code: z.string().max(40), feeMillimes: money, active: z.boolean() })).max(50).safeParse(input);
     if (!parsed.success) return fail(parsed.error);
     const codes = parsed.data.map((z) => z.code);
@@ -284,7 +287,7 @@ const settingsSchema = z.object({
 export type SettingsInput = z.input<typeof settingsSchema>;
 
 export async function saveSettings(input: unknown): Promise<CatalogueResult> {
-  return admin(async () => {
+  return admin("saveSettings", async () => {
     const parsed = settingsSchema.safeParse(input);
     if (!parsed.success) return fail(parsed.error);
     for (const [k, v] of Object.entries(parsed.data)) await setSetting(k as keyof typeof parsed.data, v as never);

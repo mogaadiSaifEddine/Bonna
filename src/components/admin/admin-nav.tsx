@@ -1,6 +1,6 @@
 "use client";
 import {
-  BarChart3, Boxes, Building2, CalendarClock, LayoutDashboard, Link2, Package, Settings, ShoppingCart, Truck, Users,
+  BarChart3, Boxes, ScrollText, Building2, CalendarClock, LayoutDashboard, Link2, Package, Settings, ShoppingCart, Truck, Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
@@ -18,6 +18,7 @@ const ITEMS = [
   { href: "/admin/abonnements", key: "subscriptions", icon: CalendarClock, roles: ["admin"] },
   { href: "/admin/livraison", key: "delivery", icon: Truck, roles: ["admin"] },
   { href: "/admin/rapports", key: "reports", icon: BarChart3, roles: ["admin"] },
+  { href: "/admin/journal", key: "audit", icon: ScrollText, roles: ["admin"] },
   { href: "/admin/parametres", key: "settings", icon: Settings, roles: ["admin"] },
 ] as const;
 

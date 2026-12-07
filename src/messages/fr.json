@@ -104,7 +104,8 @@
     "subscriptions": "Abonnements",
     "links": "Liens & QR",
     "reports": "Rapports",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "audit": "Journal"
   },
   "status": {
     "brief_received": "Brief reçu",
@@ -491,6 +492,17 @@
       "locked": "Élément verrouillé.",
       "nothing_due": "Rien à encaisser.",
       "generic": "Erreur."
+    },
+    "view": "Vue",
+    "list": "Liste",
+    "board": "Tableau",
+    "columns": {
+      "toDesign": "À concevoir",
+      "awaitingClient": "Attente client",
+      "payment": "Validation & acompte",
+      "toPrint": "Impression",
+      "shipping": "Expédition",
+      "done": "Livrées"
     }
   },
   "restaurants": {
@@ -889,5 +901,23 @@
     "none": "Rien à signaler.",
     "overdue": "Commandes en retard",
     "overdueHint": "Aucune activité depuis plus de 3 jours."
+  },
+  "auditAdmin": {
+    "title": "Journal d'activité",
+    "hint": "Modifications du catalogue, des tarifs et des paramètres.",
+    "empty": "Aucune activité enregistrée.",
+    "when": "Date",
+    "who": "Par",
+    "what": "Action",
+    "ref": "Réf.",
+    "actions": {
+      "saveProduct": "Produit enregistré",
+      "uploadProductImage": "Image envoyée",
+      "deleteProduct": "Produit supprimé",
+      "savePack": "Pack enregistré",
+      "deletePack": "Pack supprimé",
+      "saveDeliveryZones": "Frais de livraison modifiés",
+      "saveSettings": "Paramètres modifiés"
+    }
   }
 }

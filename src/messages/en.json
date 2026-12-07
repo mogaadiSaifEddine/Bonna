@@ -104,7 +104,8 @@
     "subscriptions": "Subscriptions",
     "links": "Links & QR",
     "reports": "Reports",
-    "settings": "Settings"
+    "settings": "Settings",
+    "audit": "Activity log"
   },
   "status": {
     "brief_received": "Brief received",
@@ -491,6 +492,17 @@
       "locked": "Item locked.",
       "nothing_due": "Nothing to collect.",
       "generic": "Error."
+    },
+    "view": "View",
+    "list": "List",
+    "board": "Board",
+    "columns": {
+      "toDesign": "To design",
+      "awaitingClient": "Awaiting client",
+      "payment": "Approval & deposit",
+      "toPrint": "Printing",
+      "shipping": "Shipping",
+      "done": "Delivered"
     }
   },
   "restaurants": {
@@ -889,5 +901,23 @@
     "none": "Nothing to report.",
     "overdue": "Stalled orders",
     "overdueHint": "No activity for more than 3 days."
+  },
+  "auditAdmin": {
+    "title": "Activity log",
+    "hint": "Changes to the catalogue, pricing and settings.",
+    "empty": "No activity recorded.",
+    "when": "When",
+    "who": "By",
+    "what": "Action",
+    "ref": "Ref.",
+    "actions": {
+      "saveProduct": "Product saved",
+      "uploadProductImage": "Image uploaded",
+      "deleteProduct": "Product deleted",
+      "savePack": "Pack saved",
+      "deletePack": "Pack deleted",
+      "saveDeliveryZones": "Delivery fees changed",
+      "saveSettings": "Settings changed"
+    }
   }
 }

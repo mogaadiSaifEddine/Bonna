@@ -17,6 +17,7 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
   const status = ORDER_STATUSES.includes(sp.status as OrderStatus) ? (sp.status as OrderStatus) : null;
   const qText = typeof sp.q === "string" ? sp.q.trim().slice(0, 80) : "";
   const mine = sp.mine === "1";
+  const board = sp.view === "board";
   const t = await getTranslations();
   const f = await getFormatter();
 
@@ -33,28 +34,85 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
     .leftJoin(users, eq(users.id, orders.assignedDesignerId))
     .where(and(...where))
     .orderBy(desc(orders.createdAt))
-    .limit(200);
+    .limit(board ? 400 : 200);
+
+  const COLUMNS: { key: string; statuses: OrderStatus[] }[] = [
+    { key: "toDesign", statuses: ["brief_received", "in_design", "changes_requested"] },
+    { key: "awaitingClient", statuses: ["proof_sent"] },
+    { key: "payment", statuses: ["approved", "deposit_pending"] },
+    { key: "toPrint", statuses: ["deposit_paid", "printing"] },
+    { key: "shipping", statuses: ["shipped"] },
+    { key: "done", statuses: ["delivered", "completed"] },
+  ];
+  const viewHref = (v: "list" | "board") => {
+    const p = new URLSearchParams();
+    if (qText) p.set("q", qText);
+    if (mine) p.set("mine", "1");
+    if (v === "board") p.set("view", "board");
+    return `/admin/commandes${p.toString() ? `?${p}` : ""}`;
+  };
 
   const href = (s: string | null) => {
     const p = new URLSearchParams();
     if (s) p.set("status", s);
     if (qText) p.set("q", qText);
     if (mine) p.set("mine", "1");
+    if (board) p.set("view", "board");
     const qs = p.toString();
     return `/admin/commandes${qs ? `?${qs}` : ""}`;
   };
 
   return (
     <div className="space-y-4">
-      <h1 className="text-2xl font-semibold">{t("adminOrders.title")}</h1>
+      <div className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">{t("adminOrders.title")}</h1>
+        <div className="flex gap-1 text-sm" role="group" aria-label={t("adminOrders.view")}>
+          <Link href={viewHref("list")} aria-current={!board ? "true" : undefined} className={cn("rounded-full border px-3 py-1", !board && "bg-primary text-primary-foreground")}>{t("adminOrders.list")}</Link>
+          <Link href={viewHref("board")} aria-current={board ? "true" : undefined} className={cn("rounded-full border px-3 py-1", board && "bg-primary text-primary-foreground")}>{t("adminOrders.board")}</Link>
+        </div>
+      </div>
       <form className="flex flex-wrap gap-2" role="search">
         {status && <input type="hidden" name="status" value={status} />}
+        {board && <input type="hidden" name="view" value="board" />}
         <Input name="q" defaultValue={qText} placeholder={t("adminOrders.search")} className="max-w-xs" />
         <label className="flex items-center gap-1 text-sm">
           <input type="checkbox" name="mine" value="1" defaultChecked={mine} /> {t("adminOrders.assignMe")}
         </label>
       </form>
-      <nav className="flex gap-1 overflow-x-auto pb-1 text-sm">
+      {board ? (
+        <div className="grid gap-3 overflow-x-auto pb-2 md:grid-cols-3 xl:grid-cols-6">
+          {COLUMNS.map((col) => {
+            const cards = rows.filter((o) => col.statuses.includes(o.status));
+            return (
+              <section key={col.key} className="min-w-52 space-y-2 rounded-xl bg-muted/40 p-2">
+                <h2 className="flex items-center justify-between px-1 text-sm font-medium">
+                  {t(`adminOrders.columns.${col.key}` as "adminOrders.columns.toDesign")}
+                  <span className="rounded-full bg-background px-2 text-xs tabular-nums">{cards.length}</span>
+                </h2>
+                <ul className="space-y-2">
+                  {cards.map((o) => (
+                    <li key={o.id}>
+                      <Link href={`/admin/commandes/${o.id}`} className="block rounded-lg border bg-background p-2.5 text-sm shadow-sm hover:border-primary">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium">{o.number}</span>
+                          <span className="text-xs tabular-nums text-muted-foreground">{f.dateTime(o.createdAt, { dateStyle: "short" })}</span>
+                        </div>
+                        <div className="truncate">{o.name}</div>
+                        <div className="mt-1.5 flex items-center justify-between gap-2">
+                          <StatusBadge status={o.status} className="max-w-[60%] truncate" />
+                          <span className="text-xs tabular-nums">{money(o.total)}</span>
+                        </div>
+                        <div className="mt-1 text-xs text-muted-foreground">{o.designer ?? t("adminOrders.unassigned")}</div>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      ) : null}
+      <nav className={cn("flex gap-1 overflow-x-auto pb-1 text-sm", board && "hidden")}>
         <Link href={href(null)} className={cn("rounded-full border px-3 py-1 whitespace-nowrap", !status && "bg-primary text-primary-foreground")}>
           {t("adminOrders.all")}
         </Link>
@@ -64,7 +122,7 @@ export default async function AdminOrdersPage({ params, searchParams }: PageProp
           </Link>
         ))}
       </nav>
-      {rows.length === 0 ? (
+      {board ? null : rows.length === 0 ? (
         <p className="text-muted-foreground">{t("adminOrders.none")}</p>
       ) : (
         <div className="overflow-x-auto rounded-xl border">

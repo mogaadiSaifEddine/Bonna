@@ -312,6 +312,8 @@ export const restaurants = pgTable(
     menuTheme: jsonb().$type<Record<string, unknown>>(),
     /** "About us" section of the public menu: localized text + optional picture. */
     about: jsonb().$type<{ text: LocalizedText; imageUploadId?: string | null }>(),
+    /** Orders v1 settings: see RestaurantOrdering. Null = ordering never configured. */
+    ordering: jsonb().$type<RestaurantOrdering>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     deletedAt: deletedAt(),
@@ -935,4 +937,156 @@ export const menuSpecials = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [index("menu_specials_restaurant_idx").on(t.restaurantId, t.position)],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Orders v1: tables, tabs, orders, service requests                           */
+/* -------------------------------------------------------------------------- */
+
+export type RestaurantOrdering = {
+  enabled: boolean;
+  dineIn: boolean;
+  takeaway: boolean;
+  paused: boolean;
+  requireAcceptance: boolean;
+  prepMinutes: number;
+};
+
+export const menuOrderKind = pgEnum("menu_order_kind", ["dine_in", "takeaway"]);
+export const menuOrderStatus = pgEnum("menu_order_status", [
+  "pending",
+  "accepted",
+  "rejected",
+  "preparing",
+  "ready",
+  "served",
+  "cancelled",
+]);
+export const tableSessionStatus = pgEnum("table_session_status", ["open", "closed"]);
+export const tabPaymentMethod = pgEnum("tab_payment_method", ["cash", "card", "other", "auto"]);
+export const serviceRequestKind = pgEnum("service_request_kind", ["waiter", "bill"]);
+export const serviceRequestStatus = pgEnum("service_request_status", ["open", "done"]);
+
+export const restaurantTables = pgTable(
+  "restaurant_tables",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    label: text().notNull(),
+    area: text(),
+    /** Random, unguessable; encoded in the table QR. Never the label. */
+    token: text().notNull(),
+    active: boolean().notNull().default(true),
+    position: integer().notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    uniqueIndex("restaurant_tables_token_uq").on(t.token),
+    index("restaurant_tables_restaurant_idx").on(t.restaurantId, t.position),
+  ],
+);
+
+export const tableSessions = pgTable(
+  "table_sessions",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    tableId: uuid()
+      .notNull()
+      .references(() => restaurantTables.id, { onDelete: "cascade" }),
+    status: tableSessionStatus().notNull().default("open"),
+    openedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    closedAt: timestamp({ withTimezone: true }),
+    paymentMethod: tabPaymentMethod(),
+    closedByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    // At most one open tab per table.
+    uniqueIndex("table_sessions_one_open_uq").on(t.tableId).where(sql`status = 'open'`),
+    index("table_sessions_restaurant_idx").on(t.restaurantId, t.status),
+  ],
+);
+
+export const menuOrders = pgTable(
+  "menu_orders",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    /** Per-restaurant counter, shown as "#42". */
+    seq: integer().notNull(),
+    kind: menuOrderKind().notNull(),
+    tableId: uuid().references(() => restaurantTables.id, { onDelete: "set null" }),
+    sessionId: uuid().references(() => tableSessions.id, { onDelete: "set null" }),
+    status: menuOrderStatus().notNull().default("pending"),
+    customerName: text(),
+    customerPhone: text(),
+    note: text(),
+    locale: text().notNull(),
+    totalMillimes: integer().notNull(),
+    pickupAt: timestamp({ withTimezone: true }),
+    rejectReason: text(),
+    cancelReason: text(),
+    /** Client-generated per submit; a repeated submit returns the same order. */
+    idempotencyKey: text().notNull(),
+    acceptedAt: timestamp({ withTimezone: true }),
+    readyAt: timestamp({ withTimezone: true }),
+    servedAt: timestamp({ withTimezone: true }),
+    cancelledAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("menu_orders_restaurant_seq_uq").on(t.restaurantId, t.seq),
+    uniqueIndex("menu_orders_idempotency_uq").on(t.restaurantId, t.idempotencyKey),
+    index("menu_orders_board_idx").on(t.restaurantId, t.status, t.createdAt),
+    index("menu_orders_session_idx").on(t.sessionId),
+  ],
+);
+
+export const menuOrderItems = pgTable(
+  "menu_order_items",
+  {
+    id: id(),
+    orderId: uuid()
+      .notNull()
+      .references(() => menuOrders.id, { onDelete: "cascade" }),
+    menuItemId: uuid().references(() => menuItems.id, { onDelete: "set null" }),
+    /** Snapshot in the order's locale. */
+    name: text().notNull(),
+    /** Snapshot of the price at order time. */
+    priceMillimes: integer().notNull(),
+    quantity: integer().notNull(),
+    note: text(),
+  },
+  (t) => [index("menu_order_items_order_idx").on(t.orderId)],
+);
+
+export const serviceRequests = pgTable(
+  "service_requests",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    tableId: uuid()
+      .notNull()
+      .references(() => restaurantTables.id, { onDelete: "cascade" }),
+    sessionId: uuid().references(() => tableSessions.id, { onDelete: "set null" }),
+    kind: serviceRequestKind().notNull(),
+    status: serviceRequestStatus().notNull().default("open"),
+    createdAt: createdAt(),
+    doneAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    index("service_requests_restaurant_idx").on(t.restaurantId, t.status, t.createdAt),
+    index("service_requests_session_idx").on(t.sessionId),
+  ],
 );

@@ -3,7 +3,11 @@ import {
   MENU_ORDER_STATUSES,
   canTransition,
   checkTransition,
+  checkCartShape,
   generateTableToken,
+  inWindow,
+  resolveItemPrice,
+  sumTotal,
   isFinalStatus,
   isStaleTab,
   isValidTableToken,
@@ -89,5 +93,40 @@ describe("plan gating", () => {
     expect(PLAN_FEATURES.premium.ordering).toBe(true);
     expect(PLAN_FEATURES.standard.ordering).toBe(false);
     expect(PLAN_FEATURES.basic.ordering).toBe(false);
+  });
+});
+
+describe("prices", () => {
+  const lunch = { start: "12:00", end: "15:00" };
+  const dinner = { start: "19:00", end: "23:30" };
+  const windows = { lunch, dinner };
+  const prices = { regular: null, lunch: 9000, dinner: 14000 };
+
+  it("uses the lunch price in the lunch window and dinner price in the dinner window", () => {
+    expect(resolveItemPrice(prices, windows, { timePrices: true, nowMin: 13 * 60 })).toBe(9000);
+    expect(resolveItemPrice(prices, windows, { timePrices: true, nowMin: 20 * 60 })).toBe(14000);
+  });
+
+  it("falls back outside the windows and ignores time prices without the plan feature", () => {
+    expect(resolveItemPrice(prices, windows, { timePrices: true, nowMin: 16 * 60 })).toBe(9000);
+    expect(resolveItemPrice({ regular: 5000, lunch: null, dinner: null }, windows, { timePrices: false, nowMin: 13 * 60 })).toBe(5000);
+    expect(resolveItemPrice({ regular: 5000, lunch: 9000, dinner: null }, windows, { timePrices: false, nowMin: 13 * 60 })).toBe(5000);
+  });
+
+  it("handles windows that wrap midnight", () => {
+    const late = { start: "22:00", end: "02:00" };
+    expect(inWindow(23 * 60, late)).toBe(true);
+    expect(inWindow(1 * 60, late)).toBe(true);
+    expect(inWindow(12 * 60, late)).toBe(false);
+    expect(inWindow(12 * 60, { start: null, end: null })).toBe(false);
+  });
+
+  it("checks cart shape and totals", () => {
+    expect(checkCartShape([])).toBe("empty_cart");
+    expect(checkCartShape([{ menuItemId: "a", quantity: 0 }])).toBe("quantity_out_of_range");
+    expect(checkCartShape([{ menuItemId: "a", quantity: 21 }])).toBe("quantity_out_of_range");
+    expect(checkCartShape([{ menuItemId: "a", quantity: 2 }])).toBeNull();
+    expect(sumTotal([{ priceMillimes: 12500, quantity: 2 }, { priceMillimes: 1000, quantity: 1 }])).toEqual({ ok: true, total: 26000 });
+    expect(sumTotal([{ priceMillimes: 100_000_000, quantity: 2 }])).toEqual({ ok: false });
   });
 });

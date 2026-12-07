@@ -39,7 +39,7 @@ export async function loadRestaurantPage(user: SessionUser, id: string) {
   return { restaurant, subscription, plan, state, staff, canEdit, menu, features: PLAN_FEATURES[plan] };
 }
 
-type PageData = Awaited<ReturnType<typeof loadRestaurantPage>>;
+export type PageData = Awaited<ReturnType<typeof loadRestaurantPage>>;
 
 /** Header + tabs shared by admin and client restaurant pages. */
 export async function RestaurantHeader({ data, base }: { data: PageData; base: string }) {
@@ -65,6 +65,8 @@ export async function RestaurantHeader({ data, base }: { data: PageData; base: s
           { href: `${base}/contenu`, label: t("tabContent") },
           { href: `${base}/design`, label: t("tabDesign") },
           { href: `${base}/liens`, label: t("tabLinks") },
+          { href: `${base}/commandes`, label: t("tabOrders") },
+          { href: `${base}/tables`, label: t("tabTables") },
         ]}
       />
     </div>

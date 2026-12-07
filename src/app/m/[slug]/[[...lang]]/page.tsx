@@ -13,6 +13,8 @@ import { waLink } from "@/lib/whatsapp";
 import type { MenuLocale } from "@/i18n/routing";
 import { JsonLd } from "@/components/seo/json-ld";
 import { MenuFilter } from "./menu-filter";
+import { AddDishButton, OrderBar } from "@/components/ordering/ordering-ui";
+import { OrderingProvider } from "@/components/ordering/ordering-context";
 import { getPublicMenu, listPublishedSlugs, type Translations } from "@/server/menus";
 
 export const revalidate = 3600; // also revalidated on every edit
@@ -70,6 +72,17 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
   const hours = (r.openingHours ?? {}) as OpeningHours;
   const reviewUrl = r.googlePlaceId ? `https://search.google.com/local/writereview?placeid=${encodeURIComponent(r.googlePlaceId)}` : null;
   const wa = r.whatsapp ? waLink("", r.whatsapp) : null;
+
+  const orderingOn = features.ordering && online;
+  const windows = { lunch: { start: menu?.lunchStart, end: menu?.lunchEnd }, dinner: { start: menu?.dinnerStart, end: menu?.dinnerEnd } };
+  const withOrdering = (node: React.ReactNode) =>
+    orderingOn ? (
+      <OrderingProvider slug={r.slug} timePrices={features.timePrices} windows={windows}>
+        {node}
+      </OrderingProvider>
+    ) : (
+      node
+    );
 
   const header = (
     <header className="m-header">
@@ -231,6 +244,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
   return (
     <Root vars={vars} attrs={attrs}>
       <JsonLd data={ld} />
+      {withOrdering(<>
       {header}
       <p role="note" hidden={!announcement} className="m-announce px-4 py-2 text-center text-sm font-medium">{announcement}</p>
       {visible.length > 1 && !fileMenu ? (
@@ -284,6 +298,11 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
                             {!timed && it.priceMillimes != null ? <span className="m-price">{money(it.priceMillimes)}</span> : null}
                           </div>
                           {itr.description ? <p className="m-muted mt-0.5 text-sm">{itr.description}</p> : null}
+                          {orderingOn ? (
+                            <div className="mt-2 flex justify-end">
+                              <AddDishButton menuItemId={it.id} name={itr.name} prices={{ regular: it.priceMillimes, lunch: it.priceLunchMillimes, dinner: it.priceDinnerMillimes }} available={it.available} labels={t.ordering} />
+                            </div>
+                          ) : null}
                           {timed ? (
                             <p className="mt-1 flex flex-wrap gap-x-4 text-sm tabular-nums">
                               {it.priceLunchMillimes != null ? <span>{timeLabel(t.lunch, menu?.lunchStart, menu?.lunchEnd)}: <strong>{money(it.priceLunchMillimes)}</strong></span> : null}
@@ -317,6 +336,8 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
       <footer className="m-muted pb-8 text-center text-xs">
         <a href={appUrl()} className="underline-offset-2 hover:underline">{t.poweredBy}</a>
       </footer>
+      {orderingOn ? <OrderBar labels={t.ordering} locale={locale} /> : null}
+      </>)}
     </Root>
   );
 }

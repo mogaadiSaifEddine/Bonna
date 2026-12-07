@@ -10,6 +10,7 @@ import { money } from "@/lib/money";
 import { publicFileUrl } from "@/lib/storage";
 import { waLink } from "@/lib/whatsapp";
 import type { MenuLocale } from "@/i18n/routing";
+import { MenuFilter } from "./menu-filter";
 import { getPublicMenu, listPublishedSlugs, type Translations } from "@/server/menus";
 
 export const revalidate = 3600; // also revalidated on every edit
@@ -155,6 +156,8 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
 
   const fileMenu = !features.structured && menu?.menuFileUploadId ? publicFileUrl(menu.menuFileUploadId) : null;
   const visible = categories.filter((c) => c.items.length > 0);
+  const allTags = [...new Set(visible.flatMap((c) => c.items.flatMap((i) => i.tags)))];
+  const filterTags = allTags.map((k) => ({ key: k, label: t.tags[k as keyof typeof t.tags] ?? k }));
   const timeLabel = (label: string, start?: string | null, end?: string | null) => (start && end ? `${label} (${start}–${end})` : label);
 
   return (
@@ -165,13 +168,16 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
           <ul className="mx-auto flex max-w-2xl gap-2 overflow-x-auto px-4 py-2">
             {visible.map((c) => (
               <li key={c.id} className="shrink-0">
-                <a href={`#c-${c.id}`} className="block rounded-full px-3 py-1.5 text-sm font-medium" style={{ backgroundColor: `${r.accentColor}26` }}>
+                <a href={`#c-${c.id}`} data-catnav={`c-${c.id}`} className="block rounded-full px-3 py-1.5 text-sm font-medium" style={{ backgroundColor: `${r.accentColor}26` }}>
                   {tr(c.t, locale, fallback).name}
                 </a>
               </li>
             ))}
           </ul>
         </nav>
+      ) : null}
+      {!fileMenu && features.structured && visible.length > 0 ? (
+        <MenuFilter tags={filterTags} labels={{ search: t.search, noResults: t.noResults }} accent={r.accentColor} />
       ) : null}
       <main className="mx-auto max-w-2xl space-y-8 px-4 py-6">
         {fileMenu ? (
@@ -188,7 +194,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
           visible.map((c) => {
             const ct = tr(c.t, locale, fallback);
             return (
-              <section key={c.id} id={`c-${c.id}`} aria-labelledby={`h-${c.id}`} className="scroll-mt-16">
+              <section key={c.id} id={`c-${c.id}`} data-cat aria-labelledby={`h-${c.id}`} className="scroll-mt-16">
                 <h2 id={`h-${c.id}`} className="mb-1 text-xl font-bold" style={{ color: primary }}>{ct.name}</h2>
                 {ct.description ? <p className="mb-3 text-sm text-stone-600">{ct.description}</p> : null}
                 <ul className="divide-y rounded-xl border bg-white">
@@ -196,7 +202,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
                     const itr = tr(it.t, locale, fallback);
                     const timed = features.timePrices && (it.priceLunchMillimes != null || it.priceDinnerMillimes != null);
                     return (
-                      <li key={it.id} className={`flex gap-3 p-4 ${it.available ? "" : "opacity-60"}`}>
+                      <li key={it.id} data-search={`${itr.name} ${itr.description ?? ""}`.toLowerCase()} data-tags={it.tags.join(" ")} className={`flex gap-3 p-4 [&[hidden]]:hidden ${it.available ? "" : "opacity-60"}`}>
                         {features.photos && it.photoUploadId ? (
                           <img src={publicFileUrl(it.photoUploadId)} alt="" width={80} height={80} loading="lazy" decoding="async" className="size-20 shrink-0 rounded-lg object-cover" />
                         ) : null}

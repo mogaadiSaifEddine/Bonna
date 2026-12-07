@@ -310,6 +310,8 @@ export const restaurants = pgTable(
     googlePlaceId: text(),
     /** Public-menu design (fonts, colours, layout…); null = defaults. See lib/menu-theme.ts. */
     menuTheme: jsonb().$type<Record<string, unknown>>(),
+    /** "About us" section of the public menu: localized text + optional picture. */
+    about: jsonb().$type<{ text: LocalizedText; imageUploadId?: string | null }>(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     deletedAt: deletedAt(),
@@ -892,4 +894,45 @@ export const templates = pgTable(
     deletedAt: deletedAt(),
   },
   (t) => [index("templates_kind_idx").on(t.kind, t.ownerId)],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Public menu sections: gallery and daily specials                            */
+/* -------------------------------------------------------------------------- */
+
+export const menuGallery = pgTable(
+  "menu_gallery",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    uploadId: uuid()
+      .notNull()
+      .references(() => uploads.id, { onDelete: "cascade" }),
+    position: integer().notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [index("menu_gallery_restaurant_idx").on(t.restaurantId, t.position)],
+);
+
+export const menuSpecials = pgTable(
+  "menu_specials",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    position: integer().notNull().default(0),
+    name: jsonb().$type<LocalizedText>().notNull(),
+    description: jsonb().$type<LocalizedText>(),
+    priceMillimes: integer(),
+    photoUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    /** Weekdays it is served (mon…sun); empty = every day. */
+    days: text().array().notNull().default(sql`ARRAY[]::text[]`),
+    active: boolean().notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("menu_specials_restaurant_idx").on(t.restaurantId, t.position)],
 );

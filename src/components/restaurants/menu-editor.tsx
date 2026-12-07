@@ -132,8 +132,14 @@ export function MenuEditor(props: Props) {
                             {(h) => (
                               <div className={`flex items-center gap-2 p-3 ${it.available ? "" : "bg-muted/50"}`}>
                                 {h}
-                                {props.photos && it.photoUploadId && props.photoUrls[it.photoUploadId] ? (
-                                  <img src={props.photoUrls[it.photoUploadId]} alt="" className="size-10 rounded object-cover" />
+                                {props.photos ? (
+                                  it.photoUploadId && props.photoUrls[it.photoUploadId] ? (
+                                    <img src={props.photoUrls[it.photoUploadId]} alt="" className="size-10 shrink-0 rounded object-cover" />
+                                  ) : (
+                                    <span className="flex size-10 shrink-0 items-center justify-center rounded border border-dashed text-muted-foreground" title={t("noPhoto")}>
+                                      <ImagePlus className="size-4" aria-hidden />
+                                    </span>
+                                  )
                                 ) : null}
                                 <div className="min-w-0 flex-1">
                                   <div className="truncate text-sm font-medium">{nameOf(it.t, lang)}</div>
@@ -310,6 +316,8 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
   const [dinner, setDinner] = useState(fmt(item?.priceDinnerMillimes ?? null));
   const [tags, setTags] = useState<string[]>(item?.tags ?? []);
   const [available, setAvailable] = useState(item?.available ?? true);
+  const [newPhoto, setNewPhoto] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
   const tagNames = MENU_DICT[defaultLanguage === "ar" ? "ar" : defaultLanguage].tags;
 
   const parse = (s: string): number | null | "bad" => {
@@ -335,9 +343,44 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
         id: item?.id,
         data: { categoryId: cat, t: toPayload(value), priceMillimes: p, priceLunchMillimes: l, priceDinnerMillimes: d, tags, available },
       }),
-      { onOk: onClose },
+      {
+        onOk: async (r) => {
+          // A photo picked while creating an item is uploaded once the item exists.
+          if (!item && newPhoto && r.id) {
+            const fd = new FormData();
+            fd.set("restaurantId", restaurantId);
+            fd.set("itemId", r.id);
+            fd.set("photo", newPhoto);
+            const up = await uploadItemPhoto(fd);
+            if (!up.ok) toast.error(t(up.error === "too_large" ? "errors.too_large" : up.error === "bad_type" ? "errors.bad_type" : "errors.generic"));
+          }
+          onClose();
+        },
+      },
     );
   };
+
+  const pickPhoto = (file: File | null) => {
+    if (preview) URL.revokeObjectURL(preview);
+    setPreview(file ? URL.createObjectURL(file) : null);
+    if (!file) return setNewPhoto(null);
+    if (!item) return setNewPhoto(file); // uploaded after the item is created
+    const fd = new FormData();
+    fd.set("restaurantId", restaurantId);
+    fd.set("itemId", item.id);
+    fd.set("photo", file);
+    run(() => uploadItemPhoto(fd));
+  };
+  const removePhoto = () => {
+    if (!item) return pickPhoto(null);
+    const fd = new FormData();
+    fd.set("restaurantId", restaurantId);
+    fd.set("itemId", item.id);
+    fd.set("remove", "on");
+    setPreview(null);
+    run(() => uploadItemPhoto(fd));
+  };
+  const shownPhoto = preview ?? (item?.photoUploadId ? photoUrls[item.photoUploadId] : null);
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -345,6 +388,20 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
         <DialogHeader><DialogTitle>{item ? t("editItem") : t("addItem")}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <TranslationFields languages={languages} defaultLanguage={defaultLanguage} value={value} onChange={setValue} withDescription />
+          {photos ? (
+            <div className="flex items-center gap-3 rounded-lg border border-dashed p-3">
+              {shownPhoto ? (
+                <img src={shownPhoto} alt="" className="size-20 shrink-0 rounded-lg object-cover" />
+              ) : (
+                <span className="flex size-20 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground"><ImagePlus className="size-6" aria-hidden /></span>
+              )}
+              <div className="min-w-0 space-y-1.5">
+                <Label htmlFor="item-photo">{t("photo")}</Label>
+                <Input id="item-photo" type="file" accept="image/png,image/jpeg,image/webp" disabled={pending} onChange={(e) => { pickPhoto(e.target.files?.[0] ?? null); e.target.value = ""; }} className="max-w-64" />
+                {shownPhoto ? <button type="button" onClick={removePhoto} className="text-xs text-destructive underline-offset-2 hover:underline">{t("removePhoto")}</button> : <p className="text-xs text-muted-foreground">{t("photoHint")}</p>}
+              </div>
+            </div>
+          ) : null}
           <div className="grid gap-3 sm:grid-cols-3">
             <PriceInput id="price" label={t("price")} value={price} onChange={setPrice} />
             {timePrices ? (
@@ -394,21 +451,6 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
             </div>
           </DialogFooter>
         </form>
-        {item && photos ? (
-          <form
-            action={(fd) => run(() => uploadItemPhoto(fd))}
-            className="mt-2 flex flex-wrap items-center gap-2 border-t pt-4"
-          >
-            <input type="hidden" name="restaurantId" value={restaurantId} />
-            <input type="hidden" name="itemId" value={item.id} />
-            {item.photoUploadId && photoUrls[item.photoUploadId] ? <img src={photoUrls[item.photoUploadId]} alt="" className="size-14 rounded object-cover" /> : null}
-            <Input name="photo" type="file" accept="image/png,image/jpeg,image/webp" aria-label={t("photo")} className="max-w-56" />
-            <Button type="submit" size="sm" variant="outline" disabled={pending}><ImagePlus className="size-4" /> {t("uploadPhoto")}</Button>
-            {item.photoUploadId ? (
-              <label className="flex items-center gap-1 text-xs"><input type="checkbox" name="remove" /> {t("removePhoto")}</label>
-            ) : null}
-          </form>
-        ) : null}
       </DialogContent>
     </Dialog>
   );

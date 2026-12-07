@@ -657,7 +657,8 @@
     "themePreview": "Header preview",
     "themeTag": "Vegetarian",
     "lowContrast": "Low contrast ({ratio}:1): header text will be hard to read. Pick a lighter or darker colour.",
-    "tabDesign": "Design"
+    "tabDesign": "Design",
+    "tabContent": "Content"
   },
   "menuEditor": {
     "saved": "Saved",
@@ -724,11 +725,15 @@
       "pack_price": "Pack price ≥ components value: pack disabled.",
       "pricing": "Inconsistent price grid.",
       "empty_menu": "The menu is empty: add some dishes first.",
-      "contrast": "Not enough contrast: colours are hard to read."
+      "contrast": "Not enough contrast: colours are hard to read.",
+      "gallery_full": "Gallery full (12 photos maximum).",
+      "specials_full": "Maximum 10 daily specials."
     },
     "preview": "Preview",
     "previewLanguage": "Preview language",
-    "previewRefresh": "Refresh preview"
+    "previewRefresh": "Refresh preview",
+    "noPhoto": "No photo",
+    "photoHint": "JPG, PNG or WebP. Resized automatically."
   },
   "subscriptions": {
     "title": "Digital menu subscription",
@@ -1086,6 +1091,44 @@
         "keyfob": "Key fob",
         "tent": "Table tent"
       }
+    }
+  },
+  "content": {
+    "planLimit": "Your plan doesn't allow managing these sections.",
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "removePhoto": "Remove image",
+    "specials": {
+      "title": "Daily specials",
+      "hint": "Shown at the top of the menu. Pick the days: the dish only appears on those days.",
+      "add": "Add a daily special",
+      "edit": "Edit daily special",
+      "empty": "No daily special yet.",
+      "name": "Name",
+      "description": "Description",
+      "price": "Price (DT)",
+      "photo": "Photo",
+      "days": "Days of the week",
+      "daysHint": "Tick nothing to show it every day.",
+      "everyDay": "Every day",
+      "active": "Active",
+      "confirmDelete": "Delete this daily special?"
+    },
+    "about": {
+      "title": "About us",
+      "hint": "Tell your story: text in each language and a picture.",
+      "placeholder": "Our story, our cooking…",
+      "image": "Image"
+    },
+    "gallery": {
+      "title": "Gallery",
+      "hint": "Up to {max} photos of your place. The first one is shown large.",
+      "empty": "No photos yet.",
+      "add": "Add photos",
+      "earlier": "Move earlier",
+      "later": "Move later",
+      "confirmDelete": "Delete this photo?"
     }
   }
 }

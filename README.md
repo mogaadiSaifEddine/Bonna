@@ -119,3 +119,10 @@ Design templates (predefined or your own) are stored in the `templates` table (`
 The public page is still statically generated; its look is driven by `--m-*` CSS variables and `data-m-*`
 attributes (`src/lib/menu-theme.ts`, `src/app/m/[slug]/[[...lang]]/menu.css`). Text/background contrast is
 enforced on save. Seed predefined templates with `pnpm db:templates`.
+
+## Menu content sections
+
+The **Contenu** tab manages three public-menu sections (standard and premium plans, staff always): daily specials
+(per weekday, hidden client-side outside their days using Tunisian time), an "about us" text per language with a
+picture, and a gallery of up to 12 photos. Menu items can carry a photo on standard and premium plans, set directly
+in the item dialog (also when creating the item).

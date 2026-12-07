@@ -10,6 +10,8 @@ import { daysLeft, isOnline, todayInTunis } from "@/lib/subscription";
 import { waLink } from "@/lib/whatsapp";
 import { currentSubscription, ensureMenu, getMenuTree, restaurantViewAccess, subState } from "@/server/menus";
 import { getSetting } from "@/server/settings";
+import { AboutEditor, GalleryEditor, SpecialsEditor, type GalleryView, type SpecialView } from "./content-editor";
+import { listGallery, listSpecials } from "@/server/menu-content";
 import { DesignStudio, type ThemeTemplateView } from "./design-studio";
 import { resolveTheme } from "@/lib/menu-theme";
 import type { ThemeTemplateData } from "@/lib/templates";
@@ -60,6 +62,7 @@ export async function RestaurantHeader({ data, base }: { data: PageData; base: s
         items={[
           { href: base, label: t("tabProfile"), exact: true },
           { href: `${base}/menu`, label: t("tabMenu") },
+          { href: `${base}/contenu`, label: t("tabContent") },
           { href: `${base}/design`, label: t("tabDesign") },
           { href: `${base}/liens`, label: t("tabLinks") },
         ]}
@@ -226,6 +229,28 @@ export async function RestaurantDesignView({ data }: { data: PageData }) {
         theme={resolveTheme(restaurant.menuTheme)}
         templates={templates}
       />
+    </div>
+  );
+}
+
+export async function RestaurantContentView({ data }: { data: PageData }) {
+  const t = await getTranslations("content");
+  const { menu, restaurant, features } = data;
+  const languages = [menu.defaultLanguage, ...menu.languages.filter((l) => l !== menu.defaultLanguage)] as MenuLocale[];
+  const [specials, gallery] = await Promise.all([listSpecials(restaurant.id), listGallery(restaurant.id)]);
+  const specialViews: SpecialView[] = specials.map((s) => ({
+    id: s.id, name: s.name as Record<string, string>, description: (s.description ?? null) as Record<string, string> | null,
+    priceMillimes: s.priceMillimes, photoUrl: s.photoUploadId ? publicFileUrl(s.photoUploadId) : null, days: s.days, active: s.active,
+  }));
+  const galleryViews: GalleryView[] = gallery.map((g) => ({ id: g.id, url: publicFileUrl(g.uploadId) }));
+  const allowed = features.structured || data.staff;
+  return (
+    <div className="max-w-3xl space-y-10">
+      <EditNotice data={data} />
+      {!allowed ? <p className="rounded-lg bg-muted p-3 text-sm">{t("planLimit")}</p> : null}
+      <SpecialsEditor restaurantId={restaurant.id} specials={specialViews} languages={languages} photos={features.photos || data.staff} canEdit={data.canEdit && allowed} />
+      <AboutEditor restaurantId={restaurant.id} text={(restaurant.about?.text ?? {}) as Record<string, string>} imageUrl={restaurant.about?.imageUploadId ? publicFileUrl(restaurant.about.imageUploadId) : null} languages={languages} canEdit={data.canEdit && allowed} />
+      <GalleryEditor restaurantId={restaurant.id} images={galleryViews} canEdit={data.canEdit && allowed} />
     </div>
   );
 }

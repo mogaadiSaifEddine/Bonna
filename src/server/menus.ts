@@ -7,6 +7,7 @@ import {
 } from "@/db/schema";
 import { menuLocales } from "@/i18n/routing";
 import { AuthError, isStaff, type SessionUser } from "@/lib/auth/session";
+import { listGallery, listSpecials } from "@/server/menu-content";
 import { canSelfEdit, type MenuPlan } from "@/lib/menu-plans";
 import { isOnline, subscriptionState, todayInTunis, type SubscriptionState } from "@/lib/subscription";
 
@@ -176,7 +177,8 @@ export async function getPublicMenu(slug: string) {
   const state = subState(subscription);
   const online = !!menu && menu.published && isOnline(state);
   const categories = online && menu ? await getMenuTree(menu.id, { publicOnly: true }) : [];
-  return { restaurant, menu: menu ?? null, plan: (subscription?.plan ?? "basic") as MenuPlan, state, online, categories };
+  const [specials, gallery] = online ? await Promise.all([listSpecials(restaurant.id, { activeOnly: true }), listGallery(restaurant.id)]) : [[], []];
+  return { restaurant, menu: menu ?? null, plan: (subscription?.plan ?? "basic") as MenuPlan, state, online, categories, specials, gallery };
 }
 
 /** Slugs to pre-render at build time. */

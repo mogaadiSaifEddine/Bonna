@@ -17,7 +17,7 @@ export type PlanFeatures = {
 
 export const PLAN_FEATURES: Record<MenuPlan, PlanFeatures> = {
   basic: { canSelfEdit: false, structured: false, languages: ["fr", "ar", "en"], photos: false, timePrices: false },
-  standard: { canSelfEdit: true, structured: true, languages: ["fr", "ar", "en"], photos: false, timePrices: false },
+  standard: { canSelfEdit: true, structured: true, languages: ["fr", "ar", "en"], photos: true, timePrices: false },
   premium: { canSelfEdit: true, structured: true, languages: menuLocales, photos: true, timePrices: true },
 };
 

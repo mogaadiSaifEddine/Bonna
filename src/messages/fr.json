@@ -657,7 +657,8 @@
     "themePreview": "Aperçu de l'en-tête",
     "themeTag": "Végétarien",
     "lowContrast": "Contraste faible ({ratio}:1) : le texte de l'en-tête sera difficile à lire. Choisissez une couleur plus claire ou plus foncée.",
-    "tabDesign": "Design"
+    "tabDesign": "Design",
+    "tabContent": "Contenu"
   },
   "menuEditor": {
     "saved": "Enregistré",
@@ -724,11 +725,15 @@
       "pack_price": "Prix du pack ≥ valeur des composants : pack désactivé.",
       "pricing": "Grille de prix incohérente.",
       "empty_menu": "Le menu est vide : ajoutez d'abord des plats.",
-      "contrast": "Contraste insuffisant : couleurs illisibles."
+      "contrast": "Contraste insuffisant : couleurs illisibles.",
+      "gallery_full": "Galerie pleine (12 photos maximum).",
+      "specials_full": "Maximum 10 plats du jour."
     },
     "preview": "Aperçu",
     "previewLanguage": "Langue de l'aperçu",
-    "previewRefresh": "Actualiser l'aperçu"
+    "previewRefresh": "Actualiser l'aperçu",
+    "noPhoto": "Pas de photo",
+    "photoHint": "JPG, PNG ou WebP. Redimensionnée automatiquement."
   },
   "subscriptions": {
     "title": "Abonnement menu digital",
@@ -1086,6 +1091,44 @@
         "keyfob": "Porte-clés",
         "tent": "Chevalet"
       }
+    }
+  },
+  "content": {
+    "planLimit": "Votre formule ne permet pas de gérer ces sections.",
+    "save": "Enregistrer",
+    "edit": "Modifier",
+    "delete": "Supprimer",
+    "removePhoto": "Retirer l'image",
+    "specials": {
+      "title": "Plats du jour",
+      "hint": "Affichés en haut du menu. Choisissez les jours : le plat n'apparaît que ces jours-là.",
+      "add": "Ajouter un plat du jour",
+      "edit": "Modifier le plat du jour",
+      "empty": "Aucun plat du jour pour l'instant.",
+      "name": "Nom",
+      "description": "Description",
+      "price": "Prix (DT)",
+      "photo": "Photo",
+      "days": "Jours de la semaine",
+      "daysHint": "Ne cochez rien pour l'afficher tous les jours.",
+      "everyDay": "Tous les jours",
+      "active": "Actif",
+      "confirmDelete": "Supprimer ce plat du jour ?"
+    },
+    "about": {
+      "title": "À propos",
+      "hint": "Racontez votre histoire : texte dans chaque langue et une photo.",
+      "placeholder": "Notre histoire, notre cuisine…",
+      "image": "Image"
+    },
+    "gallery": {
+      "title": "Galerie",
+      "hint": "Jusqu'à {max} photos de votre établissement. La première est affichée en grand.",
+      "empty": "Aucune photo pour l'instant.",
+      "add": "Ajouter des photos",
+      "earlier": "Déplacer avant",
+      "later": "Déplacer après",
+      "confirmDelete": "Supprimer cette photo ?"
     }
   }
 }

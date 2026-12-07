@@ -58,7 +58,7 @@ const tr = (t: Translations, locale: string, fallback: string) => t[locale] ?? t
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 
 export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[...lang]]">) {
-  const { restaurant: r, menu, plan, online, categories, languages, locale } = await load(params);
+  const { restaurant: r, menu, plan, online, categories, languages, locale, specials, gallery } = await load(params);
   const t = MENU_DICT[locale];
   const features = PLAN_FEATURES[plan];
   const fallback = languages[0];
@@ -159,6 +159,57 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
   const visible = categories.filter((c) => c.items.length > 0);
   const allTags = [...new Set(visible.flatMap((c) => c.items.flatMap((i) => i.tags)))];
   const filterTags = allTags.map((k) => ({ key: k, label: t.tags[k as keyof typeof t.tags] ?? k }));
+  const aboutText = lt(r.about?.text, locale);
+  const specialsBlock = specials.length > 0 && !fileMenu ? (
+    <section aria-labelledby="specials" data-specials className="mx-auto max-w-2xl px-4 pt-6">
+      <h2 id="specials" className="m-heading mb-3 text-xl font-bold">{t.specials}</h2>
+      <ul className="m-items">
+        {specials.map((sp) => {
+          const nm = tr(Object.fromEntries(Object.entries(sp.name).map(([k, v]) => [k, { name: v ?? "", description: sp.description?.[k] ?? null }])), locale, fallback);
+          return (
+            <li key={sp.id} data-days={sp.days.join(" ")} className="m-item">
+              {features.photos && sp.photoUploadId ? <img src={publicFileUrl(sp.photoUploadId)} alt="" width={80} height={80} loading="lazy" decoding="async" className="m-photo" /> : null}
+              <div className="m-body">
+                <div className="m-row">
+                  <h3>{nm.name}</h3>
+                  <span className="m-lead" aria-hidden />
+                  {sp.priceMillimes != null ? <span className="m-price">{money(sp.priceMillimes)}</span> : null}
+                </div>
+                {nm.description ? <p className="m-muted mt-0.5 text-sm">{nm.description}</p> : null}
+                {sp.days.length > 0 ? <p className="m-muted mt-1 text-xs">{sp.days.map((d) => t.days[d as keyof typeof t.days]).join(" · ")}</p> : null}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `(function(){var d=new Intl.DateTimeFormat("en-US",{weekday:"short",timeZone:"Africa/Tunis"}).format(new Date()).slice(0,3).toLowerCase();var s=document.currentScript.parentNode,n=0;s.querySelectorAll("li[data-days]").forEach(function(li){var a=li.getAttribute("data-days");if(a&&a.split(" ").indexOf(d)<0)li.hidden=true;else n++});if(!n)s.hidden=true})();`,
+        }}
+      />
+    </section>
+  ) : null;
+  const aboutBlock = aboutText || r.about?.imageUploadId ? (
+    <section aria-labelledby="about" className="mx-auto max-w-2xl space-y-3 px-4 py-6">
+      <h2 id="about" className="m-heading text-xl font-bold">{t.about}</h2>
+      {r.about?.imageUploadId ? <img src={publicFileUrl(r.about.imageUploadId)} alt="" width={1200} height={675} loading="lazy" decoding="async" className="aspect-video w-full object-cover" style={{ borderRadius: "var(--m-radius)" }} /> : null}
+      {aboutText ? <p className="whitespace-pre-line leading-relaxed">{aboutText}</p> : null}
+    </section>
+  ) : null;
+  const galleryBlock = gallery.length > 0 ? (
+    <section aria-labelledby="gallery" className="mx-auto max-w-2xl space-y-3 px-4 py-6">
+      <h2 id="gallery" className="m-heading text-xl font-bold">{t.gallery}</h2>
+      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {gallery.map((g, i) => (
+          <li key={g.id} className={i === 0 && gallery.length > 2 ? "col-span-2 sm:col-span-3" : ""}>
+            <a href={publicFileUrl(g.uploadId)} className="block overflow-hidden" style={{ borderRadius: "calc(var(--m-radius) * 0.7)" }}>
+              <img src={publicFileUrl(g.uploadId)} alt={`${r.name} ${i + 1}`} width={800} height={600} loading="lazy" decoding="async" className={`w-full object-cover ${i === 0 && gallery.length > 2 ? "aspect-[16/9]" : "aspect-[4/3]"}`} />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ) : null;
   const timeLabel = (label: string, start?: string | null, end?: string | null) => (start && end ? `${label} (${start}–${end})` : label);
 
   return (
@@ -178,6 +229,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
           </ul>
         </nav>
       ) : null}
+      {specialsBlock}
       {!fileMenu && features.structured && visible.length > 0 ? (
         <MenuFilter tags={filterTags} labels={{ search: t.search, noResults: t.noResults }} accent={r.accentColor} />
       ) : null}
@@ -242,6 +294,8 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
         )}
         <p className="m-muted text-center text-xs">{t.priceNote}</p>
       </main>
+      {aboutBlock}
+      {galleryBlock}
       {contact}
       <footer className="m-muted pb-8 text-center text-xs">
         <a href={appUrl()} className="underline-offset-2 hover:underline">{t.poweredBy}</a>

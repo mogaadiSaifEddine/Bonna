@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "title": "Bonna — Impression & menus digitaux pour restaurants",
+    "description": "Menus imprimés, cartes de visite, présentoirs QR et NFC, menus digitaux multilingues pour cafés et restaurants en Tunisie."
+  },
+  "common": {
+    "brand": "Bonna",
+    "language": "Langue",
+    "loading": "Chargement…",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "back": "Retour",
+    "continue": "Continuer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "required": "Obligatoire",
+    "optional": "Facultatif",
+    "yes": "Oui",
+    "no": "Non",
+    "search": "Rechercher",
+    "notFound": "Page introuvable",
+    "notFoundText": "La page demandée n'existe pas ou a été déplacée.",
+    "backHome": "Retour à l'accueil",
+    "error": "Une erreur est survenue. Veuillez réessayer.",
+    "forbidden": "Accès refusé"
+  },
+  "nav": {
+    "home": "Accueil",
+    "catalogue": "Produits",
+    "packs": "Packs",
+    "digitalMenu": "Menu digital",
+    "cart": "Panier",
+    "account": "Mon compte",
+    "admin": "Administration",
+    "signIn": "Se connecter",
+    "signOut": "Se déconnecter",
+    "menu": "Menu"
+  },
+  "home": {
+    "heroTitle": "Tout pour votre restaurant, imprimé et digital",
+    "heroText": "Menus, cartes de visite, présentoirs QR & NFC pour avis Google, et menu digital multilingue. Nous concevons, vous validez en ligne, nous imprimons et livrons partout en Tunisie.",
+    "ctaProducts": "Voir les produits",
+    "ctaPacks": "Découvrir les packs",
+    "step1Title": "1. Commandez",
+    "step1Text": "Choisissez vos produits et remplissez le brief en 2 minutes.",
+    "step2Title": "2. Validez la maquette",
+    "step2Text": "Commentez directement sur l'épreuve depuis votre téléphone.",
+    "step3Title": "3. Recevez",
+    "step3Text": "Impression professionnelle et livraison dans les 24 gouvernorats.",
+    "paymentNote": "Paiement à la livraison, virement ou D17."
+  },
+  "auth": {
+    "signInTitle": "Connexion",
+    "signInText": "Accédez à vos commandes, épreuves et menus.",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "submit": "Se connecter",
+    "magicLink": "Recevoir un lien de connexion par e-mail",
+    "magicLinkSent": "Si un compte existe pour cette adresse, un lien de connexion vient d'être envoyé.",
+    "orPassword": "ou avec un mot de passe",
+    "invalid": "E-mail ou mot de passe incorrect.",
+    "tooMany": "Trop de tentatives. Réessayez dans quelques minutes."
+  },
+  "account": {
+    "title": "Mon compte",
+    "welcome": "Bonjour {name}",
+    "orders": "Mes commandes",
+    "noOrders": "Vous n'avez pas encore de commande.",
+    "restaurants": "Mes restaurants"
+  },
+  "admin": {
+    "title": "Back-office",
+    "dashboard": "Tableau de bord",
+    "orders": "Commandes",
+    "products": "Produits",
+    "packs": "Packs",
+    "delivery": "Livraison",
+    "clients": "Clients",
+    "restaurants": "Restaurants",
+    "subscriptions": "Abonnements",
+    "links": "Liens & QR",
+    "reports": "Rapports",
+    "settings": "Paramètres"
+  },
+  "status": {
+    "brief_received": "Brief reçu",
+    "in_design": "En conception",
+    "proof_sent": "Épreuve envoyée",
+    "changes_requested": "Modifications demandées",
+    "approved": "Validée",
+    "deposit_pending": "Acompte en attente",
+    "deposit_paid": "Acompte payé",
+    "printing": "En impression",
+    "shipped": "Expédiée",
+    "delivered": "Livrée",
+    "completed": "Terminée",
+    "cancelled": "Annulée"
+  },
+  "roles": {
+    "admin": "Administrateur",
+    "designer": "Designer",
+    "client": "Client"
+  }
+}

@@ -1,0 +1,106 @@
+"use client";
+import { useTranslations } from "next-intl";
+import { useSearchParams } from "next/navigation";
+import { useState, useTransition } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
+import { authClient } from "@/lib/auth/client";
+
+/** Only allow same-site relative redirects. */
+function safeNext(next: string | null) {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/compte";
+}
+
+export function SignInForm() {
+  const t = useTranslations("auth");
+  const next = safeNext(useSearchParams().get("next"));
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  const onPassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    start(async () => {
+      const { error } = await authClient.signIn.email({ email, password });
+      if (error) {
+        setError(error.status === 429 ? t("tooMany") : t("invalid"));
+        return;
+      }
+      // `next` may already contain a locale prefix; navigate with a plain URL.
+      window.location.assign(next);
+    });
+  };
+
+  const onMagic = () => {
+    setError(null);
+    start(async () => {
+      await authClient.signIn.magicLink({ email, callbackURL: next });
+      setInfo(t("magicLinkSent"));
+    });
+  };
+
+
+  return (
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>{t("signInTitle")}</CardTitle>
+        <CardDescription>{t("signInText")}</CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {error && (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        {info && (
+          <Alert>
+            <AlertDescription>{info}</AlertDescription>
+          </Alert>
+        )}
+        <div className="space-y-2">
+          <Label htmlFor="email">{t("email")}</Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            inputMode="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </div>
+        <Button type="button" variant="outline" className="w-full" disabled={pending || !email} onClick={onMagic}>
+          {t("magicLink")}
+        </Button>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <Separator className="flex-1" />
+          {t("orPassword")}
+          <Separator className="flex-1" />
+        </div>
+        <form onSubmit={onPassword} className="space-y-3">
+          <div className="space-y-2">
+            <Label htmlFor="password">{t("password")}</Label>
+            <Input
+              id="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          <Button type="submit" className="w-full" disabled={pending || !email || !password}>
+            {t("submit")}
+          </Button>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

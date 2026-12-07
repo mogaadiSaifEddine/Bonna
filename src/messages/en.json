@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "title": "Bonna — Print & digital menus for restaurants",
+    "description": "Printed menus, business cards, QR and NFC stands, multilingual digital menus for cafés and restaurants in Tunisia."
+  },
+  "common": {
+    "brand": "Bonna",
+    "language": "Language",
+    "loading": "Loading…",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "continue": "Continue",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "required": "Required",
+    "optional": "Optional",
+    "yes": "Yes",
+    "no": "No",
+    "search": "Search",
+    "notFound": "Page not found",
+    "notFoundText": "The page you requested does not exist or has moved.",
+    "backHome": "Back to home",
+    "error": "Something went wrong. Please try again.",
+    "forbidden": "Access denied"
+  },
+  "nav": {
+    "home": "Home",
+    "catalogue": "Products",
+    "packs": "Packs",
+    "digitalMenu": "Digital menu",
+    "cart": "Cart",
+    "account": "My account",
+    "admin": "Admin",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "menu": "Menu"
+  },
+  "home": {
+    "heroTitle": "Everything for your restaurant, printed and digital",
+    "heroText": "Menus, business cards, QR & NFC Google-review stands and a multilingual digital menu. We design, you approve online, we print and deliver across Tunisia.",
+    "ctaProducts": "Browse products",
+    "ctaPacks": "See packs",
+    "step1Title": "1. Order",
+    "step1Text": "Pick your products and fill in the brief in 2 minutes.",
+    "step2Title": "2. Approve the proof",
+    "step2Text": "Comment directly on the proof from your phone.",
+    "step3Title": "3. Receive",
+    "step3Text": "Professional printing and delivery to all 24 governorates.",
+    "paymentNote": "Cash on delivery, bank transfer or D17."
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInText": "Access your orders, proofs and menus.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "magicLink": "Email me a sign-in link",
+    "magicLinkSent": "If an account exists for this address, a sign-in link has been sent.",
+    "orPassword": "or with a password",
+    "invalid": "Incorrect email or password.",
+    "tooMany": "Too many attempts. Try again in a few minutes."
+  },
+  "account": {
+    "title": "My account",
+    "welcome": "Hello {name}",
+    "orders": "My orders",
+    "noOrders": "You don't have any orders yet.",
+    "restaurants": "My restaurants"
+  },
+  "admin": {
+    "title": "Back office",
+    "dashboard": "Dashboard",
+    "orders": "Orders",
+    "products": "Products",
+    "packs": "Packs",
+    "delivery": "Delivery",
+    "clients": "Clients",
+    "restaurants": "Restaurants",
+    "subscriptions": "Subscriptions",
+    "links": "Links & QR",
+    "reports": "Reports",
+    "settings": "Settings"
+  },
+  "status": {
+    "brief_received": "Brief received",
+    "in_design": "In design",
+    "proof_sent": "Proof sent",
+    "changes_requested": "Changes requested",
+    "approved": "Approved",
+    "deposit_pending": "Deposit pending",
+    "deposit_paid": "Deposit paid",
+    "printing": "Printing",
+    "shipped": "Shipped",
+    "delivered": "Delivered",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "designer": "Designer",
+    "client": "Client"
+  }
+}

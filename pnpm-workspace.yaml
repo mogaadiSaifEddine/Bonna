@@ -1,0 +1,7 @@
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+ignoredBuiltDependencies:
+  - unrs-resolver
+  - "@parcel/watcher"
+  - "@swc/core"

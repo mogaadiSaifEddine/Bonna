@@ -1,0 +1,73 @@
+import "server-only";
+import { betterAuth } from "better-auth";
+import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { nextCookies } from "better-auth/next-js";
+import { magicLink } from "better-auth/plugins/magic-link";
+import { db } from "@/db";
+import * as schema from "@/db/schema";
+import { emailLayout, sendEmail } from "@/lib/email";
+import { appUrl, env } from "@/lib/env";
+
+export const auth = betterAuth({
+  appName: "Bonna",
+  secret: env().BETTER_AUTH_SECRET,
+  baseURL: env().BETTER_AUTH_URL ?? appUrl(),
+  database: drizzleAdapter(db, {
+    provider: "pg",
+    usePlural: true,
+    schema: {
+      users: schema.users,
+      sessions: schema.sessions,
+      accounts: schema.accounts,
+      verifications: schema.verifications,
+    },
+  }),
+  advanced: {
+    database: { generateId: "uuid" },
+  },
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    // Accounts are created by checkout or by an admin; no public sign-up page.
+    disableSignUp: false,
+  },
+  session: {
+    expiresIn: 60 * 60 * 24 * 30,
+    updateAge: 60 * 60 * 24,
+    cookieCache: { enabled: true, maxAge: 5 * 60 },
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 30,
+  },
+  user: {
+    additionalFields: {
+      role: { type: "string", required: false, defaultValue: "client", input: false },
+      phone: { type: "string", required: false, input: true },
+      locale: { type: "string", required: false, defaultValue: "fr", input: true },
+    },
+  },
+  plugins: [
+    magicLink({
+      expiresIn: 60 * 30,
+      disableSignUp: true,
+      storeToken: "hashed",
+      sendMagicLink: async ({ email, url }) => {
+        await sendEmail({
+          to: email,
+          subject: "Votre lien de connexion Bonna",
+          text: `Connectez-vous à Bonna : ${url}\n\nCe lien expire dans 30 minutes.`,
+          html: emailLayout({
+            title: "Connexion à Bonna",
+            body: "<p>Cliquez sur le bouton ci-dessous pour accéder à votre espace (commandes, épreuves, menu).</p><p>Ce lien expire dans 30 minutes.</p>",
+            cta: { label: "Se connecter", url },
+          }),
+        });
+      },
+    }),
+    nextCookies(), // must be last
+  ],
+});
+
+export type AuthSession = typeof auth.$Infer.Session;

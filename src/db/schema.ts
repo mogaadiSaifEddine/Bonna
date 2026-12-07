@@ -1,0 +1,850 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean,
+  customType,
+  date,
+  index,
+  integer,
+  jsonb,
+  pgEnum,
+  pgSequence,
+  pgTable,
+  primaryKey,
+  real,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+
+/* -------------------------------------------------------------------------- */
+/* Helpers                                                                     */
+/* -------------------------------------------------------------------------- */
+
+const bytea = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType: () => "bytea",
+});
+
+const id = () => uuid().primaryKey().defaultRandom();
+const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
+const updatedAt = () =>
+  timestamp({ withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+const deletedAt = () => timestamp({ withTimezone: true });
+
+/** Localized string map, e.g. { fr: "Menu", ar: "قائمة", en: "Menu" } */
+export type LocalizedText = Partial<Record<string, string>>;
+
+/* -------------------------------------------------------------------------- */
+/* Enums                                                                       */
+/* -------------------------------------------------------------------------- */
+
+export const userRole = pgEnum("user_role", ["admin", "designer", "client"]);
+
+export const ORDER_STATUSES = [
+  "brief_received",
+  "in_design",
+  "proof_sent",
+  "changes_requested",
+  "approved",
+  "deposit_pending",
+  "deposit_paid",
+  "printing",
+  "shipped",
+  "delivered",
+  "completed",
+  "cancelled",
+] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
+export const orderStatus = pgEnum("order_status", ORDER_STATUSES);
+
+export const designMode = pgEnum("design_mode", ["we_design", "own_file"]);
+export const itemDesignStatus = pgEnum("item_design_status", [
+  "awaiting_brief",
+  "in_design",
+  "proof_sent",
+  "changes_requested",
+  "approved",
+  "not_required",
+]);
+
+export const paymentType = pgEnum("payment_type", [
+  "deposit",
+  "balance",
+  "full",
+  "extra_revision",
+  "subscription",
+]);
+export const paymentMethod = pgEnum("payment_method", [
+  "cod",
+  "bank_transfer",
+  "d17",
+  "online",
+]);
+export const paymentStatus = pgEnum("payment_status", [
+  "pending",
+  "submitted",
+  "confirmed",
+  "rejected",
+  "refunded",
+]);
+
+export const uploadKind = pgEnum("upload_kind", [
+  "logo",
+  "brief_asset",
+  "print_file",
+  "proof",
+  "receipt",
+  "menu_photo",
+  "menu_file",
+  "restaurant_image",
+  "product_image",
+  "qr_logo",
+  "other",
+]);
+export const uploadVisibility = pgEnum("upload_visibility", ["public", "private"]);
+
+export const productCategory = pgEnum("product_category", [
+  "menu",
+  "business_card",
+  "qr_stand",
+  "nfc_stand",
+  "sticker",
+  "flyer",
+  "digital_menu",
+  "other",
+]);
+export const optionPriceMode = pgEnum("option_price_mode", [
+  "add_per_unit", // + value millimes per unit
+  "add_flat", // + value millimes once per line
+  "multiplier", // unit price * value / 1000 (value in permille, 1000 = x1)
+]);
+
+export const menuPlan = pgEnum("menu_plan", ["basic", "standard", "premium"]);
+export const billingCycle = pgEnum("billing_cycle", ["monthly", "yearly"]);
+export const subscriptionStatus = pgEnum("subscription_status", ["active", "cancelled"]);
+
+export const linkKind = pgEnum("link_kind", [
+  "menu",
+  "review",
+  "wifi",
+  "instagram",
+  "facebook",
+  "tiktok",
+  "url",
+]);
+
+export const orderNumberSeq = pgSequence("order_number_seq", { startWith: 1000 });
+
+/* -------------------------------------------------------------------------- */
+/* Auth (Better Auth)                                                          */
+/* -------------------------------------------------------------------------- */
+
+export const users = pgTable(
+  "users",
+  {
+    id: id(),
+    name: text().notNull(),
+    email: text().notNull(),
+    emailVerified: boolean().notNull().default(false),
+    image: text(),
+    role: userRole().notNull().default("client"),
+    phone: text(),
+    locale: text().notNull().default("fr"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("users_email_uq").on(t.email)],
+);
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: id(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    token: text().notNull(),
+    ipAddress: text(),
+    userAgent: text(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("sessions_token_uq").on(t.token), index("sessions_user_idx").on(t.userId)],
+);
+
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: id(),
+    accountId: text().notNull(),
+    providerId: text().notNull(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    accessToken: text(),
+    refreshToken: text(),
+    idToken: text(),
+    accessTokenExpiresAt: timestamp({ withTimezone: true }),
+    refreshTokenExpiresAt: timestamp({ withTimezone: true }),
+    scope: text(),
+    password: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("accounts_user_idx").on(t.userId)],
+);
+
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: id(),
+    identifier: text().notNull(),
+    value: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("verifications_identifier_idx").on(t.identifier)],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Files                                                                       */
+/* -------------------------------------------------------------------------- */
+
+export const uploads = pgTable(
+  "uploads",
+  {
+    id: id(),
+    ownerUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    orderId: uuid(),
+    kind: uploadKind().notNull(),
+    visibility: uploadVisibility().notNull().default("private"),
+    storageKey: text().notNull(),
+    filename: text().notNull(),
+    mimeType: text().notNull(),
+    sizeBytes: integer().notNull(),
+    width: integer(),
+    height: integer(),
+    dpi: integer(),
+    pages: integer(),
+    meta: jsonb().$type<Record<string, unknown>>(),
+    createdAt: createdAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    uniqueIndex("uploads_storage_key_uq").on(t.storageKey),
+    index("uploads_owner_idx").on(t.ownerUserId),
+    index("uploads_order_idx").on(t.orderId),
+  ],
+);
+
+/** v1 storage driver: file bytes kept in Postgres (see src/lib/storage). */
+export const fileBlobs = pgTable("file_blobs", {
+  key: text().primaryKey(),
+  contentType: text().notNull(),
+  sizeBytes: integer().notNull(),
+  data: bytea().notNull(),
+  createdAt: createdAt(),
+});
+
+/* -------------------------------------------------------------------------- */
+/* Clients & restaurants                                                       */
+/* -------------------------------------------------------------------------- */
+
+export const clients = pgTable(
+  "clients",
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    companyName: text(),
+    phone: text(),
+    whatsapp: text(),
+    governorate: text(),
+    city: text(),
+    address: text(),
+    notes: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [uniqueIndex("clients_user_uq").on(t.userId)],
+);
+
+export type OpeningHours = Partial<
+  Record<"mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun", { open: string; close: string }[]>
+>;
+export type SocialLinks = Partial<
+  Record<"instagram" | "facebook" | "tiktok" | "website", string>
+>;
+
+export const restaurants = pgTable(
+  "restaurants",
+  {
+    id: id(),
+    clientId: uuid()
+      .notNull()
+      .references(() => clients.id, { onDelete: "restrict" }),
+    slug: text().notNull(),
+    name: text().notNull(),
+    tagline: jsonb().$type<LocalizedText>(),
+    logoUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    coverUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    primaryColor: text().notNull().default("#1f2937"),
+    accentColor: text().notNull().default("#f59e0b"),
+    address: text(),
+    city: text(),
+    governorate: text(),
+    phone: text(),
+    whatsapp: text(),
+    openingHours: jsonb().$type<OpeningHours>(),
+    wifiSsid: text(),
+    wifiPassword: text(),
+    wifiSecurity: text().default("WPA"),
+    socials: jsonb().$type<SocialLinks>(),
+    googlePlaceId: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [uniqueIndex("restaurants_slug_uq").on(t.slug), index("restaurants_client_idx").on(t.clientId)],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Catalogue                                                                   */
+/* -------------------------------------------------------------------------- */
+
+export type ProductSpecs = {
+  widthMm?: number;
+  heightMm?: number;
+  bleedMm?: number;
+  pages?: number;
+  material?: string;
+};
+
+export const products = pgTable(
+  "products",
+  {
+    id: id(),
+    slug: text().notNull(),
+    category: productCategory().notNull(),
+    name: jsonb().$type<LocalizedText>().notNull(),
+    description: jsonb().$type<LocalizedText>(),
+    imageUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    specs: jsonb().$type<ProductSpecs>(),
+    requiresDesign: boolean().notNull().default(true),
+    allowOwnFile: boolean().notNull().default(true),
+    freeRevisions: integer().notNull().default(2),
+    /** Flat design fee per order line when "we design it" (millimes). */
+    designFeeMillimes: integer().notNull().default(0),
+    minQuantity: integer().notNull().default(1),
+    active: boolean().notNull().default(true),
+    position: integer().notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [uniqueIndex("products_slug_uq").on(t.slug), index("products_category_idx").on(t.category)],
+);
+
+export const productOptions = pgTable(
+  "product_options",
+  {
+    id: id(),
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    /** Option group: size, paper, finish, sides, ... */
+    group: text().notNull(),
+    code: text().notNull(),
+    label: jsonb().$type<LocalizedText>().notNull(),
+    priceMode: optionPriceMode().notNull().default("add_per_unit"),
+    /** millimes (add_*) or permille (multiplier). */
+    value: integer().notNull().default(0),
+    isDefault: boolean().notNull().default(false),
+    specs: jsonb().$type<ProductSpecs>(),
+    position: integer().notNull().default(0),
+  },
+  (t) => [
+    index("product_options_product_idx").on(t.productId),
+    uniqueIndex("product_options_code_uq").on(t.productId, t.group, t.code),
+  ],
+);
+
+export const priceTiers = pgTable(
+  "price_tiers",
+  {
+    id: id(),
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    minQuantity: integer().notNull(),
+    unitPriceMillimes: integer().notNull(),
+  },
+  (t) => [uniqueIndex("price_tiers_product_qty_uq").on(t.productId, t.minQuantity)],
+);
+
+export const packs = pgTable(
+  "packs",
+  {
+    id: id(),
+    slug: text().notNull(),
+    name: jsonb().$type<LocalizedText>().notNull(),
+    description: jsonb().$type<LocalizedText>(),
+    imageUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    priceMillimes: integer().notNull(),
+    /** Digital menu subscription included in the pack, if any. */
+    menuPlan: menuPlan(),
+    menuMonths: integer(),
+    active: boolean().notNull().default(true),
+    position: integer().notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [uniqueIndex("packs_slug_uq").on(t.slug)],
+);
+
+export const packItems = pgTable(
+  "pack_items",
+  {
+    id: id(),
+    packId: uuid()
+      .notNull()
+      .references(() => packs.id, { onDelete: "cascade" }),
+    productId: uuid()
+      .notNull()
+      .references(() => products.id, { onDelete: "restrict" }),
+    quantity: integer().notNull(),
+    /** Selected option codes by group, e.g. { size: "a4", paper: "350g" } */
+    options: jsonb().$type<Record<string, string>>().notNull().default({}),
+    position: integer().notNull().default(0),
+  },
+  (t) => [index("pack_items_pack_idx").on(t.packId), index("pack_items_product_idx").on(t.productId)],
+);
+
+export const deliveryZones = pgTable("delivery_zones", {
+  code: text().primaryKey(),
+  name: jsonb().$type<LocalizedText>().notNull(),
+  feeMillimes: integer().notNull(),
+  active: boolean().notNull().default(true),
+  position: integer().notNull().default(0),
+  updatedAt: updatedAt(),
+});
+
+/* -------------------------------------------------------------------------- */
+/* Orders                                                                      */
+/* -------------------------------------------------------------------------- */
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: id(),
+    number: text().notNull(),
+    clientId: uuid()
+      .notNull()
+      .references(() => clients.id, { onDelete: "restrict" }),
+    restaurantId: uuid().references(() => restaurants.id, { onDelete: "set null" }),
+    status: orderStatus().notNull().default("brief_received"),
+    contactName: text().notNull(),
+    contactPhone: text().notNull(),
+    contactEmail: text().notNull(),
+    governorate: text()
+      .notNull()
+      .references(() => deliveryZones.code),
+    city: text(),
+    address: text().notNull(),
+    notes: text(),
+    locale: text().notNull().default("fr"),
+    subtotalMillimes: integer().notNull(),
+    deliveryFeeMillimes: integer().notNull(),
+    extraFeesMillimes: integer().notNull().default(0),
+    totalMillimes: integer().notNull(),
+    depositPercent: integer().notNull(),
+    depositMillimes: integer().notNull(),
+    /** Method chosen at checkout for the deposit. */
+    paymentMethod: paymentMethod().notNull(),
+    assignedDesignerId: uuid().references(() => users.id, { onDelete: "set null" }),
+    approvedAt: timestamp({ withTimezone: true }),
+    cancelledReason: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    uniqueIndex("orders_number_uq").on(t.number),
+    index("orders_client_idx").on(t.clientId),
+    index("orders_status_idx").on(t.status),
+    index("orders_designer_idx").on(t.assignedDesignerId),
+    index("orders_restaurant_idx").on(t.restaurantId),
+  ],
+);
+
+export type OrderItemOptionSnapshot = {
+  group: string;
+  code: string;
+  label: LocalizedText;
+}[];
+
+export type PreflightResult = {
+  ok: boolean;
+  warnings: string[];
+  errors: string[];
+  widthPx?: number;
+  heightPx?: number;
+  dpi?: number;
+};
+
+export const orderItems = pgTable(
+  "order_items",
+  {
+    id: id(),
+    orderId: uuid()
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    /** Child items of a pack point to the pack line. */
+    parentItemId: uuid(),
+    productId: uuid().references(() => products.id, { onDelete: "set null" }),
+    packId: uuid().references(() => packs.id, { onDelete: "set null" }),
+    name: jsonb().$type<LocalizedText>().notNull(),
+    options: jsonb().$type<OrderItemOptionSnapshot>().notNull().default([]),
+    quantity: integer().notNull(),
+    unitPriceMillimes: integer().notNull(),
+    lineTotalMillimes: integer().notNull(),
+    designMode: designMode(),
+    designStatus: itemDesignStatus().notNull().default("not_required"),
+    freeRevisions: integer().notNull().default(2),
+    revisionsUsed: integer().notNull().default(0),
+    approvedProofId: uuid(),
+    printFileUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    preflight: jsonb().$type<PreflightResult>(),
+    position: integer().notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("order_items_order_idx").on(t.orderId),
+    index("order_items_parent_idx").on(t.parentItemId),
+    index("order_items_product_idx").on(t.productId),
+  ],
+);
+
+export const orderStatusHistory = pgTable(
+  "order_status_history",
+  {
+    id: id(),
+    orderId: uuid()
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    fromStatus: orderStatus(),
+    toStatus: orderStatus().notNull(),
+    actorId: uuid().references(() => users.id, { onDelete: "set null" }),
+    note: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("order_status_history_order_idx").on(t.orderId, t.createdAt)],
+);
+
+export const designBriefs = pgTable(
+  "design_briefs",
+  {
+    id: id(),
+    orderItemId: uuid()
+      .notNull()
+      .references(() => orderItems.id, { onDelete: "cascade" }),
+    businessName: text(),
+    texts: text(),
+    menuContent: text(),
+    colors: jsonb().$type<string[]>().default([]),
+    style: text(),
+    references: text(),
+    notes: text(),
+    logoUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    assetUploadIds: jsonb().$type<string[]>().notNull().default([]),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("design_briefs_item_uq").on(t.orderItemId)],
+);
+
+export const proofs = pgTable(
+  "proofs",
+  {
+    id: id(),
+    orderItemId: uuid()
+      .notNull()
+      .references(() => orderItems.id, { onDelete: "cascade" }),
+    version: integer().notNull(),
+    uploadId: uuid()
+      .notNull()
+      .references(() => uploads.id, { onDelete: "restrict" }),
+    note: text(),
+    createdById: uuid().references(() => users.id, { onDelete: "set null" }),
+    lockedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("proofs_item_version_uq").on(t.orderItemId, t.version)],
+);
+
+export const proofComments = pgTable(
+  "proof_comments",
+  {
+    id: id(),
+    proofId: uuid()
+      .notNull()
+      .references(() => proofs.id, { onDelete: "cascade" }),
+    authorId: uuid().references(() => users.id, { onDelete: "set null" }),
+    /** Pin position as a percentage (0–100) of the image; null = general comment. */
+    x: real(),
+    y: real(),
+    body: text().notNull(),
+    resolved: boolean().notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [index("proof_comments_proof_idx").on(t.proofId)],
+);
+
+export const approvals = pgTable(
+  "approvals",
+  {
+    id: id(),
+    proofId: uuid()
+      .notNull()
+      .references(() => proofs.id, { onDelete: "restrict" }),
+    orderItemId: uuid()
+      .notNull()
+      .references(() => orderItems.id, { onDelete: "cascade" }),
+    userId: uuid().references(() => users.id, { onDelete: "set null" }),
+    version: integer().notNull(),
+    ipHash: text(),
+    userAgent: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("approvals_item_idx").on(t.orderItemId)],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Menus & subscriptions                                                       */
+/* -------------------------------------------------------------------------- */
+
+export const menus = pgTable(
+  "menus",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    languages: text().array().notNull().default(sql`ARRAY['fr','ar','en']::text[]`),
+    defaultLanguage: text().notNull().default("fr"),
+    /** basic plan: a PDF / image menu instead of structured items. */
+    menuFileUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    /** "HH:MM" boundaries for time-based prices (Africa/Tunis). */
+    lunchStart: text(),
+    lunchEnd: text(),
+    dinnerStart: text(),
+    dinnerEnd: text(),
+    published: boolean().notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("menus_restaurant_uq").on(t.restaurantId)],
+);
+
+export const menuCategories = pgTable(
+  "menu_categories",
+  {
+    id: id(),
+    menuId: uuid()
+      .notNull()
+      .references(() => menus.id, { onDelete: "cascade" }),
+    position: integer().notNull().default(0),
+    active: boolean().notNull().default(true),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("menu_categories_menu_idx").on(t.menuId, t.position)],
+);
+
+export const menuCategoryTranslations = pgTable(
+  "menu_category_translations",
+  {
+    categoryId: uuid()
+      .notNull()
+      .references(() => menuCategories.id, { onDelete: "cascade" }),
+    locale: text().notNull(),
+    name: text().notNull(),
+    description: text(),
+  },
+  (t) => [primaryKey({ columns: [t.categoryId, t.locale] })],
+);
+
+export const MENU_TAGS = ["spicy", "vegetarian", "vegan", "gluten_free", "new", "chef", "halal"] as const;
+
+export const menuItems = pgTable(
+  "menu_items",
+  {
+    id: id(),
+    categoryId: uuid()
+      .notNull()
+      .references(() => menuCategories.id, { onDelete: "cascade" }),
+    position: integer().notNull().default(0),
+    priceMillimes: integer(),
+    priceLunchMillimes: integer(),
+    priceDinnerMillimes: integer(),
+    photoUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    tags: text().array().notNull().default(sql`ARRAY[]::text[]`),
+    available: boolean().notNull().default(true),
+    unavailableUntil: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [index("menu_items_category_idx").on(t.categoryId, t.position)],
+);
+
+export const menuItemTranslations = pgTable(
+  "menu_item_translations",
+  {
+    itemId: uuid()
+      .notNull()
+      .references(() => menuItems.id, { onDelete: "cascade" }),
+    locale: text().notNull(),
+    name: text().notNull(),
+    description: text(),
+  },
+  (t) => [primaryKey({ columns: [t.itemId, t.locale] })],
+);
+
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    plan: menuPlan().notNull(),
+    billingCycle: billingCycle().notNull().default("monthly"),
+    priceMillimes: integer().notNull().default(0),
+    startsOn: date({ mode: "string" }).notNull(),
+    endsOn: date({ mode: "string" }).notNull(),
+    status: subscriptionStatus().notNull().default("active"),
+    lastRenewedAt: timestamp({ withTimezone: true }),
+    renewedById: uuid().references(() => users.id, { onDelete: "set null" }),
+    sourceOrderId: uuid().references(() => orders.id, { onDelete: "set null" }),
+    notes: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("subscriptions_restaurant_idx").on(t.restaurantId),
+    index("subscriptions_ends_idx").on(t.endsOn),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Payments                                                                    */
+/* -------------------------------------------------------------------------- */
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: id(),
+    orderId: uuid().references(() => orders.id, { onDelete: "cascade" }),
+    subscriptionId: uuid().references(() => subscriptions.id, { onDelete: "set null" }),
+    type: paymentType().notNull(),
+    method: paymentMethod().notNull(),
+    amountMillimes: integer().notNull(),
+    status: paymentStatus().notNull().default("pending"),
+    receiptUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
+    reference: text(),
+    provider: text(),
+    providerRef: text(),
+    confirmedById: uuid().references(() => users.id, { onDelete: "set null" }),
+    confirmedAt: timestamp({ withTimezone: true }),
+    note: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("payments_order_idx").on(t.orderId),
+    index("payments_status_idx").on(t.status),
+    index("payments_subscription_idx").on(t.subscriptionId),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Short links                                                                 */
+/* -------------------------------------------------------------------------- */
+
+export const shortLinks = pgTable(
+  "short_links",
+  {
+    id: id(),
+    code: text().notNull(),
+    restaurantId: uuid().references(() => restaurants.id, { onDelete: "set null" }),
+    kind: linkKind().notNull(),
+    targetUrl: text().notNull(),
+    label: text(),
+    active: boolean().notNull().default(true),
+    createdById: uuid().references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [
+    uniqueIndex("short_links_code_uq").on(t.code),
+    index("short_links_restaurant_idx").on(t.restaurantId),
+  ],
+);
+
+export const linkScans = pgTable(
+  "link_scans",
+  {
+    id: id(),
+    linkId: uuid()
+      .notNull()
+      .references(() => shortLinks.id, { onDelete: "cascade" }),
+    scannedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    device: text(),
+    os: text(),
+    browser: text(),
+    country: text(),
+  },
+  (t) => [index("link_scans_link_time_idx").on(t.linkId, t.scannedAt)],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Misc                                                                        */
+/* -------------------------------------------------------------------------- */
+
+export const settings = pgTable("settings", {
+  key: text().primaryKey(),
+  value: jsonb().notNull(),
+  updatedAt: updatedAt(),
+});
+
+export const rateLimits = pgTable("rate_limits", {
+  key: text().primaryKey(),
+  count: integer().notNull().default(0),
+  windowStart: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+export const notificationLog = pgTable(
+  "notification_log",
+  {
+    id: id(),
+    orderId: uuid().references(() => orders.id, { onDelete: "cascade" }),
+    channel: text().notNull(),
+    recipient: text().notNull(),
+    template: text().notNull(),
+    status: text().notNull(),
+    error: text(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("notification_log_order_idx").on(t.orderId)],
+);

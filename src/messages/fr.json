@@ -423,7 +423,10 @@
     "print": "Imprimer / PDF",
     "paid": "Déjà payé",
     "due": "Reste à payer",
-    "seller": "Bonna — impression & menus digitaux"
+    "seller": "Bonna — impression & menus digitaux",
+    "compare": "Comparaison des versions",
+    "closeCompare": "Fermer",
+    "compareWith": "Comparer avec la v{v}"
   },
   "adminOrders": {
     "title": "Commandes",
@@ -629,7 +632,10 @@
       "in_pack": "Ce produit fait partie d’un pack : retirez-le du pack d’abord.",
       "pack_price": "Prix du pack ≥ valeur des composants : pack désactivé.",
       "pricing": "Grille de prix incohérente."
-    }
+    },
+    "preview": "Aperçu",
+    "previewLanguage": "Langue de l'aperçu",
+    "previewRefresh": "Actualiser l'aperçu"
   },
   "subscriptions": {
     "title": "Abonnement menu digital",
@@ -877,7 +883,9 @@
     "product": "Produit",
     "quantity": "Quantité",
     "revenue": "Chiffre d’affaires",
-    "note": "Encaissé = paiements confirmés sur la période. Commandé = commandes créées sur la période, hors annulées."
+    "note": "Encaissé = paiements confirmés sur la période. Commandé = commandes créées sur la période, hors annulées.",
+    "byRestaurant": "Par restaurant",
+    "restaurant": "Restaurant"
   },
   "clientsAdmin": {
     "title": "Clients",
@@ -900,7 +908,8 @@
     "byStatus": "Commandes par statut",
     "none": "Rien à signaler.",
     "overdue": "Commandes en retard",
-    "overdueHint": "Aucune activité depuis plus de 3 jours."
+    "overdueHint": "Aucune activité depuis plus de 3 jours.",
+    "trend": "Encaissements (30 jours)"
   },
   "auditAdmin": {
     "title": "Journal d'activité",

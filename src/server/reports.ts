@@ -107,3 +107,37 @@ export async function paymentsForExport(r: Range) {
     .where(and(eq(payments.status, "confirmed"), isNotNull(payments.confirmedAt), bounds(r, payments.confirmedAt)))
     .orderBy(payments.confirmedAt);
 }
+
+/** Confirmed cash in per Tunis day for the last `days` days (zero-filled), for sparklines. */
+export async function cashInByDay(days = 30) {
+  const to = todayInTunis();
+  const from = addDays(to, -(days - 1));
+  const day = sql<string>`to_char(${payments.confirmedAt} at time zone 'Africa/Tunis', 'YYYY-MM-DD')`;
+  const rows = await db
+    .select({ day, total: sum(payments.amountMillimes).mapWith(Number) })
+    .from(payments)
+    .where(and(eq(payments.status, "confirmed"), isNotNull(payments.confirmedAt), bounds({ from, to }, payments.confirmedAt)))
+    .groupBy(day);
+  const byDay = new Map(rows.map((r) => [r.day, r.total]));
+  return Array.from({ length: days }, (_, i) => {
+    const d = addDays(from, i);
+    return { day: d, total: byDay.get(d) ?? 0 };
+  });
+}
+
+/** Booked order value per restaurant (non-cancelled orders created in the range). */
+export async function ordersByRestaurant(r: Range, limit = 10) {
+  return db
+    .select({
+      id: restaurants.id,
+      name: restaurants.name,
+      orders: count(),
+      value: sum(orders.totalMillimes).mapWith(Number),
+    })
+    .from(orders)
+    .innerJoin(restaurants, eq(restaurants.id, orders.restaurantId))
+    .where(and(isNull(orders.deletedAt), ne(orders.status, "cancelled"), bounds(r, orders.createdAt)))
+    .groupBy(restaurants.id, restaurants.name)
+    .orderBy(desc(sum(orders.totalMillimes)))
+    .limit(limit);
+}

@@ -64,7 +64,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <div className="flex flex-col items-start justify-between gap-4 rounded-xl bg-primary/10 p-6 sm:flex-row sm:items-center">
           <div>
             <h2 className="text-lg font-semibold">{t("contactTitle")}</h2>
-            <p className="text-sm text-muted-foreground">{t("paymentNote")}</p>
+            <p className="text-sm text-foreground/80">{t("paymentNote")}</p>
           </div>
           <Button asChild size="lg">
             <a href={waLink(t("contactMessage"), env().ADMIN_WHATSAPP)} target="_blank" rel="noopener noreferrer">

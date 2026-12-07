@@ -423,7 +423,10 @@
     "print": "Print / PDF",
     "paid": "Already paid",
     "due": "Balance due",
-    "seller": "Bonna — print & digital menus"
+    "seller": "Bonna — print & digital menus",
+    "compare": "Version comparison",
+    "closeCompare": "Close",
+    "compareWith": "Compare with v{v}"
   },
   "adminOrders": {
     "title": "Orders",
@@ -629,7 +632,10 @@
       "in_pack": "This product is part of a pack: remove it from the pack first.",
       "pack_price": "Pack price ≥ components value: pack disabled.",
       "pricing": "Inconsistent price grid."
-    }
+    },
+    "preview": "Preview",
+    "previewLanguage": "Preview language",
+    "previewRefresh": "Refresh preview"
   },
   "subscriptions": {
     "title": "Digital menu subscription",
@@ -877,7 +883,9 @@
     "product": "Product",
     "quantity": "Quantity",
     "revenue": "Revenue",
-    "note": "Cash in = payments confirmed in the period. Booked = orders created in the period, excluding cancelled."
+    "note": "Cash in = payments confirmed in the period. Booked = orders created in the period, excluding cancelled.",
+    "byRestaurant": "By restaurant",
+    "restaurant": "Restaurant"
   },
   "clientsAdmin": {
     "title": "Clients",
@@ -900,7 +908,8 @@
     "byStatus": "Orders by status",
     "none": "Nothing to report.",
     "overdue": "Stalled orders",
-    "overdueHint": "No activity for more than 3 days."
+    "overdueHint": "No activity for more than 3 days.",
+    "trend": "Cash in (30 days)"
   },
   "auditAdmin": {
     "title": "Activity log",

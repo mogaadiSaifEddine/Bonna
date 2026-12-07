@@ -202,9 +202,9 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
                     const itr = tr(it.t, locale, fallback);
                     const timed = features.timePrices && (it.priceLunchMillimes != null || it.priceDinnerMillimes != null);
                     return (
-                      <li key={it.id} data-search={`${itr.name} ${itr.description ?? ""}`.toLowerCase()} data-tags={it.tags.join(" ")} className={`flex gap-3 p-4 [&[hidden]]:hidden ${it.available ? "" : "opacity-60"}`}>
+                      <li key={it.id} data-search={`${itr.name} ${itr.description ?? ""}`.toLowerCase()} data-tags={it.tags.join(" ")} className={`flex gap-3 p-4 [&[hidden]]:hidden`}>
                         {features.photos && it.photoUploadId ? (
-                          <img src={publicFileUrl(it.photoUploadId)} alt="" width={80} height={80} loading="lazy" decoding="async" className="size-20 shrink-0 rounded-lg object-cover" />
+                          <img src={publicFileUrl(it.photoUploadId)} alt="" width={80} height={80} loading="lazy" decoding="async" className={`size-20 shrink-0 rounded-lg object-cover ${it.available ? "" : "opacity-50 grayscale"}`} />
                         ) : null}
                         <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-3">

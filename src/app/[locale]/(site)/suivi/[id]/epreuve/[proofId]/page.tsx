@@ -46,6 +46,18 @@ export default async function ProofPage({ params, searchParams }: PageProps<"/[l
     getSetting("extra_revision_fee_millimes"),
   ]);
   const isLatest = versions[0]?.id === proofId;
+  // Optional side-by-side with another version of the same item (?compare=<proofId>).
+  const compareId = typeof sp.compare === "string" ? sp.compare : null;
+  const idx = versions.findIndex((v) => v.id === proofId);
+  const defaultOther = versions[idx + 1] ?? null; // the previous version
+  const [other] = compareId
+    ? await db
+        .select({ id: proofs.id, version: proofs.version, uploadId: uploads.id, mime: uploads.mimeType })
+        .from(proofs)
+        .innerJoin(uploads, eq(uploads.id, proofs.uploadId))
+        .where(and(eq(proofs.id, compareId), eq(proofs.orderItemId, row.item.id)))
+        .limit(1)
+    : [];
   const canReview = access.via !== "staff" && isLatest && canReviewProof(row.item.designStatus as ItemDesignStatus) && access.order.status !== "cancelled";
   const nextFee = revisionFee(row.item.revisionsUsed, row.item.freeRevisions, fee);
   const q = token ? `?t=${token}` : "";
@@ -72,6 +84,31 @@ export default async function ProofPage({ params, searchParams }: PageProps<"/[l
           ))}
         </nav>
       </div>
+      {other ? (
+        <section className="space-y-2 rounded-xl border p-3" aria-label={t("design.compare")}>
+          <div className="flex items-center justify-between gap-2 text-sm">
+            <h2 className="font-semibold">{t("design.compare")}</h2>
+            <Link href={`/suivi/${id}/epreuve/${proofId}${q}`} className="text-muted-foreground hover:underline">{t("design.closeCompare")}</Link>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            {[{ v: other.version, uploadId: other.uploadId, mime: other.mime }, { v: row.proof.version, uploadId: row.upload.id, mime: row.upload.mimeType }].map((c) => (
+              <figure key={c.v} className="space-y-1 text-center">
+                <figcaption className="text-xs font-medium">{t("design.version", { v: c.v })}</figcaption>
+                {c.mime === "application/pdf" ? (
+                  <object data={signedFileUrl(c.uploadId, 3600)} type="application/pdf" className="h-72 w-full rounded border" aria-label={t("design.version", { v: c.v })} />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element -- signed private file
+                  <img src={signedFileUrl(c.uploadId, 3600)} alt={t("design.version", { v: c.v })} className="w-full rounded border object-contain" />
+                )}
+              </figure>
+            ))}
+          </div>
+        </section>
+      ) : defaultOther ? (
+        <Link href={`/suivi/${id}/epreuve/${proofId}?${token ? `t=${token}&` : ""}compare=${defaultOther.id}`} className="inline-block text-sm text-primary hover:underline">
+          {t("design.compareWith", { v: defaultOther.version })}
+        </Link>
+      ) : null}
       {!isLatest && <p className="rounded-md bg-muted p-2 text-sm">{t("design.olderVersion")}</p>}
       {row.proof.note && <p className="rounded-md border-s-4 border-primary bg-primary/5 p-3 text-sm">{row.proof.note}</p>}
       {approval && (

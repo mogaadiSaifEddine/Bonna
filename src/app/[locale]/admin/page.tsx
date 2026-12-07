@@ -9,7 +9,8 @@ import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { money } from "@/lib/money";
 import { scansThisWeek } from "@/server/links";
-import { receivables } from "@/server/reports";
+import { Sparkline } from "@/components/admin/sparkline";
+import { cashInByDay, receivables } from "@/server/reports";
 import { listSubscriptionsAdmin } from "@/server/subscriptions";
 
 function Card({ title, count: n, href, children }: { title: string; count: number; href: string; children?: React.ReactNode }) {
@@ -49,7 +50,7 @@ export default async function AdminDashboard({ params }: PageProps<"/[locale]/ad
     .orderBy(asc(orders.updatedAt))
     .limit(6);
 
-  const [counts, receipts, toDesign, awaitingClient, toPrint, expiring, scans, due, overdue] = await Promise.all([
+  const [counts, receipts, toDesign, awaitingClient, toPrint, expiring, scans, due, overdue, trend] = await Promise.all([
     db.select({ status: orders.status, n: count() }).from(orders).where(isNull(orders.deletedAt)).groupBy(orders.status),
     db
       .select({ id: payments.id, orderId: orders.id, number: orders.number, amount: payments.amountMillimes, method: payments.method, at: payments.updatedAt })
@@ -65,6 +66,7 @@ export default async function AdminDashboard({ params }: PageProps<"/[locale]/ad
     scansThisWeek(),
     isAdmin ? receivables() : Promise.resolve(null),
     stale,
+    isAdmin ? cashInByDay(30) : Promise.resolve(null),
   ]);
   const byStatus = new Map(counts.map((r) => [r.status, r.n]));
   const ago = (d: Date) => f.relativeTime(d);
@@ -86,6 +88,15 @@ export default async function AdminDashboard({ params }: PageProps<"/[locale]/ad
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-semibold">{ta("dashboard")}</h1>
+      {trend ? (
+        <Link href="/admin/rapports" className="block rounded-xl border p-4 hover:bg-muted/50">
+          <div className="flex items-baseline justify-between gap-2">
+            <h2 className="font-medium">{t("trend")}</h2>
+            <span className="text-xl font-semibold tabular-nums">{money(trend.reduce((a, p) => a + p.total, 0))}</span>
+          </div>
+          <Sparkline points={trend} label={t("trend")} format={money} />
+        </Link>
+      ) : null}
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {isAdmin ? (
           <Card title={t("receipts")} count={receipts.length} href="/admin/commandes?status=deposit_pending">

@@ -7,7 +7,8 @@ import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, Table
 import { requireRole } from "@/lib/auth/session";
 import { lt } from "@/lib/i18n-text";
 import { money } from "@/lib/money";
-import { ordersSummary, parseRange, receivables, revenueByMonth, topProducts } from "@/server/reports";
+import { Link } from "@/i18n/navigation";
+import { ordersByRestaurant, ordersSummary, parseRange, receivables, revenueByMonth, topProducts } from "@/server/reports";
 
 export const metadata = { title: "Rapports" };
 
@@ -22,7 +23,7 @@ export default async function ReportsPage({ params, searchParams }: PageProps<"/
   const t = await getTranslations("reports");
   const f = await getFormatter();
   const loc = await getLocale();
-  const [months, summary, top, due] = await Promise.all([revenueByMonth(range), ordersSummary(range), topProducts(range), receivables()]);
+  const [months, summary, top, due, byRestaurant] = await Promise.all([revenueByMonth(range), ordersSummary(range), topProducts(range), receivables(), ordersByRestaurant(range)]);
   const cashIn = months.reduce((s, m) => s + m.total, 0);
   const max = Math.max(1, ...months.map((m) => m.total));
   const monthLabel = (m: string) => f.dateTime(new Date(`${m}-15T12:00:00`), { month: "short", year: "2-digit" });
@@ -128,6 +129,23 @@ export default async function ReportsPage({ params, searchParams }: PageProps<"/
           </Table>
         </section>
       </div>
+      <section className="rounded-xl border">
+        <h2 className="p-3 font-medium">{t("byRestaurant")}</h2>
+        <Table>
+          <TableHeader><TableRow><TableHead>{t("restaurant")}</TableHead><TableHead className="text-end">{t("orders")}</TableHead><TableHead className="text-end">{t("booked")}</TableHead></TableRow></TableHeader>
+          <TableBody>
+            {byRestaurant.length === 0 ? (
+              <TableRow><TableCell colSpan={3} className="text-center text-muted-foreground">{t("empty")}</TableCell></TableRow>
+            ) : byRestaurant.map((r) => (
+              <TableRow key={r.id}>
+                <TableCell><Link href={`/admin/restaurants/${r.id}`} className="hover:underline">{r.name}</Link></TableCell>
+                <TableCell className="text-end tabular-nums">{f.number(r.orders)}</TableCell>
+                <TableCell className="text-end tabular-nums">{money(r.value)}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </section>
       <p className="text-xs text-muted-foreground">{t("note")}</p>
     </div>
   );

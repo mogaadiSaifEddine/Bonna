@@ -11,6 +11,7 @@ import { waLink } from "@/lib/whatsapp";
 import { currentSubscription, ensureMenu, getMenuTree, restaurantViewAccess, subState } from "@/server/menus";
 import { getSetting } from "@/server/settings";
 import { MenuEditor } from "./menu-editor";
+import { MenuPreview } from "./menu-preview";
 import { MenuSettingsForm } from "./menu-settings-form";
 import { ProfileForm } from "./profile-form";
 import { CancelSubscriptionButton, RenewForm } from "./subscription-panel";
@@ -147,7 +148,9 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
   const photoUrls = Object.fromEntries(
     categories.flatMap((c) => c.items).filter((i) => i.photoUploadId).map((i) => [i.photoUploadId!, publicFileUrl(i.photoUploadId!)]),
   );
+  const version = JSON.stringify([menu, categories.map((c) => [c.id, c.t, c.active, c.items.map((i) => [i.id, i.t, i.priceMillimes, i.available, i.tags])])]);
   return (
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
     <div className="space-y-6">
       <EditNotice data={data} />
       <section className="space-y-2">
@@ -178,6 +181,8 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
           />
         </section>
       ) : null}
+    </div>
+    {features.structured && isOnline(data.state) ? <MenuPreview slug={restaurant.slug} languages={languages} version={version} /> : null}
     </div>
   );
 }

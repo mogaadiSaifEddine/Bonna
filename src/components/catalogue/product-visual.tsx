@@ -33,8 +33,8 @@ export function ProductVisual({
   }
   const Icon = ICONS[category] ?? Layers;
   return (
-    <div className={cn("flex aspect-[4/3] w-full items-center justify-center bg-gradient-to-br from-primary/15 to-amber-100", className)}>
-      <Icon className="size-14 text-primary/70" aria-hidden />
+    <div className={cn("crop-marks paper-grid flex aspect-[3/2] w-full items-center justify-center bg-card p-3", className)}>
+      <Icon className="size-14 text-foreground" strokeWidth={1.25} aria-hidden />
     </div>
   );
 }

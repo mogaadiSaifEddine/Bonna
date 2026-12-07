@@ -20,12 +20,12 @@ export default async function PacksPage({ params }: PageProps<"/[locale]/packs">
   const packs = await listPacks();
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-bold">{t("packsTitle")}</h1>
+      <h1 className="text-4xl font-bold sm:text-5xl">{t("packsTitle")}</h1>
       <p className="mt-2 text-muted-foreground">{t("packsSubtitle")}</p>
       <ul className="mt-8 grid gap-4 md:grid-cols-2">
         {packs.map((p) => (
           <li key={p.id}>
-            <Link href={`/packs/${p.slug}`} className="block rounded-xl border p-5 transition-shadow hover:shadow-md">
+            <Link href={`/packs/${p.slug}`} className="block border border-foreground/80 bg-card p-5 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--ink)]">
               <h2 className="text-xl font-semibold">{lt(p.name, locale)}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{lt(p.description, locale)}</p>
               <div className="mt-4 flex flex-wrap items-baseline gap-3">

@@ -21,7 +21,7 @@ export default async function ProductsPage({ params }: PageProps<"/[locale]/prod
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10">
-      <h1 className="text-3xl font-bold">{t("title")}</h1>
+      <h1 className="text-4xl font-bold sm:text-5xl">{t("title")}</h1>
       <p className="mt-2 text-muted-foreground">{t("subtitle")}</p>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {products.map((p) => {
@@ -29,7 +29,7 @@ export default async function ProductsPage({ params }: PageProps<"/[locale]/prod
           const name = lt(p.name, locale);
           return (
             <li key={p.id}>
-              <Link href={`/produits/${p.slug}`} className="group block overflow-hidden rounded-xl border transition-shadow hover:shadow-md">
+              <Link href={`/produits/${p.slug}`} className="group block overflow-hidden border border-foreground/80 bg-card transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--ink)]">
                 <ProductVisual category={p.category} imageUploadId={p.imageUploadId} alt={name} />
                 <div className="p-4">
                   <div className="text-xs uppercase tracking-wide text-muted-foreground">{t(`categories.${p.category}`)}</div>

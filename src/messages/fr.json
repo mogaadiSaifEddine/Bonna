@@ -74,7 +74,9 @@
     "faq3q": "Que se passe-t-il si mon lien QR change ?",
     "faq3a": "Les liens sont dynamiques : vous modifiez la destination depuis votre espace, sans rien réimprimer.",
     "faq4q": "Qui modifie mon menu digital ?",
-    "faq4a": "Selon votre formule, vous le modifiez vous-même depuis votre compte, ou notre équipe s'en charge pour vous."
+    "faq4a": "Selon votre formule, vous le modifiez vous-même depuis votre compte, ou notre équipe s'en charge pour vous.",
+    "showcaseTitle": "Ce que nous créons pour vous",
+    "showcaseText": "Menus, présentoirs QR et NFC, stickers et cartes : du design à la livraison, tout est conçu pour votre établissement."
   },
   "auth": {
     "signInTitle": "Connexion",

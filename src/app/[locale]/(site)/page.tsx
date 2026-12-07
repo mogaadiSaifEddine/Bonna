@@ -2,7 +2,12 @@ import { ArrowUpRight, MessageCircle, Nfc, Printer, UtensilsCrossed } from "luci
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
-import { appUrl, env } from "@/lib/env";
+import Image from "next/image";
+import { appUrl } from "@/lib/env";
+import { SHOWCASE } from "@/lib/landing-images";
+import { LANDING } from "@/lib/landing-content";
+import { contactWhatsapp } from "@/server/contact";
+import type { Locale } from "@/i18n/routing";
 import { qrSvg } from "@/lib/qr";
 import { JsonLd } from "@/components/seo/json-ld";
 import { absoluteUrl, localePath, pageMetadata } from "@/lib/seo";
@@ -14,10 +19,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]">) {
   return pageMetadata({ path: "/", locale, title: t("title"), description: t("description") });
 }
 
+export const revalidate = 3600;
+
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   setRequestLocale(locale as "fr");
   const t = await getTranslations("home");
+  const wa = await contactWhatsapp();
   const qr = qrSvg(`${appUrl()}/produits`, { fg: "#0f1b4d", bg: "#ffffff", margin: 1 });
 
   const steps = [
@@ -134,6 +142,30 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </dl>
       </section>
 
+      <section className="mx-auto max-w-6xl px-4 pb-16">
+        <h2 className="text-3xl font-bold">{t("showcaseTitle")}</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">{t("showcaseText")}</p>
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
+          {SHOWCASE.map((s, i) => (
+            <li key={s.slug} className={i === 0 ? "sm:col-span-2 lg:col-span-4 lg:row-span-2" : "lg:col-span-2"}>
+              <Link href={`/solutions/${s.slug}`} className="group relative block h-full overflow-hidden rounded-3xl">
+                <Image
+                  src={s.image.src}
+                  alt={s.image.alt[locale as Locale]}
+                  sizes={i === 0 ? "(min-width: 1024px) 760px, 100vw" : "(min-width: 1024px) 380px, 100vw"}
+                  placeholder="blur"
+                  className="h-full min-h-56 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                />
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-2 bg-gradient-to-t from-black/70 to-transparent p-4 pt-12 text-sm font-semibold text-white">
+                  <span className="line-clamp-2">{LANDING[s.slug].title[locale as Locale]}</span>
+                  <ArrowUpRight className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <section className="bg-secondary">
         <div className="mx-auto max-w-6xl px-4 py-16">
           <h2 className="text-3xl font-bold">{t("howTitle")}</h2>
@@ -171,7 +203,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             <p className="mt-1 text-sm opacity-80">{t("paymentNote")}</p>
           </div>
           <Button asChild size="lg" className="bg-foreground text-background hover:bg-foreground/85">
-            <a href={waLink(t("contactMessage"), env().ADMIN_WHATSAPP)} target="_blank" rel="noopener noreferrer">
+            <a href={waLink(t("contactMessage"), wa)} target="_blank" rel="noopener noreferrer">
               <MessageCircle className="size-5" aria-hidden />
               {t("contactCta")}
             </a>

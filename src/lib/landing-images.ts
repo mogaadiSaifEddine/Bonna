@@ -35,3 +35,11 @@ export const LANDING_IMAGES: Record<LandingSlug, { hero: (typeof IMG)[keyof type
   "nfc-avis-google": { hero: IMG.nfcStand, gallery: [IMG.reviewCardGreen, IMG.reviewTileBlue, IMG.reviewTentOrange, IMG.reviewHexagon] },
   "qr-code-dynamique": { hero: IMG.stickers, gallery: [IMG.tableTent, IMG.nfcCoaster] },
 };
+
+/** Home page mosaic: one photo per landing page, the first one large. */
+export const SHOWCASE: { slug: LandingSlug; image: (typeof IMG)[keyof typeof IMG] }[] = [
+  { slug: "impression-menus-cartes", image: IMG.boxSet },
+  { slug: "menu-digital-qr", image: IMG.tableTent },
+  { slug: "nfc-avis-google", image: IMG.nfcStand },
+  { slug: "qr-code-dynamique", image: IMG.stickers },
+];

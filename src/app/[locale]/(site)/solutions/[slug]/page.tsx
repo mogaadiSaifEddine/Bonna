@@ -6,13 +6,14 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
-import { env } from "@/lib/env";
 import { LANDING_IMAGES } from "@/lib/landing-images";
 import { LANDING, LANDING_SLUGS, LANDING_UI, type LandingSlug } from "@/lib/landing-content";
 import { absoluteUrl, localePath, pageMetadata } from "@/lib/seo";
 import { waLink } from "@/lib/whatsapp";
+import { contactWhatsapp } from "@/server/contact";
 
 export const dynamicParams = false;
+export const revalidate = 3600;
 
 export function generateStaticParams() {
   return routing.locales.flatMap((locale) => LANDING_SLUGS.map((slug) => ({ locale, slug })));
@@ -38,6 +39,7 @@ export default async function LandingPage({ params }: PageProps<"/[locale]/solut
   const url = absoluteUrl(localePath(path, locale));
   const faqs = p.faqs[locale];
   const imgs = LANDING_IMAGES[slug];
+  const wa = await contactWhatsapp();
   const others = LANDING_SLUGS.filter((s) => s !== slug);
 
   const ld = {
@@ -76,7 +78,7 @@ export default async function LandingPage({ params }: PageProps<"/[locale]/solut
               <Link href={p.cta}>{ui.cta}</Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="border-white/50 bg-transparent text-primary-foreground hover:border-white hover:bg-white/10 hover:text-primary-foreground">
-              <a href={waLink(p.title[locale], env().ADMIN_WHATSAPP)}>{ui.contact}</a>
+              <a href={waLink(p.title[locale], wa)}>{ui.contact}</a>
             </Button>
           </div>
           </div>

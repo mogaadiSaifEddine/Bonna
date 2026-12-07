@@ -8,7 +8,7 @@ export const SETTINGS_DEFAULTS = {
     rib: "00 000 0000000000000 00",
   },
   d17_phone: "00000000",
-  whatsapp_number: "21600000000",
+  whatsapp_number: "21696554298",
   menu_plans: {
     basic: { monthly: 15000, yearly: 150000 },
     standard: { monthly: 30000, yearly: 300000 },

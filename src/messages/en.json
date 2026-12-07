@@ -74,7 +74,9 @@
     "faq3q": "What if my QR link changes?",
     "faq3a": "Links are dynamic: change the destination from your account, nothing to reprint.",
     "faq4q": "Who edits my digital menu?",
-    "faq4a": "Depending on your plan, you edit it yourself from your account, or our team does it for you."
+    "faq4a": "Depending on your plan, you edit it yourself from your account, or our team does it for you.",
+    "showcaseTitle": "What we create for you",
+    "showcaseText": "Menus, QR and NFC stands, stickers and cards: from design to delivery, everything made for your venue."
   },
   "auth": {
     "signInTitle": "Sign in",

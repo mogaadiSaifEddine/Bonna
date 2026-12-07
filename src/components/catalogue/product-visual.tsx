@@ -33,8 +33,8 @@ export function ProductVisual({
   }
   const Icon = ICONS[category] ?? Layers;
   return (
-    <div className={cn("crop-marks paper-grid flex aspect-[3/2] w-full items-center justify-center bg-card p-3", className)}>
-      <Icon className="size-14 text-foreground" strokeWidth={1.25} aria-hidden />
+    <div className={cn("tile-pattern flex aspect-[3/2] w-full items-center justify-center bg-primary p-3", className)}>
+      <span className="rounded-2xl bg-background p-4"><Icon className="size-10 text-primary" strokeWidth={1.5} aria-hidden /></span>
     </div>
   );
 }

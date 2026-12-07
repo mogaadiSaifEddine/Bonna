@@ -61,7 +61,20 @@
     "contactTitle": "Une question ? Parlons-en.",
     "contactCta": "Écrire sur WhatsApp",
     "contactMessage": "Bonjour Bonna, j'aimerais avoir des informations.",
-    "kicker": "Imprimerie & menu digital · Tunisie"
+    "kicker": "Imprimerie & menu digital · Tunisie",
+    "footerText": "Impression, menus digitaux et QR/NFC pour les restaurants et commerces en Tunisie.",
+    "factGov": "gouvernorats livrés",
+    "factLang": "langues pour votre menu digital (FR · AR · EN)",
+    "factReprint": "réimpression quand votre lien QR change",
+    "faqTitle": "Questions fréquentes",
+    "faq1q": "Comment valider ma maquette ?",
+    "faq1a": "Vous recevez une épreuve en ligne, vous commentez directement dessus et vous validez quand elle vous convient. Les révisions incluses sont indiquées sur chaque produit.",
+    "faq2q": "Comment payer ?",
+    "faq2a": "Paiement à la livraison, virement bancaire ou D17. Un acompte est demandé après validation de l'épreuve.",
+    "faq3q": "Que se passe-t-il si mon lien QR change ?",
+    "faq3a": "Les liens sont dynamiques : vous modifiez la destination depuis votre espace, sans rien réimprimer.",
+    "faq4q": "Qui modifie mon menu digital ?",
+    "faq4a": "Selon votre formule, vous le modifiez vous-même depuis votre compte, ou notre équipe s'en charge pour vous."
   },
   "auth": {
     "signInTitle": "Connexion",

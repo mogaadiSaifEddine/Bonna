@@ -61,7 +61,20 @@
     "contactTitle": "Questions? Let's talk.",
     "contactCta": "Chat on WhatsApp",
     "contactMessage": "Hello Bonna, I'd like some information.",
-    "kicker": "Print shop & digital menu · Tunisia"
+    "kicker": "Print shop & digital menu · Tunisia",
+    "footerText": "Printing, digital menus and QR/NFC for restaurants and shops in Tunisia.",
+    "factGov": "governorates delivered",
+    "factLang": "languages for your digital menu (FR · AR · EN)",
+    "factReprint": "reprints when your QR link changes",
+    "faqTitle": "Frequently asked questions",
+    "faq1q": "How do I approve my design?",
+    "faq1a": "You receive an online proof, comment directly on it and approve when you're happy. Included revisions are shown on each product.",
+    "faq2q": "How do I pay?",
+    "faq2a": "Cash on delivery, bank transfer or D17. A deposit is requested once you approve the proof.",
+    "faq3q": "What if my QR link changes?",
+    "faq3a": "Links are dynamic: change the destination from your account, nothing to reprint.",
+    "faq4q": "Who edits my digital menu?",
+    "faq4a": "Depending on your plan, you edit it yourself from your account, or our team does it for you."
   },
   "auth": {
     "signInTitle": "Sign in",

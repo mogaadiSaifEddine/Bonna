@@ -29,7 +29,7 @@ export default async function ProductsPage({ params }: PageProps<"/[locale]/prod
           const name = lt(p.name, locale);
           return (
             <li key={p.id}>
-              <Link href={`/produits/${p.slug}`} className="group block overflow-hidden border border-foreground/80 bg-card transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--ink)]">
+              <Link href={`/produits/${p.slug}`} className="group block overflow-hidden rounded-2xl border bg-card transition hover:border-primary hover:shadow-lg hover:shadow-primary/10">
                 <ProductVisual category={p.category} imageUploadId={p.imageUploadId} alt={name} />
                 <div className="p-4">
                   <div className="text-xs uppercase tracking-wide text-muted-foreground">{t(`categories.${p.category}`)}</div>

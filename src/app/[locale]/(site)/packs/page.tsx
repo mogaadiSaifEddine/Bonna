@@ -25,7 +25,7 @@ export default async function PacksPage({ params }: PageProps<"/[locale]/packs">
       <ul className="mt-8 grid gap-4 md:grid-cols-2">
         {packs.map((p) => (
           <li key={p.id}>
-            <Link href={`/packs/${p.slug}`} className="block border border-foreground/80 bg-card p-5 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--ink)]">
+            <Link href={`/packs/${p.slug}`} className="block rounded-2xl border bg-card p-5 transition hover:border-primary hover:shadow-lg hover:shadow-primary/10">
               <h2 className="text-xl font-semibold">{lt(p.name, locale)}</h2>
               <p className="mt-2 text-sm text-muted-foreground">{lt(p.description, locale)}</p>
               <div className="mt-4 flex flex-wrap items-baseline gap-3">

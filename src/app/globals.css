@@ -1,20 +1,18 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/bricolage-grotesque/wght.css";
-@import "@fontsource-variable/instrument-sans/index.css";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
-@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource-variable/sora/wght.css";
+@import "@fontsource-variable/dm-sans/wght.css";
+@import "@fontsource-variable/cairo/wght.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: "Instrument Sans Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-sans: "DM Sans Variable", "Cairo Variable", ui-sans-serif, system-ui, "Segoe UI", Tahoma, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-heading: "Bricolage Grotesque Variable", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Sora Variable", "Cairo Variable", ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -53,43 +51,41 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Bonna identity: uncoated paper, black ink, one spot colour (harissa). */
+/* Bonna identity: Sidi Bou Said blue, white, jasmine yellow. */
 :root {
-  --background: oklch(0.972 0.011 88);
-  --foreground: oklch(0.2 0.015 60);
-  --card: oklch(0.99 0.006 88);
-  --card-foreground: oklch(0.2 0.015 60);
-  --popover: oklch(0.99 0.006 88);
-  --popover-foreground: oklch(0.2 0.015 60);
-  --primary: oklch(0.52 0.17 37);
-  --primary-foreground: oklch(0.99 0.005 88);
-  --secondary: oklch(0.93 0.014 85);
-  --secondary-foreground: oklch(0.2 0.015 60);
-  --muted: oklch(0.94 0.012 85);
-  --muted-foreground: oklch(0.46 0.02 65);
-  --accent: oklch(0.91 0.06 88);
-  --accent-foreground: oklch(0.3 0.04 60);
+  --background: oklch(0.992 0.003 250);
+  --foreground: oklch(0.24 0.06 264);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.24 0.06 264);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.24 0.06 264);
+  --primary: oklch(0.45 0.18 263);
+  --primary-foreground: oklch(0.99 0.005 250);
+  --secondary: oklch(0.955 0.02 255);
+  --secondary-foreground: oklch(0.3 0.09 263);
+  --muted: oklch(0.962 0.012 255);
+  --muted-foreground: oklch(0.48 0.03 262);
+  --accent: oklch(0.89 0.16 95);
+  --accent-foreground: oklch(0.28 0.06 80);
   --destructive: oklch(0.55 0.21 27);
-  --border: oklch(0.86 0.015 80);
-  --input: oklch(0.82 0.018 80);
-  --ring: oklch(0.52 0.17 37);
-  --chart-1: oklch(0.52 0.17 37);
-  --chart-2: oklch(0.62 0.12 85);
-  --chart-3: oklch(0.45 0.05 200);
-  --chart-4: oklch(0.35 0.02 60);
-  --chart-5: oklch(0.2 0.015 60);
-  --radius: 0.375rem;
-  --sidebar: oklch(0.955 0.013 86);
-  --sidebar-foreground: oklch(0.2 0.015 60);
-  --sidebar-primary: oklch(0.52 0.17 37);
-  --sidebar-primary-foreground: oklch(0.99 0.005 88);
-  --sidebar-accent: oklch(0.93 0.014 85);
-  --sidebar-accent-foreground: oklch(0.2 0.015 60);
-  --sidebar-border: oklch(0.86 0.015 80);
-  --sidebar-ring: oklch(0.52 0.17 37);
-  --brand-amber: oklch(0.78 0.16 75);
-  --ink: oklch(0.2 0.015 60);
-  --paper: oklch(0.972 0.011 88);
+  --border: oklch(0.91 0.014 258);
+  --input: oklch(0.86 0.02 258);
+  --ring: oklch(0.55 0.2 263);
+  --chart-1: oklch(0.45 0.18 263);
+  --chart-2: oklch(0.85 0.16 95);
+  --chart-3: oklch(0.62 0.12 230);
+  --chart-4: oklch(0.35 0.08 264);
+  --chart-5: oklch(0.24 0.06 264);
+  --radius: 0.75rem;
+  --sidebar: oklch(0.975 0.01 255);
+  --sidebar-foreground: oklch(0.24 0.06 264);
+  --sidebar-primary: oklch(0.45 0.18 263);
+  --sidebar-primary-foreground: oklch(0.99 0.005 250);
+  --sidebar-accent: oklch(0.94 0.02 255);
+  --sidebar-accent-foreground: oklch(0.24 0.06 264);
+  --sidebar-border: oklch(0.91 0.014 258);
+  --sidebar-ring: oklch(0.55 0.2 263);
+  --brand-amber: oklch(0.85 0.16 95);
 }
 
 .dark {
@@ -132,18 +128,17 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-feature-settings: "ss01", "tnum" 0;
   }
   h1, h2, h3 {
     font-family: var(--font-heading);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     text-wrap: balance;
   }
   [dir="rtl"] h1, [dir="rtl"] h2, [dir="rtl"] h3 {
     letter-spacing: 0;
   }
   ::selection {
-    background: oklch(0.52 0.17 37 / 0.25);
+    background: oklch(0.89 0.16 95 / 0.6);
   }
   :focus-visible {
     outline: 2px solid var(--ring);
@@ -158,32 +153,10 @@
   }
 }
 
-/* Print-shop motifs ------------------------------------------------------- */
-/* Crop marks in the four corners of a "sheet". */
-.crop-marks {
-  --m: 14px;
-  --c: var(--ink);
-  background:
-    linear-gradient(var(--c), var(--c)) left top / var(--m) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) left top / 1px var(--m) no-repeat,
-    linear-gradient(var(--c), var(--c)) right top / var(--m) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) right top / 1px var(--m) no-repeat,
-    linear-gradient(var(--c), var(--c)) left bottom / var(--m) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) left bottom / 1px var(--m) no-repeat,
-    linear-gradient(var(--c), var(--c)) right bottom / var(--m) 1px no-repeat,
-    linear-gradient(var(--c), var(--c)) right bottom / 1px var(--m) no-repeat;
-}
-/* Hard offset shadow, like an overprinted proof. */
-.proof-shadow {
-  box-shadow: 4px 4px 0 0 var(--ink);
-}
-[dir="rtl"] .proof-shadow {
-  box-shadow: -4px 4px 0 0 var(--ink);
-}
-/* Faint registration grid for paper surfaces. */
-.paper-grid {
-  background-image: radial-gradient(oklch(0.2 0.015 60 / 0.12) 1px, transparent 1px);
-  background-size: 18px 18px;
+/* Zellige-style eight-point star tile, for blue sections. */
+.tile-pattern {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72' fill='none' stroke='white' stroke-opacity='.13' stroke-width='1.2'%3E%3Crect x='14' y='14' width='44' height='44'/%3E%3Crect x='14' y='14' width='44' height='44' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='6'/%3E%3C/svg%3E");
+  background-size: 72px 72px;
 }
 .num {
   font-variant-numeric: tabular-nums;

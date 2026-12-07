@@ -18,7 +18,7 @@ const TONE: Record<OrderStatus, string> = {
   cancelled: "bg-red-100 text-red-800",
 };
 
-export function StatusBadge({ status }: { status: OrderStatus }) {
+export function StatusBadge({ status, className }: { status: OrderStatus; className?: string }) {
   const t = useTranslations("status");
-  return <Badge className={cn("border-0 font-medium", TONE[status])}>{t(status)}</Badge>;
+  return <Badge className={cn("border-0 font-medium", TONE[status], className)}>{t(status)}</Badge>;
 }

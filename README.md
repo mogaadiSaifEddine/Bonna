@@ -75,11 +75,29 @@ See [`.env.example`](.env.example). Never commit `.env`.
 3. Set `BETTER_AUTH_URL` and `NEXT_PUBLIC_APP_URL` to the production URL.
 4. Run migrations on deploy, either by setting the build command to `pnpm db:migrate && pnpm build` or by running `pnpm db:migrate` from CI before promoting.
 
+## Back-office (`/admin`)
+
+| Page | What |
+| --- | --- |
+| Dashboard | Receipts to verify, orders to design / awaiting client / to print, expiring subscriptions, scans, balances due |
+| Orders | Status workflow, proofs, payments, **production sheet PDF** (`/api/orders/[id]/production-sheet`, staff only) |
+| Products / Packs | Full CRUD: price tiers, options, images. A pack priced at or above the sum of its components is refused and deactivated |
+| Delivery | Flat fee per governorate |
+| Clients, Restaurants, Subscriptions, Links & QR | Directory and management |
+| Reports | Revenue by month (cash in vs booked), top products, receivables, **CSV export** of payments (`;` separator, BOM, decimal comma) |
+| Settings | Deposit %, extra-revision fee, bank / D17 / WhatsApp details, digital-menu plan prices |
+
+Admins see everything; designers only see the order queues.
+
+## Testing
+
+- `pnpm test`: unit tests (pricing, state machine, subscriptions, QR decoding, CSV).
+- `E2E_DATABASE_URL=postgres://.../bonna_e2e PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm e2e`: migrates, seeds and builds a **disposable** database, then runs Playwright (order flow, menus, links, back-office). Stop any running `next start` first, otherwise it will be reused.
+
+## Compliance note
+
+QR codes that lead to a Google review page must not gate reviews (no filtering of unhappy customers, no incentives). Bonna links go straight to the review form.
+
 ## Roadmap
 
-1. ✅ Setup, Neon + Drizzle schema + migrations + seed, auth & roles, i18n + RTL skeleton
-2. Catalogue, pricing engine, packs, checkout (COD + transfer/D17 receipt)
-3. Design brief, proofs, comments, approval, deposit, status workflow + notifications
-4. Digital menu module + public menu page + subscriptions
-5. Short links, QR/NFC generation, scan stats
-6. Admin dashboard, reports, polish, tests
+All six phases are implemented.

@@ -1,13 +1,13 @@
 "use server";
 
-import { and, eq, max } from "drizzle-orm";
+import { eq, max } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
 import { menuCategories, menuCategoryTranslations, menuItems, menuItemTranslations, templates } from "@/db/schema";
 import { AuthError, getCurrentUser } from "@/lib/auth/session";
 import { qrColorsOk } from "@/lib/links";
-import { menuTemplateData, qrTemplateData } from "@/lib/templates";
+import { linkTemplateData, menuTemplateData, nfcTemplateData, qrTemplateData } from "@/lib/templates";
 import { ensureMenu, getMenuTree, restaurantEditAccess } from "@/server/menus";
 import { canManage, getUsableTemplate } from "@/server/templates";
 import { revalidatePublicMenu } from "@/server/menus";
@@ -148,24 +148,33 @@ export async function applyMenuTemplate(restaurantId: string, templateId: string
   });
 }
 
-/* --------------------------------- QR ----------------------------------- */
+/* ------------------------ qr / link / nfc (plain data) ------------------------ */
 
-export async function saveQrTemplate(input: { name?: unknown; data: unknown; predefined?: boolean; replaceId?: string }): Promise<TemplateResult> {
+const SCHEMAS = { qr: qrTemplateData, link: linkTemplateData, nfc: nfcTemplateData } as const;
+
+async function saveSimple(kind: keyof typeof SCHEMAS, input: { name?: unknown; data: unknown; predefined?: boolean; replaceId?: string }): Promise<TemplateResult> {
   return run(async (user) => {
-    const data = qrTemplateData.safeParse(input.data);
+    const data = SCHEMAS[kind].safeParse(input.data);
     if (!data.success) return { ok: false, error: "validation" };
-    if (!qrColorsOk(data.data.fg, data.data.bg)) return { ok: false, error: "contrast" };
+    if (kind === "qr") {
+      const q = data.data as z.infer<typeof qrTemplateData>;
+      if (!qrColorsOk(q.fg, q.bg)) return { ok: false, error: "contrast" };
+    }
     if (input.replaceId) {
       const t = uuid.safeParse(input.replaceId).success ? await getUsableTemplate(input.replaceId, user) : null;
-      if (!t || t.kind !== "qr") return { ok: false, error: "not_found" };
+      if (!t || t.kind !== kind) return { ok: false, error: "not_found" };
       if (!canManage(t, user)) return { ok: false, error: "forbidden" };
-      await db.update(templates).set({ data: data.data }).where(and(eq(templates.id, t.id)));
+      await db.update(templates).set({ data: data.data }).where(eq(templates.id, t.id));
       return { ok: true, id: t.id };
     }
     const name = nameOf(input.name);
     if (!name) return { ok: false, error: "validation" };
-    const [row] = await db.insert(templates).values({ kind: "qr", ownerId: ownerFor(user, input.predefined), name, data: data.data }).returning({ id: templates.id });
+    const [row] = await db.insert(templates).values({ kind, ownerId: ownerFor(user, input.predefined), name, data: data.data }).returning({ id: templates.id });
     return { ok: true, id: row.id };
   });
 }
 
+type Save = { name?: unknown; data: unknown; predefined?: boolean; replaceId?: string };
+export async function saveQrTemplate(input: Save) { return saveSimple("qr", input); }
+export async function saveLinkTemplate(input: Save) { return saveSimple("link", input); }
+export async function saveNfcTemplate(input: Save) { return saveSimple("nfc", input); }

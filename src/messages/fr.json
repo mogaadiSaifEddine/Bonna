@@ -977,6 +977,42 @@
     "summary": "{categories, plural, one {# catégorie} other {# catégories}} · {items, plural, one {# plat} other {# plats}}",
     "qrPick": "Modèle de QR code",
     "qrNone": "— Aucun (réglages manuels) —",
-    "qrLink": "Lien à styliser"
+    "qrLink": "Lien à styliser",
+    "style": "Style des modules",
+    "styles": {
+      "square": "Carrés",
+      "dots": "Points",
+      "rounded": "Arrondis"
+    },
+    "edit": "Modifier",
+    "editTitle": "Modifier le modèle",
+    "newTitle": "Nouveau modèle",
+    "name": "Nom du modèle",
+    "linkKind": "Type de lien",
+    "link": {
+      "title": "Modèles de liens",
+      "hint": "Types de liens prêts à l'emploi : choisissez-en un à la création d'un lien, ou copiez-le pour l'adapter.",
+      "quick": "Démarrage rapide",
+      "label": "Libellé"
+    },
+    "nfc": {
+      "title": "Modèles de tags NFC",
+      "hint": "Choisissez un modèle pour savoir quelle puce commander, comment l'écrire et quel texte imprimer.",
+      "chip": "Puce",
+      "form": "Support",
+      "lock": "Verrouiller après écriture",
+      "cta": "Texte à imprimer",
+      "order": "À commander :",
+      "fits": "{bytes} octets sur {cap} : l'adresse tient sur cette puce.",
+      "tooLong": "{bytes} octets pour {cap} : l'adresse est trop longue pour cette puce.",
+      "lockAdvice": "Verrouillez le tag en lecture seule après l'écriture.",
+      "print": "Texte à imprimer :",
+      "forms": {
+        "sticker": "Autocollant",
+        "card": "Carte",
+        "keyfob": "Porte-clés",
+        "tent": "Chevalet"
+      }
+    }
   }
 }

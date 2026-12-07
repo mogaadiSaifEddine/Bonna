@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { EditLinkForm } from "@/components/links/link-forms";
+import { NfcPanel } from "@/components/templates/nfc-panel";
 import { QrDesigner } from "@/components/links/qr-designer";
 import { ScanStatsView } from "@/components/links/scan-stats";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,7 @@ export default async function AdminLinkPage({ params }: PageProps<"/[locale]/adm
   const url = shortUrl(link.code);
   const fit = nfcFit(url);
   const stats = await scanStats([link.id]);
+  const nfcTemplates = (await listTemplates("nfc", user)).map((x) => templateView(x, user, locale));
   const qrTemplates = (await listTemplates("qr", user)).map((x) => ({ ...templateView(x, user, locale), data: x.data as QrTemplateData }));
 
   return (
@@ -48,6 +50,7 @@ export default async function AdminLinkPage({ params }: PageProps<"/[locale]/adm
             <p className="text-sm">{fit.fitsNtag213 ? t("nfc.fits", { bytes: fit.bytes }) : t("nfc.tooLong", { bytes: fit.bytes })}</p>
             <p className="text-xs text-muted-foreground">{t("nfc.hint")}</p>
           </section>
+          <NfcPanel templates={nfcTemplates} bytes={fit.bytes} isAdmin={user.role === "admin"} />
           {link.kind === "review" ? <p className="rounded-xl bg-muted p-4 text-xs text-muted-foreground">{t("reviewCompliance")}</p> : null}
         </div>
         <QrDesigner linkId={link.id} hasLogo={!!r?.logoUploadId} hasWifi={link.kind === "wifi" && !!r?.wifiSsid} defaultFg={r?.primaryColor ?? "#000000"} templates={qrTemplates} isAdmin={user.role === "admin"} />

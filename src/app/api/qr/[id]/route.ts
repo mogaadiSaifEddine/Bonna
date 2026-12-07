@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { restaurants, uploads } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/session";
-import { qrColorsOk, wifiPayload } from "@/lib/links";
+import { QR_STYLES, qrColorsOk, wifiPayload } from "@/lib/links";
 import { qrPdf, qrPng, qrSvg } from "@/lib/qr";
 import { rateLimit } from "@/lib/rate-limit";
 import { storage } from "@/lib/storage";
@@ -17,6 +17,7 @@ const query = z.object({
   fg: hex.default("#000000"),
   bg: hex.default("#ffffff"),
   logo: bool.default(false),
+  style: z.enum(QR_STYLES).default("square"),
   px: z.coerce.number().int().min(128).max(4096).default(1024),
   size: z.coerce.number().min(15).max(300).default(50), // mm
   bleed: z.coerce.number().min(0).max(10).default(3), // mm
@@ -54,7 +55,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/qr/[id]">) {
     if (file) logo = await sharp(file.data).resize(400, 400, { fit: "contain", background: q.bg }).png().toBuffer();
   }
 
-  const opts = { fg: q.fg, bg: q.bg, logo };
+  const opts = { fg: q.fg, bg: q.bg, logo, style: q.style };
   const name = `qr-${access.link.code}${q.content === "wifi" ? "-wifi" : ""}`;
   const headers = (type: string, ext: string) => ({
     "Content-Type": type,

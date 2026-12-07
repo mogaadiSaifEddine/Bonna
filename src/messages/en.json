@@ -977,6 +977,42 @@
     "summary": "{categories, plural, one {# category} other {# categories}} · {items, plural, one {# dish} other {# dishes}}",
     "qrPick": "QR code template",
     "qrNone": "— None (manual settings) —",
-    "qrLink": "Link to style"
+    "qrLink": "Link to style",
+    "style": "Module style",
+    "styles": {
+      "square": "Square",
+      "dots": "Dots",
+      "rounded": "Rounded"
+    },
+    "edit": "Edit",
+    "editTitle": "Edit template",
+    "newTitle": "New template",
+    "name": "Template name",
+    "linkKind": "Link type",
+    "link": {
+      "title": "Link templates",
+      "hint": "Ready-made link types: pick one when creating a link, or copy it to adapt it.",
+      "quick": "Quick start",
+      "label": "Label"
+    },
+    "nfc": {
+      "title": "NFC tag templates",
+      "hint": "Pick a template to see which chip to order, how to write it and what text to print.",
+      "chip": "Chip",
+      "form": "Format",
+      "lock": "Lock after writing",
+      "cta": "Text to print",
+      "order": "Order:",
+      "fits": "{bytes} of {cap} bytes: the address fits this chip.",
+      "tooLong": "{bytes} of {cap} bytes: the address is too long for this chip.",
+      "lockAdvice": "Make the tag read-only after writing.",
+      "print": "Text to print:",
+      "forms": {
+        "sticker": "Sticker",
+        "card": "Card",
+        "keyfob": "Key fob",
+        "tent": "Table tent"
+      }
+    }
   }
 }

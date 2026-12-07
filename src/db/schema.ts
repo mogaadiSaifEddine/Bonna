@@ -869,7 +869,7 @@ export const auditLog = pgTable(
 /* Templates (predefined by Bonna, or a user's own copy)                       */
 /* -------------------------------------------------------------------------- */
 
-export const templateKind = pgEnum("template_kind", ["menu", "qr"]);
+export const templateKind = pgEnum("template_kind", ["menu", "qr", "link", "nfc"]);
 
 export const templates = pgTable(
   "templates",
@@ -881,7 +881,7 @@ export const templates = pgTable(
     /** Locale → name, e.g. { fr, ar, en }. */
     name: jsonb().$type<Record<string, string>>().notNull(),
     description: jsonb().$type<Record<string, string>>(),
-    /** menu: { categories: [{ t, items: [{ t, priceMillimes, tags }] }] }; qr: { fg, bg, logo, sizeMm, bleedMm, marks }. */
+    /** menu: { categories: [{ t, items: [{ t, priceMillimes, tags }] }] }; qr: { fg, bg, style, logo, sizeMm, bleedMm, marks }; link: { kind, label }; nfc: { chip, form, lock, … }. */
     data: jsonb().$type<Record<string, unknown>>().notNull(),
     /** Predefined template this one was copied from, if any. */
     sourceId: uuid(),

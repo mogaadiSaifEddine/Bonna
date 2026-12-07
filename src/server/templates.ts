@@ -7,7 +7,7 @@ import type { SessionUser } from "@/lib/auth/session";
 export type Template = typeof templates.$inferSelect;
 
 /** Predefined templates plus the viewer's own copies. */
-export async function listTemplates(kind: "menu" | "qr", user: SessionUser): Promise<Template[]> {
+export async function listTemplates(kind: Template["kind"], user: SessionUser): Promise<Template[]> {
   return db
     .select()
     .from(templates)
@@ -35,6 +35,8 @@ export function templateView(t: Template, user: SessionUser, locale: string) {
   return {
     id: t.id,
     name: pick(t.name) ?? "—",
+    names: t.name,
+    data: t.kind === "menu" ? undefined : t.data,
     description: pick(t.description),
     owned: !!t.ownerId,
     manage: canManage(t, user),

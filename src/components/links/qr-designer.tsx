@@ -6,13 +6,14 @@ import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
+import { TemplateGallery } from "@/components/templates/template-gallery";
 import { useAction } from "@/components/restaurants/use-action";
 import type { TemplateView } from "@/components/templates/template-types";
-import { qrColorsOk } from "@/lib/links";
+import { QR_STYLES, qrColorsOk, type QrStyle } from "@/lib/links";
 import type { QrTemplateData } from "@/lib/templates";
 import { copyTemplate, deleteTemplate, saveQrTemplate } from "@/server/actions/templates";
 
-export type QrTemplateView = TemplateView & { data: QrTemplateData };
+export type QrTemplateView = TemplateView & { data: Partial<QrTemplateData> & Pick<QrTemplateData, "fg" | "bg" | "sizeMm" | "bleedMm" | "marks" | "logo"> };
 
 export function QrDesigner({ linkId, hasLogo, hasWifi, defaultFg, templates = [], isAdmin = false }: { linkId: string; hasLogo: boolean; hasWifi: boolean; defaultFg: string; templates?: QrTemplateView[]; isAdmin?: boolean }) {
   const t = useTranslations("links");
@@ -24,33 +25,39 @@ export function QrDesigner({ linkId, hasLogo, hasWifi, defaultFg, templates = []
   const current = templates.find((x) => x.id === tplId);
   const [fg, setFg] = useState(qrColorsOk(defaultFg, "#ffffff") ? defaultFg : "#000000");
   const [bg, setBg] = useState("#ffffff");
+  const [style, setStyle] = useState<QrStyle>("square");
   const [logo, setLogo] = useState(false);
   const [content, setContent] = useState<"link" | "wifi">("link");
   const [size, setSize] = useState(50);
   const [bleed, setBleed] = useState(3);
   const [marks, setMarks] = useState(true);
   const ok = qrColorsOk(fg, bg);
-  const snapshot = (): QrTemplateData => ({ fg, bg, logo: logo && hasLogo, sizeMm: size, bleedMm: bleed, marks });
+  const snapshot = (): QrTemplateData => ({ fg, bg, style, logo: logo && hasLogo, sizeMm: size, bleedMm: bleed, marks });
   const load = (id: string) => {
     setTplId(id);
     const d = templates.find((x) => x.id === id)?.data;
     if (!d) return;
-    setFg(d.fg); setBg(d.bg); setLogo(d.logo && hasLogo); setSize(d.sizeMm); setBleed(d.bleedMm); setMarks(d.marks);
+    setFg(d.fg); setBg(d.bg); setStyle(d.style ?? "square"); setLogo(d.logo && hasLogo); setSize(d.sizeMm); setBleed(d.bleedMm); setMarks(d.marks);
   };
   const url = (format: string, extra: Record<string, string> = {}) =>
-    `/api/qr/${linkId}?${new URLSearchParams({ format, fg, bg, logo: logo ? "1" : "0", content, ...extra })}`;
+    `/api/qr/${linkId}?${new URLSearchParams({ format, fg, bg, style, logo: logo ? "1" : "0", content, ...extra })}`;
 
   return (
     <section className="space-y-4 rounded-xl border p-4" aria-labelledby="qr-title">
       <h2 id="qr-title" className="text-lg font-semibold">{t("qr.title")}</h2>
       <div className="space-y-2 rounded-lg bg-muted/50 p-3">
-        <div className="space-y-1">
-          <Label htmlFor="qr-tpl">{tt("qrPick")}</Label>
-          <select id="qr-tpl" value={tplId} onChange={(e) => load(e.target.value)} className="h-10 w-full rounded-md border bg-background px-2 text-sm">
-            <option value="">{tt("qrNone")}</option>
-            {templates.map((x) => <option key={x.id} value={x.id}>{x.name} · {x.owned ? tt("mine") : tt("predefined")}</option>)}
-          </select>
-        </div>
+        <TemplateGallery
+          items={templates}
+          value={tplId}
+          onSelect={load}
+          label={tt("qrPick")}
+          mineLabel={tt("mine")}
+          columns="grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 xl:grid-cols-4"
+          preview={(x) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/api/qr/${linkId}?${new URLSearchParams({ format: "svg", fg: x.data.fg, bg: x.data.bg, style: x.data.style ?? "square", logo: "0" })}`} alt="" loading="lazy" className="size-full object-contain p-1" />
+          )}
+        />
         <div className="flex flex-wrap items-center gap-2">
           {current ? (
             <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => run(() => copyTemplate(current.id))}>{tt("copy")}</Button>
@@ -80,6 +87,16 @@ export function QrDesigner({ linkId, hasLogo, hasWifi, defaultFg, templates = []
           <div className="space-y-1">
             <Label htmlFor="bg">{t("qr.bg")}</Label>
             <input id="bg" type="color" value={bg} onChange={(e) => setBg(e.target.value)} className="block h-9 w-16 rounded border" />
+          </div>
+          <div className="col-span-2 space-y-1">
+            <Label id="qr-style-l">{tt("style")}</Label>
+            <div role="radiogroup" aria-labelledby="qr-style-l" className="flex gap-1.5">
+              {QR_STYLES.map((st) => (
+                <button key={st} type="button" role="radio" aria-checked={style === st} onClick={() => setStyle(st)} className={`rounded-full border px-3 py-1.5 text-sm ${style === st ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted"}`}>
+                  {tt(`styles.${st}`)}
+                </button>
+              ))}
+            </div>
           </div>
           {hasLogo ? (
             <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={logo} onChange={(e) => setLogo(e.target.checked)} /> {t("qr.logo")}</label>

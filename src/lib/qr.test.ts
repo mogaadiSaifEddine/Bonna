@@ -43,3 +43,16 @@ describe("qr", () => {
     expect(mm(page.getWidth())).toBe(72); // + 8 mm slug each side for crop marks
   });
 });
+
+describe("qr styles", () => {
+  it.each(["dots", "rounded"] as const)("%s style still decodes (PNG)", async (style) => {
+    const png = await qrPng(url, { fg: "#000000", bg: "#ffffff", style }, 800);
+    expect(await decode(png)).toBe(url);
+  });
+  it("styled PDF renders", async () => {
+    for (const style of ["dots", "rounded"] as const) {
+      const bytes = await qrPdf(url, { fg: "#000000", bg: "#ffffff", style }, { sizeMm: 50, bleedMm: 3, cropMarks: false });
+      expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
+    }
+  });
+});

@@ -75,6 +75,9 @@ export function nfcFit(url: string) {
   return { bytes, tag, fitsNtag213: bytes <= NFC_TAGS.NTAG213 };
 }
 
+export const QR_STYLES = ["square", "dots", "rounded"] as const;
+export type QrStyle = (typeof QR_STYLES)[number];
+
 /* ---------------------------- QR contrast ------------------------------ */
 
 function luminance(hex: string) {

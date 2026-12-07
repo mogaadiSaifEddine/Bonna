@@ -1,7 +1,11 @@
 "use client";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { useState } from "react";
+import type { TemplateView } from "@/components/templates/template-types";
+import type { LinkKind } from "@/lib/links";
+import type { LinkTemplateData } from "@/lib/templates";
 import { useAction } from "@/components/restaurants/use-action";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,7 +15,10 @@ import { useRouter } from "@/i18n/navigation";
 import { LINK_KINDS } from "@/lib/links";
 import { createLink, deleteLink, updateLink } from "@/server/actions/links";
 
-export function CreateLinkButton({ restaurants, restaurantId }: { restaurants: { id: string; name: string }[]; restaurantId?: string }) {
+export function CreateLinkButton({ restaurants, restaurantId, templates = [] }: { restaurants: { id: string; name: string }[]; restaurantId?: string; templates?: TemplateView[] }) {
+  const tt = useTranslations("templates");
+  const locale = useLocale();
+  const [label, setLabel] = useState("");
   const t = useTranslations("links");
   const tc = useTranslations("common");
   const router = useRouter();
@@ -35,6 +42,27 @@ export function CreateLinkButton({ restaurants, restaurantId }: { restaurants: {
               )
             }
           >
+            {templates.length > 0 ? (
+              <div className="space-y-1.5">
+                <p id="quick-start" className="text-sm font-medium">{tt("link.quick")}</p>
+                <div role="group" aria-labelledby="quick-start" className="flex flex-wrap gap-1.5">
+                  {templates.map((x) => (
+                    <button
+                      key={x.id}
+                      type="button"
+                      className="rounded-full border px-3 py-1 text-sm hover:bg-muted"
+                      onClick={() => {
+                        const d = x.data as LinkTemplateData;
+                        setKind(d.kind as LinkKind);
+                        setLabel(d.label[locale] || d.label.fr || "");
+                      }}
+                    >
+                      {x.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             <div className="space-y-1.5">
               <Label htmlFor="restaurantId">{t("restaurant")}</Label>
               <select id="restaurantId" name="restaurantId" defaultValue={restaurantId ?? ""} className="h-9 w-full rounded-md border bg-background px-2 text-sm">
@@ -59,7 +87,7 @@ export function CreateLinkButton({ restaurants, restaurantId }: { restaurants: {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="label">{t("label")}</Label>
-              <Input id="label" name="label" maxLength={120} placeholder={t("labelHint")} />
+              <Input id="label" name="label" value={label} onChange={(e) => setLabel(e.target.value)} maxLength={120} placeholder={t("labelHint")} />
             </div>
             <DialogFooter>
               <Button type="button" variant="ghost" onClick={() => setOpen(false)}>{tc("cancel")}</Button>

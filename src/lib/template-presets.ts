@@ -1,4 +1,4 @@
-import type { MenuTemplateData, QrTemplateData } from "./templates";
+import type { LinkTemplateData, MenuTemplateData, NfcTemplateData, QrTemplateData } from "./templates";
 
 type L = { fr: string; ar: string; en: string };
 const t = (fr: string, ar: string, en: string) => ({ fr: { name: fr }, ar: { name: ar }, en: { name: en } });
@@ -77,10 +77,50 @@ export const MENU_PRESETS: { name: L; description: L; data: MenuTemplateData }[]
   },
 ];
 
+const qr = (fr: string, ar: string, en: string, fg: string, bg: string, style: QrTemplateData["style"], o: Partial<QrTemplateData> = {}) => ({
+  name: { fr, ar, en },
+  data: { fg, bg, style, logo: false, sizeMm: 50, bleedMm: 3, marks: true, ...o } satisfies QrTemplateData,
+});
+
 export const QR_PRESETS: { name: L; data: QrTemplateData }[] = [
-  { name: { fr: "Classique noir & blanc", ar: "كلاسيكي أسود وأبيض", en: "Classic black & white" }, data: { fg: "#000000", bg: "#ffffff", logo: false, sizeMm: 50, bleedMm: 3, marks: true } },
-  { name: { fr: "Bleu Sidi Bou Saïd", ar: "أزرق سيدي بوسعيد", en: "Sidi Bou Said blue" }, data: { fg: "#1d3a8a", bg: "#ffffff", logo: true, sizeMm: 60, bleedMm: 3, marks: true } },
-  { name: { fr: "Encre sur crème", ar: "حبر على كريم", en: "Ink on cream" }, data: { fg: "#1f2937", bg: "#fdf6e3", logo: false, sizeMm: 50, bleedMm: 3, marks: true } },
-  { name: { fr: "Petit autocollant 30 mm", ar: "ملصق صغير 30 مم", en: "Small 30 mm sticker" }, data: { fg: "#000000", bg: "#ffffff", logo: false, sizeMm: 30, bleedMm: 2, marks: false } },
-  { name: { fr: "Chevalet de table 100 mm", ar: "حامل طاولة 100 مم", en: "Table tent 100 mm" }, data: { fg: "#0f172a", bg: "#ffffff", logo: true, sizeMm: 100, bleedMm: 3, marks: true } },
+  qr("Classique noir & blanc", "كلاسيكي أسود وأبيض", "Classic black & white", "#000000", "#ffffff", "square"),
+  qr("Bleu Sidi Bou Saïd", "أزرق سيدي بوسعيد", "Sidi Bou Said blue", "#1d3a8a", "#ffffff", "rounded", { logo: true, sizeMm: 60 }),
+  qr("Encre sur crème", "حبر على كريم", "Ink on cream", "#1f2937", "#fdf6e3", "square"),
+  qr("Points modernes", "نقاط عصرية", "Modern dots", "#0f172a", "#ffffff", "dots", { logo: true }),
+  qr("Terre cuite", "طين مشوي", "Terracotta", "#9a3412", "#fff7ed", "rounded"),
+  qr("Menthe & forêt", "نعناع وغابة", "Mint & forest", "#14532d", "#f0fdf4", "dots"),
+  qr("Grenade", "رمان", "Pomegranate", "#7f1d1d", "#fffbeb", "rounded", { logo: true }),
+  qr("Petit autocollant 30 mm", "ملصق صغير 30 مم", "Small 30 mm sticker", "#000000", "#ffffff", "square", { sizeMm: 30, bleedMm: 2, marks: false }),
+  qr("Chevalet de table 100 mm", "حامل طاولة 100 مم", "Table tent 100 mm", "#0f172a", "#ffffff", "rounded", { logo: true, sizeMm: 100 }),
+  qr("Vitrine A6 (105 mm)", "واجهة A6 (105 مم)", "Window A6 (105 mm)", "#111827", "#ffffff", "square", { sizeMm: 105, bleedMm: 3 }),
+];
+
+const link = (kind: LinkTemplateData["kind"], fr: string, ar: string, en: string, labelFr: string, labelAr: string, labelEn: string) => ({
+  name: { fr, ar, en },
+  description: { fr: labelFr, ar: labelAr, en: labelEn } as L,
+  data: { kind, label: { fr: labelFr, ar: labelAr, en: labelEn } } satisfies LinkTemplateData,
+});
+
+export const LINK_PRESETS: { name: L; description: L; data: LinkTemplateData }[] = [
+  link("menu", "Menu à la table", "القائمة على الطاولة", "Table menu", "Menu - table", "القائمة - الطاولة", "Menu - table"),
+  link("review", "Avis Google", "تقييم غوغل", "Google review", "Avis Google", "تقييم غوغل", "Google review"),
+  link("wifi", "Wi-Fi clients", "واي فاي الزبائن", "Guest Wi-Fi", "Wi-Fi clients", "واي فاي الزبائن", "Guest Wi-Fi"),
+  link("instagram", "Instagram", "إنستغرام", "Instagram", "Suivez-nous sur Instagram", "تابعونا على إنستغرام", "Follow us on Instagram"),
+  link("facebook", "Facebook", "فيسبوك", "Facebook", "Notre page Facebook", "صفحتنا على فيسبوك", "Our Facebook page"),
+  link("tiktok", "TikTok", "تيك توك", "TikTok", "Notre TikTok", "تيك توك الخاص بنا", "Our TikTok"),
+  link("url", "Page personnalisée (promo, réservation)", "صفحة مخصصة (عرض، حجز)", "Custom page (promo, booking)", "Promotion en cours", "العرض الحالي", "Current promotion"),
+];
+
+const nfc = (kind: NfcTemplateData["kind"], chip: NfcTemplateData["chip"], form: NfcTemplateData["form"], lock: boolean, fr: string, ar: string, en: string, cfr: string, car: string, cen: string) => ({
+  name: { fr, ar, en },
+  description: { fr: cfr, ar: car, en: cen } as L,
+  data: { kind, chip, form, lock, cta: { fr: cfr, ar: car, en: cen } } satisfies NfcTemplateData,
+});
+
+export const NFC_PRESETS: { name: L; description: L; data: NfcTemplateData }[] = [
+  nfc("menu", "NTAG213", "sticker", true, "Autocollant menu de table", "ملصق قائمة الطاولة", "Table menu sticker", "Approchez votre téléphone pour voir le menu", "قرّب هاتفك لعرض القائمة", "Tap your phone to see the menu"),
+  nfc("review", "NTAG213", "card", true, "Carte avis Google", "بطاقة تقييم غوغل", "Google review card", "Un avis nous aide beaucoup : approchez votre téléphone", "تقييمك يساعدنا: قرّب هاتفك", "A review helps us: tap your phone"),
+  nfc("wifi", "NTAG215", "tent", true, "Chevalet Wi-Fi", "حامل واي فاي", "Wi-Fi table tent", "Wi-Fi gratuit : approchez votre téléphone", "واي فاي مجاني: قرّب هاتفك", "Free Wi-Fi: tap your phone"),
+  nfc("instagram", "NTAG213", "keyfob", false, "Porte-clés réseaux sociaux", "ميدالية شبكات اجتماعية", "Social keyfob", "Retrouvez-nous sur Instagram", "تابعونا على إنستغرام", "Find us on Instagram"),
+  nfc("url", "NTAG216", "card", true, "Carte promo (lien long)", "بطاقة عرض (رابط طويل)", "Promo card (long link)", "Offre du moment : approchez votre téléphone", "عرض اليوم: قرّب هاتفك", "Today's offer: tap your phone"),
 ];

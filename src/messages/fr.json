@@ -60,7 +60,17 @@
     "magicLinkSent": "Si un compte existe pour cette adresse, un lien de connexion vient d'être envoyé.",
     "orPassword": "ou avec un mot de passe",
     "invalid": "E-mail ou mot de passe incorrect.",
-    "tooMany": "Trop de tentatives. Réessayez dans quelques minutes."
+    "tooMany": "Trop de tentatives. Réessayez dans quelques minutes.",
+    "signUpTitle": "Créer un compte",
+    "signUpText": "Suivez vos commandes, validez vos épreuves et gérez votre menu.",
+    "name": "Nom complet",
+    "phone": "Téléphone",
+    "passwordHint": "8 caractères minimum.",
+    "signUpSubmit": "Créer mon compte",
+    "haveAccount": "Déjà un compte ?",
+    "noAccount": "Pas encore de compte ?",
+    "exists": "Un compte existe déjà avec cet e-mail. Connectez-vous.",
+    "signUpError": "Création du compte impossible. Vérifiez les champs."
   },
   "account": {
     "title": "Mon compte",

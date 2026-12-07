@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
+import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/client";
 
 /** Only allow same-site relative redirects. */
@@ -100,6 +101,12 @@ export function SignInForm() {
             {t("submit")}
           </Button>
         </form>
+        <p className="text-center text-sm text-muted-foreground">
+          {t("noAccount")}{" "}
+          <Link href={next === "/compte" ? "/inscription" : `/inscription?next=${encodeURIComponent(next)}`} className="font-medium text-foreground underline">
+            {t("signUpTitle")}
+          </Link>
+        </p>
       </CardContent>
     </Card>
   );

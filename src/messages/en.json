@@ -60,7 +60,17 @@
     "magicLinkSent": "If an account exists for this address, a sign-in link has been sent.",
     "orPassword": "or with a password",
     "invalid": "Incorrect email or password.",
-    "tooMany": "Too many attempts. Try again in a few minutes."
+    "tooMany": "Too many attempts. Try again in a few minutes.",
+    "signUpTitle": "Create an account",
+    "signUpText": "Track your orders, approve proofs and manage your menu.",
+    "name": "Full name",
+    "phone": "Phone",
+    "passwordHint": "At least 8 characters.",
+    "signUpSubmit": "Create my account",
+    "haveAccount": "Already have an account?",
+    "noAccount": "No account yet?",
+    "exists": "An account already exists for this email. Sign in instead.",
+    "signUpError": "Could not create the account. Check the fields."
   },
   "account": {
     "title": "My account",

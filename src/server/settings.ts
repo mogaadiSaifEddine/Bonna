@@ -15,7 +15,12 @@ export async function getSettings(): Promise<SettingsShape> {
 
 export async function getSetting<K extends SettingsKey>(key: K): Promise<SettingsShape[K]> {
   const [row] = await db.select().from(settings).where(eq(settings.key, key)).limit(1);
-  return (row?.value as SettingsShape[K]) ?? (SETTINGS_DEFAULTS[key] as SettingsShape[K]);
+  const fallback = SETTINGS_DEFAULTS[key] as SettingsShape[K];
+  const value = row?.value;
+  if (value === undefined || value === null) return fallback;
+  // The jsonb driver round-trips numeric strings ("21600000000") as numbers: keep string settings strings.
+  if (typeof fallback === "string" && typeof value !== "string") return String(value) as SettingsShape[K];
+  return value as SettingsShape[K];
 }
 
 export async function setSetting<K extends SettingsKey>(key: K, value: SettingsShape[K]) {

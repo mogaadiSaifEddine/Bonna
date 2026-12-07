@@ -41,6 +41,16 @@ export const auth = betterAuth({
     // Accounts are created by checkout or by an admin; no public sign-up page.
     disableSignUp: false,
   },
+  databaseHooks: {
+    user: {
+      create: {
+        // Every account gets a client record, so staff can attach restaurants and orders to it.
+        after: async (user) => {
+          await db.insert(schema.clients).values({ userId: user.id, phone: (user as { phone?: string | null }).phone ?? null }).onConflictDoNothing({ target: schema.clients.userId });
+        },
+      },
+    },
+  },
   session: {
     expiresIn: 60 * 60 * 24 * 30,
     updateAge: 60 * 60 * 24,

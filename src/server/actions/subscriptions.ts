@@ -4,7 +4,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { clients, menus, payments, restaurants, subscriptions } from "@/db/schema";
+import { clients, users, menus, payments, restaurants, subscriptions } from "@/db/schema";
 import { assertRole, AuthError } from "@/lib/auth/session";
 import { MENU_PLANS } from "@/lib/menu-plans";
 import { slugify } from "@/lib/slug";
@@ -123,9 +123,13 @@ export async function createRestaurant(input: unknown): Promise<SubResult> {
     if (e instanceof AuthError) return { ok: false, error: e.code };
     throw e;
   }
-  const parsed = z.object({ clientId: z.uuid(), name: cleanText(80).pipe(z.string().min(2)), slug: cleanText(48).optional() }).safeParse(input);
+  const parsed = z.object({ ownerUserId: z.uuid(), name: cleanText(80).pipe(z.string().min(2)), slug: cleanText(48).optional() }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "validation" };
-  const [client] = await db.select({ id: clients.id }).from(clients).where(eq(clients.id, parsed.data.clientId)).limit(1);
+  // The owner is a user account; give them a client record if they signed up on their own.
+  const [owner] = await db.select({ id: users.id, phone: users.phone }).from(users).where(eq(users.id, parsed.data.ownerUserId)).limit(1);
+  if (!owner) return { ok: false, error: "not_found" };
+  await db.insert(clients).values({ userId: owner.id, phone: owner.phone }).onConflictDoNothing({ target: clients.userId });
+  const [client] = await db.select({ id: clients.id }).from(clients).where(eq(clients.userId, owner.id)).limit(1);
   if (!client) return { ok: false, error: "not_found" };
   const base = slugify(parsed.data.slug || parsed.data.name) || "restaurant";
   let slug = base;

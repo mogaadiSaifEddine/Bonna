@@ -24,15 +24,15 @@ export function CreateRestaurantForm({ clients }: { clients: { id: string; label
           <DialogHeader><DialogTitle>{t("create")}</DialogTitle></DialogHeader>
           <form
             action={(fd) =>
-              run(() => createRestaurant({ clientId: fd.get("clientId"), name: fd.get("name"), slug: fd.get("slug") || undefined }), {
+              run(() => createRestaurant({ ownerUserId: fd.get("ownerUserId"), name: fd.get("name"), slug: fd.get("slug") || undefined }), {
                 onOk: (res) => { setOpen(false); if (res.id) router.push(`/admin/restaurants/${res.id}`); },
               })
             }
             className="space-y-4"
           >
             <div className="space-y-1.5">
-              <Label htmlFor="clientId">{t("owner")}</Label>
-              <select id="clientId" name="clientId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
+              <Label htmlFor="ownerUserId">{t("owner")}</Label>
+              <select id="ownerUserId" name="ownerUserId" required className="h-9 w-full rounded-md border bg-background px-2 text-sm">
                 {clients.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
               </select>
             </div>

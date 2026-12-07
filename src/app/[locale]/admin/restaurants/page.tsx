@@ -1,4 +1,4 @@
-import { asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { SubscriptionStateBadge } from "@/components/restaurants/state-badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -20,10 +20,10 @@ export default async function AdminRestaurantsPage({ params }: PageProps<"/[loca
   const [rows, clientRows] = await Promise.all([
     listRestaurantsAdmin(),
     db
-      .select({ id: clients.id, name: users.name, email: users.email, company: clients.companyName })
-      .from(clients)
-      .innerJoin(users, eq(users.id, clients.userId))
-      .where(isNull(clients.deletedAt))
+      .select({ id: users.id, name: users.name, email: users.email, company: clients.companyName })
+      .from(users)
+      .leftJoin(clients, eq(clients.userId, users.id))
+      .where(and(eq(users.role, "client"), isNull(clients.deletedAt)))
       .orderBy(asc(users.name)),
   ]);
 

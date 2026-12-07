@@ -26,7 +26,7 @@ export function AdminNav({ role }: { role: Role }) {
   const t = useTranslations("admin");
   const pathname = usePathname();
   return (
-    <nav className="flex gap-1 overflow-x-auto p-2 md:flex-col md:overflow-visible">
+    <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
       {ITEMS.filter((i) => (i.roles as readonly string[]).includes(role)).map(({ href, key, icon: Icon }) => {
         const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
         return (
@@ -35,8 +35,8 @@ export function AdminNav({ role }: { role: Role }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex shrink-0 items-center gap-2 rounded-md px-3 py-2 text-sm whitespace-nowrap",
-              active ? "bg-primary text-primary-foreground" : "hover:bg-muted",
+              "flex shrink-0 items-center gap-2.5 rounded-full px-3.5 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+              active ? "bg-accent text-accent-foreground" : "text-white/80 hover:bg-white/10 hover:text-white",
             )}
           >
             <Icon className="size-4" aria-hidden />

@@ -161,3 +161,15 @@
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+/* Back-office: white cards on a tinted canvas, softer than bare borders. */
+.bo-main :is(section, div, article).rounded-xl.border,
+.bo-main :is(section, div, article).rounded-lg.border {
+  background: var(--card);
+  border-color: color-mix(in oklab, var(--border) 80%, transparent);
+  box-shadow: 0 1px 2px oklch(0.24 0.06 264 / 0.05);
+}
+.bo-main h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}

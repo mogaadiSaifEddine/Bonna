@@ -8,7 +8,9 @@ export default async function AccountLayout({ children, params }: LayoutProps<"/
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8">{children}</main>
+      <div className="flex-1 bg-muted/60">
+        <main className="bo-main mx-auto w-full max-w-3xl px-4 py-8">{children}</main>
+      </div>
       <SiteFooter />
     </>
   );

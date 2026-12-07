@@ -52,7 +52,7 @@ export function CartView() {
                     {q && q.designFeeMillimes > 0 && ` · ${t("cart.designFeeIncluded", { fee: money(q.designFeeMillimes) })}`}
                   </div>
                 )}
-                {q && !q.ok && <p className="mt-1 text-xs text-destructive">{t("cart.invalidLine")}</p>}
+                {q && !q.ok && <p className="mt-1 text-xs text-destructive">{t(`cart.errors.${["unavailable", "own_file_not_allowed", "below_minimum", "invalid_quantity"].includes(q.error ?? "") ? q.error : "invalid"}` as "cart.errors.invalid")}</p>}
                 <div className="mt-2 flex items-center gap-2">
                   <label className="sr-only" htmlFor={`q-${key}`}>{t("catalogue.quantity")}</label>
                   <input

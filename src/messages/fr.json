@@ -23,7 +23,9 @@
     "notFoundText": "La page demandée n'existe pas ou a été déplacée.",
     "backHome": "Retour à l'accueil",
     "error": "Une erreur est survenue. Veuillez réessayer.",
-    "forbidden": "Accès refusé"
+    "forbidden": "Accès refusé",
+    "copy": "Copier",
+    "copied": "Copié"
   },
   "nav": {
     "home": "Accueil",
@@ -48,7 +50,17 @@
     "step2Text": "Commentez directement sur l'épreuve depuis votre téléphone.",
     "step3Title": "3. Recevez",
     "step3Text": "Impression professionnelle et livraison dans les 24 gouvernorats.",
-    "paymentNote": "Paiement à la livraison, virement ou D17."
+    "paymentNote": "Paiement à la livraison, virement ou D17.",
+    "offerPrintTitle": "Impression professionnelle",
+    "offerPrintText": "Menus, cartes de visite, flyers et stickers conçus par notre équipe.",
+    "offerMenuTitle": "Menu digital multilingue",
+    "offerMenuText": "Un menu en ligne FR/AR/EN (et plus), modifiable à tout moment, avec abonnement mensuel ou annuel.",
+    "offerQrTitle": "QR & NFC pour vos avis",
+    "offerQrText": "Présentoirs et liens dynamiques : changez la destination sans réimprimer.",
+    "howTitle": "Comment ça marche",
+    "contactTitle": "Une question ? Parlons-en.",
+    "contactCta": "Écrire sur WhatsApp",
+    "contactMessage": "Bonjour Bonna, j'aimerais avoir des informations."
   },
   "auth": {
     "signInTitle": "Connexion",
@@ -168,7 +180,14 @@
     "checkout": "Passer la commande",
     "pack": "Pack",
     "invalidLine": "Article indisponible ou quantité invalide — veuillez le retirer.",
-    "designFeeIncluded": "dont conception {fee}"
+    "designFeeIncluded": "dont conception {fee}",
+    "errors": {
+      "unavailable": "Ce produit n'est plus disponible : retirez-le du panier.",
+      "own_file_not_allowed": "Ce produit ne peut pas être commandé avec votre propre fichier.",
+      "below_minimum": "Quantité inférieure au minimum de ce produit.",
+      "invalid_quantity": "Quantité invalide.",
+      "invalid": "Article invalide — veuillez le retirer ou le reconfigurer."
+    }
   },
   "checkout": {
     "title": "Finaliser la commande",
@@ -218,7 +237,17 @@
     "depositDue": "Acompte à régler : {amount}",
     "status": "Statut",
     "placedOn": "Passée le {date}",
-    "deliveryTo": "Livraison : {address}"
+    "deliveryTo": "Livraison : {address}",
+    "steps": {
+      "label": "Avancement de la commande",
+      "brief": "Brief",
+      "design": "Conception",
+      "approval": "Validation",
+      "payment": "Acompte",
+      "printing": "Impression",
+      "shipping": "Expédition",
+      "done": "Livrée"
+    }
   },
   "payment": {
     "title": "Paiement de l'acompte",

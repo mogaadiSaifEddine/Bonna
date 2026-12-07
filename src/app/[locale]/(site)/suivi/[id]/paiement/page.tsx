@@ -1,6 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { db } from "@/db";
 import { payments } from "@/db/schema";
@@ -42,19 +43,19 @@ export default async function PaymentPage({ params, searchParams }: PageProps<"/
           <div className="rounded-xl border p-4">
             <div className="text-sm text-muted-foreground">{t("payment.amount")}</div>
             <div className="text-3xl font-bold tabular-nums">{money(deposit.amountMillimes)}</div>
-            <div className="mt-1 text-sm">{order.number}</div>
+            <div className="mt-1 flex items-center gap-2 text-sm">{order.number} <CopyButton value={order.number} /></div>
           </div>
           {deposit.method === "d17" ? (
             <div className="rounded-xl border p-4 text-sm">
               <p>{t("payment.d17Details")}</p>
-              <p className="mt-2 text-xl font-semibold tabular-nums" dir="ltr">{settings.d17_phone}</p>
+              <div className="mt-2 flex items-center justify-between gap-2"><p className="text-xl font-semibold tabular-nums" dir="ltr">{settings.d17_phone}</p><CopyButton value={settings.d17_phone} /></div>
             </div>
           ) : (
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 rounded-xl border p-4 text-sm">
               <dt className="col-span-2 font-semibold">{t("payment.bankDetails")}</dt>
               <dt className="text-muted-foreground">{t("payment.bank")}</dt><dd>{settings.bank_transfer.bankName}</dd>
               <dt className="text-muted-foreground">{t("payment.holder")}</dt><dd>{settings.bank_transfer.holder}</dd>
-              <dt className="text-muted-foreground">{t("payment.rib")}</dt><dd className="font-mono" dir="ltr">{settings.bank_transfer.rib}</dd>
+              <dt className="text-muted-foreground">{t("payment.rib")}</dt><dd className="flex items-center justify-between gap-2"><span className="font-mono" dir="ltr">{settings.bank_transfer.rib}</span><CopyButton value={settings.bank_transfer.rib} /></dd>
             </dl>
           )}
           {deposit.status === "confirmed" && <Alert><AlertDescription>{t("payment.confirmed")}</AlertDescription></Alert>}

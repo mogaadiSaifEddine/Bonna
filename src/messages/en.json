@@ -23,7 +23,9 @@
     "notFoundText": "The page you requested does not exist or has moved.",
     "backHome": "Back to home",
     "error": "Something went wrong. Please try again.",
-    "forbidden": "Access denied"
+    "forbidden": "Access denied",
+    "copy": "Copy",
+    "copied": "Copied"
   },
   "nav": {
     "home": "Home",
@@ -48,7 +50,17 @@
     "step2Text": "Comment directly on the proof from your phone.",
     "step3Title": "3. Receive",
     "step3Text": "Professional printing and delivery to all 24 governorates.",
-    "paymentNote": "Cash on delivery, bank transfer or D17."
+    "paymentNote": "Cash on delivery, bank transfer or D17.",
+    "offerPrintTitle": "Professional printing",
+    "offerPrintText": "Menus, business cards, flyers and stickers designed by our team.",
+    "offerMenuTitle": "Multilingual digital menu",
+    "offerMenuText": "An online menu in FR/AR/EN (and more), editable anytime, on a monthly or yearly plan.",
+    "offerQrTitle": "QR & NFC for reviews",
+    "offerQrText": "Stands and dynamic links: change the destination without reprinting.",
+    "howTitle": "How it works",
+    "contactTitle": "Questions? Let's talk.",
+    "contactCta": "Chat on WhatsApp",
+    "contactMessage": "Hello Bonna, I'd like some information."
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -168,7 +180,14 @@
     "checkout": "Checkout",
     "pack": "Pack",
     "invalidLine": "Item unavailable or invalid quantity — please remove it.",
-    "designFeeIncluded": "incl. design {fee}"
+    "designFeeIncluded": "incl. design {fee}",
+    "errors": {
+      "unavailable": "This product is no longer available: remove it from your cart.",
+      "own_file_not_allowed": "This product can't be ordered with your own file.",
+      "below_minimum": "Quantity is below this product's minimum.",
+      "invalid_quantity": "Invalid quantity.",
+      "invalid": "Invalid item — remove or reconfigure it."
+    }
   },
   "checkout": {
     "title": "Checkout",
@@ -218,7 +237,17 @@
     "depositDue": "Deposit due: {amount}",
     "status": "Status",
     "placedOn": "Placed on {date}",
-    "deliveryTo": "Delivery: {address}"
+    "deliveryTo": "Delivery: {address}",
+    "steps": {
+      "label": "Order progress",
+      "brief": "Brief",
+      "design": "Design",
+      "approval": "Approval",
+      "payment": "Deposit",
+      "printing": "Printing",
+      "shipping": "Shipping",
+      "done": "Delivered"
+    }
   },
   "payment": {
     "title": "Deposit payment",

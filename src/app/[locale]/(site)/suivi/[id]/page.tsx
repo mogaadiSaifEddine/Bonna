@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { OrderTimeline } from "@/components/orders/order-timeline";
+import { ProgressStepper } from "@/components/orders/progress-stepper";
 import { StatusBadge } from "@/components/orders/status-badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -66,6 +67,10 @@ export default async function TrackingPage({ params, searchParams }: PageProps<"
           </Button>
         </div>
       </div>
+
+      <section className="rounded-xl border p-4">
+        <ProgressStepper status={order.status} />
+      </section>
 
       <section className="rounded-xl border p-4">
         <h2 className="mb-3 font-semibold">{t("tracking.items")}</h2>

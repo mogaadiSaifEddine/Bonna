@@ -53,6 +53,7 @@ export async function RestaurantHeader({ data, base }: { data: PageData; base: s
         items={[
           { href: base, label: t("tabProfile"), exact: true },
           { href: `${base}/menu`, label: t("tabMenu") },
+          { href: `${base}/liens`, label: t("tabLinks") },
         ]}
       />
     </div>

@@ -569,7 +569,12 @@
       "empty": "Choisissez un fichier.",
       "too_large": "Fichier trop volumineux.",
       "bad_type": "Type de fichier non accepté.",
-      "corrupt": "Fichier illisible."
+      "corrupt": "Fichier illisible.",
+      "code_taken": "Ce code est déjà utilisé (les codes ne sont jamais réutilisés).",
+      "restaurant_required": "Choisissez un restaurant pour ce type de lien.",
+      "no_place_id": "Renseignez d'abord le Google Place ID du restaurant.",
+      "target_required": "Indiquez l'adresse de destination.",
+      "no_wifi": "Renseignez d'abord le Wi-Fi du restaurant."
     }
   },
   "subscriptions": {
@@ -621,5 +626,84 @@
     },
     "remind": "Relancer (WhatsApp)",
     "reminderMessage": "Bonjour, le menu digital de {name} arrive à échéance le {date}. Souhaitez-vous le renouveler ? — Bonna"
+  },
+  "links": {
+    "title": "Liens & QR",
+    "intro": "Chaque QR code ou tag NFC imprimé pointe vers un lien court /r/… dont la destination reste modifiable : les supports imprimés ne deviennent jamais obsolètes.",
+    "create": "Nouveau lien",
+    "restaurant": "Restaurant",
+    "kind": "Type",
+    "kinds": {
+      "menu": "Menu",
+      "review": "Avis Google",
+      "wifi": "Wi-Fi",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "url": "Autre lien"
+    },
+    "kindHints": {
+      "menu": "Vers le menu digital du restaurant.",
+      "review": "Vers le formulaire d'avis Google (Place ID requis).",
+      "wifi": "Vers une page avec le nom et le mot de passe du Wi-Fi.",
+      "instagram": "Vers le profil Instagram du restaurant.",
+      "facebook": "Vers la page Facebook du restaurant.",
+      "tiktok": "Vers le compte TikTok du restaurant.",
+      "url": "Vers l'adresse de votre choix."
+    },
+    "code": "Code",
+    "codeAuto": "Généré automatiquement",
+    "target": "Destination",
+    "targetAuto": "Automatique selon le type",
+    "targetHint": "Modifiable à tout moment : les QR codes déjà imprimés suivront.",
+    "label": "Libellé",
+    "labelHint": "ex. Présentoirs tables, NFC comptoir",
+    "active": "Actif",
+    "inactive": "Inactif",
+    "confirmDelete": "Supprimer ce lien ? Les QR codes imprimés cesseront de fonctionner.",
+    "empty": "Aucun lien pour l'instant.",
+    "scansWeek": "scans (7 j) · {total} au total",
+    "nfc": {
+      "title": "Tag NFC",
+      "write": "Écrire cette adresse (enregistrement URI) :",
+      "fits": "{bytes} octets — compatible NTAG213 (144 octets).",
+      "tooLong": "{bytes} octets — trop long pour un NTAG213, utilisez un NTAG215.",
+      "hint": "Avec une application comme NFC Tools : Écrire › Ajouter un enregistrement › URL, puis verrouillez le tag en lecture seule."
+    },
+    "reviewCompliance": "Conformité : ce lien mène tous les clients au formulaire d'avis Google, sans filtrage préalable des avis négatifs (le « review gating » est interdit par Google) et sans récompense en échange d'un avis.",
+    "qr": {
+      "title": "QR code",
+      "preview": "Aperçu du QR code",
+      "contrast": "Contraste insuffisant : utilisez une couleur foncée sur fond clair.",
+      "fg": "Couleur",
+      "bg": "Fond",
+      "logo": "Logo au centre",
+      "content": "Contenu",
+      "contentLink": "Lien court (suivi des scans)",
+      "contentWifi": "Connexion Wi-Fi directe (sans suivi)",
+      "size": "Taille (mm)",
+      "bleed": "Fond perdu (mm)",
+      "marks": "Traits de coupe",
+      "pdf": "PDF impression",
+      "wifiNote": "Le QR Wi-Fi direct connecte le téléphone sans passer par le lien court : il ne sera pas comptabilisé dans les statistiques et doit être réimprimé si le mot de passe change."
+    },
+    "stats": {
+      "title": "Statistiques de scans",
+      "period": "Scans (30 jours)",
+      "total": "Scans au total",
+      "perDay": "Moyenne / jour",
+      "devices": "Appareils",
+      "os": "Systèmes",
+      "countries": "Pays",
+      "unknown": "Inconnu",
+      "daily": "Scans par jour (30 derniers jours)",
+      "table": "Voir le tableau",
+      "privacy": "Statistiques anonymes : aucune adresse IP ni donnée personnelle n'est enregistrée."
+    },
+    "devices": {
+      "mobile": "Mobile",
+      "tablet": "Tablette",
+      "desktop": "Ordinateur"
+    }
   }
 }

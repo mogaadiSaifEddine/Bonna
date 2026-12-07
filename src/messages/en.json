@@ -569,7 +569,12 @@
       "empty": "Choose a file.",
       "too_large": "File too large.",
       "bad_type": "File type not accepted.",
-      "corrupt": "Unreadable file."
+      "corrupt": "Unreadable file.",
+      "code_taken": "This code is already used (codes are never reused).",
+      "restaurant_required": "Choose a restaurant for this link type.",
+      "no_place_id": "Set the restaurant's Google Place ID first.",
+      "target_required": "Enter the destination URL.",
+      "no_wifi": "Set the restaurant's Wi-Fi first."
     }
   },
   "subscriptions": {
@@ -621,5 +626,84 @@
     },
     "remind": "Remind (WhatsApp)",
     "reminderMessage": "Hello, the digital menu of {name} expires on {date}. Would you like to renew it? — Bonna"
+  },
+  "links": {
+    "title": "Links & QR",
+    "intro": "Every printed QR code or NFC tag points to a short /r/… link whose destination can be changed: printed items never go out of date.",
+    "create": "New link",
+    "restaurant": "Restaurant",
+    "kind": "Type",
+    "kinds": {
+      "menu": "Menu",
+      "review": "Google review",
+      "wifi": "Wi-Fi",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "url": "Other link"
+    },
+    "kindHints": {
+      "menu": "To the restaurant's digital menu.",
+      "review": "To the Google review form (Place ID required).",
+      "wifi": "To a page showing the Wi-Fi name and password.",
+      "instagram": "To the restaurant's Instagram profile.",
+      "facebook": "To the restaurant's Facebook page.",
+      "tiktok": "To the restaurant's TikTok account.",
+      "url": "To any address you choose."
+    },
+    "code": "Code",
+    "codeAuto": "Generated automatically",
+    "target": "Destination",
+    "targetAuto": "Automatic, based on the type",
+    "targetHint": "Change it any time: QR codes already printed will follow.",
+    "label": "Label",
+    "labelHint": "e.g. Table stands, counter NFC",
+    "active": "Active",
+    "inactive": "Inactive",
+    "confirmDelete": "Delete this link? Printed QR codes will stop working.",
+    "empty": "No links yet.",
+    "scansWeek": "scans (7 d) · {total} total",
+    "nfc": {
+      "title": "NFC tag",
+      "write": "Write this address (URI record):",
+      "fits": "{bytes} bytes — fits an NTAG213 (144 bytes).",
+      "tooLong": "{bytes} bytes — too long for an NTAG213, use an NTAG215.",
+      "hint": "With an app such as NFC Tools: Write › Add a record › URL, then lock the tag read-only."
+    },
+    "reviewCompliance": "Compliance: this link sends every customer to the Google review form, with no pre-filtering of negative reviews (review gating is prohibited by Google) and no reward in exchange for a review.",
+    "qr": {
+      "title": "QR code",
+      "preview": "QR code preview",
+      "contrast": "Not enough contrast: use a dark color on a light background.",
+      "fg": "Color",
+      "bg": "Background",
+      "logo": "Logo in the centre",
+      "content": "Content",
+      "contentLink": "Short link (scan tracking)",
+      "contentWifi": "Direct Wi-Fi join (no tracking)",
+      "size": "Size (mm)",
+      "bleed": "Bleed (mm)",
+      "marks": "Crop marks",
+      "pdf": "Print PDF",
+      "wifiNote": "The direct Wi-Fi QR joins the network without the short link: it is not counted in statistics and must be reprinted if the password changes."
+    },
+    "stats": {
+      "title": "Scan statistics",
+      "period": "Scans (30 days)",
+      "total": "Total scans",
+      "perDay": "Average / day",
+      "devices": "Devices",
+      "os": "Systems",
+      "countries": "Countries",
+      "unknown": "Unknown",
+      "daily": "Scans per day (last 30 days)",
+      "table": "Show table",
+      "privacy": "Anonymous statistics: no IP address or personal data is stored."
+    },
+    "devices": {
+      "mobile": "Mobile",
+      "tablet": "Tablet",
+      "desktop": "Desktop"
+    }
   }
 }

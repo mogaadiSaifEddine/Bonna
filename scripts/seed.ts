@@ -351,12 +351,37 @@ async function main() {
 
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
   const reviewUrl = (placeId: string) => `https://search.google.com/local/writereview?placeid=${encodeURIComponent(placeId)}`;
-  await db.insert(s.shortLinks).values([
+  const links = await db.insert(s.shortLinks).values([
     { code: "medina-menu", restaurantId: r1.id, kind: "menu", targetUrl: `${appUrl}/m/cafe-el-medina`, label: "Menu — tables", createdById: admin.id },
     { code: "medina-avis", restaurantId: r1.id, kind: "review", targetUrl: reviewUrl(r1.googlePlaceId!), label: "Avis Google — NFC", createdById: admin.id },
     { code: "yasmine-menu", restaurantId: r2.id, kind: "menu", targetUrl: `${appUrl}/m/dar-yasmine`, label: "Menu", createdById: admin.id },
     { code: "yasmine-wifi", restaurantId: r2.id, kind: "wifi", targetUrl: `${appUrl}/wifi/yasmine-wifi`, label: "Wi-Fi", createdById: admin.id },
-  ]);
+  ]).returning();
+
+  // Demo scans over the last 30 days (anonymous: device class / OS / browser / country only).
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const pick = <T,>(xs: T[]) => xs[Math.floor(rnd() * xs.length)];
+  const scans: (typeof s.linkScans.$inferInsert)[] = [];
+  for (const link of links) {
+    const perDay = link.kind === "menu" ? 6 : 1.5;
+    for (let d = 0; d < 30; d++) {
+      const n = Math.round(perDay * (0.4 + rnd() * 1.2) * (d % 7 >= 5 ? 1.5 : 1));
+      for (let k = 0; k < n; k++) {
+        const ios = rnd() < 0.35;
+        scans.push({
+          linkId: link.id,
+          scannedAt: new Date(today.getTime() - d * 86400000 - Math.floor(rnd() * 86400000)),
+          device: rnd() < 0.93 ? "mobile" : pick(["tablet", "desktop"]),
+          os: ios ? "iOS" : "Android",
+          browser: ios ? "Safari" : pick(["Chrome", "Samsung Internet", "In-app"]),
+          country: rnd() < 0.8 ? "TN" : pick(["FR", "DE", "IT", "DZ", "LY"]),
+        });
+      }
+    }
+  }
+  if (scans.length) await db.insert(s.linkScans).values(scans);
+
 
   /* orders: one per status */
   const depositPercent = SETTINGS_DEFAULTS.deposit_percent;

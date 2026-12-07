@@ -8,6 +8,7 @@ import { Link, redirect } from "@/i18n/navigation";
 import { isStaff, requireUser } from "@/lib/auth/session";
 import { money } from "@/lib/money";
 import { getClientForUser } from "@/server/clients";
+import { listRestaurantsForClientUser } from "@/server/menus";
 
 export const metadata = { robots: { index: false } };
 
@@ -27,12 +28,29 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
         .orderBy(desc(orders.createdAt))
     : [];
 
+  const myRestaurants = await listRestaurantsForClientUser(user.id);
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{t("welcome", { name: user.name })}</h1>
         <SignOutButton />
       </div>
+      {myRestaurants.length > 0 ? (
+        <section>
+          <h2 className="mb-3 font-medium">{t("restaurants")}</h2>
+          <ul className="divide-y rounded-xl border">
+            {myRestaurants.map((r) => (
+              <li key={r.id}>
+                <Link href={`/compte/restaurants/${r.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-muted/50">
+                  <span className="font-medium">{r.name}</span>
+                  <span className="text-sm text-primary">{t("manageMenu")}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section>
         <h2 className="mb-3 font-medium">{t("orders")}</h2>
         {rows.length === 0 ? (

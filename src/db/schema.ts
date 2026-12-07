@@ -683,7 +683,7 @@ export const menuCategoryTranslations = pgTable(
   (t) => [primaryKey({ columns: [t.categoryId, t.locale] })],
 );
 
-export const MENU_TAGS = ["spicy", "vegetarian", "vegan", "gluten_free", "new", "chef", "halal"] as const;
+export { MENU_TAGS } from "../lib/menu-tags";
 
 export const menuItems = pgTable(
   "menu_items",

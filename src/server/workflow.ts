@@ -12,6 +12,7 @@ import {
   type TransitionContext,
 } from "@/lib/order-state";
 import { depositFor } from "@/lib/pricing";
+import { activatePackSubscriptions } from "@/server/subscriptions";
 
 type Tx = Parameters<Parameters<typeof Db.transaction>[0]>[0];
 type Order = typeof orders.$inferSelect;
@@ -55,6 +56,7 @@ export async function changeStatus(
   await tx.insert(orderStatusHistory).values({ orderId: order.id, fromStatus: order.status, toStatus: to, actorId, note: note ?? null });
   order.status = to;
   const entered: OrderStatus[] = [to];
+  if (to === "completed") await activatePackSubscriptions(tx, order, actorId);
   if (to === "approved") {
     const next = statusAfterApproval(ctx);
     entered.push(...(await changeStatus(tx, order, next, "system", null)));

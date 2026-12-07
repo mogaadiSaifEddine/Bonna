@@ -4,12 +4,13 @@ import { and, eq, inArray, max, sum } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
-import { approvals, orderItems, orders, payments, proofComments, proofs, users, type OrderStatus } from "@/db/schema";
+import { approvals, orderItems, orders, payments, proofComments, proofs, restaurants, users, type OrderStatus } from "@/db/schema";
 import { assertRole, AuthError } from "@/lib/auth/session";
 import { canUploadProof, TransitionError, type ItemDesignStatus } from "@/lib/order-state";
 import { DOC_TYPES, saveUpload, UploadError } from "@/lib/uploads";
 import { cleanText } from "@/lib/validation";
 import { notifyOrderEvent, whatsAppLinkFor, type OrderEvent } from "@/server/notifications";
+import { revalidatePublicMenu } from "@/server/menus";
 import { changeStatus, syncDesignStatus } from "@/server/workflow";
 
 export type AdminResult = { ok: true; whatsappUrl?: string } | { ok: false; error: string };
@@ -38,6 +39,10 @@ async function finish(orderId: string, events: OrderEvent[]) {
   revalidatePath(`/[locale]/admin/commandes`, "page");
   revalidatePath(`/[locale]/suivi/${orderId}`, "layout");
   const order = await getOrder(orderId);
+  if (order?.restaurantId && events.includes("completed")) {
+    const [r] = await db.select({ slug: restaurants.slug }).from(restaurants).where(eq(restaurants.id, order.restaurantId)).limit(1);
+    if (r) revalidatePublicMenu(r.slug);
+  }
   return order && events.length ? await whatsAppLinkFor(order, events[events.length - 1]) : undefined;
 }
 

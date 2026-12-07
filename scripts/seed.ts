@@ -345,8 +345,8 @@ async function main() {
   const iso = (d: Date) => d.toISOString().slice(0, 10);
   const addDays = (n: number) => new Date(today.getTime() + n * 86400000);
   await db.insert(s.subscriptions).values([
-    { restaurantId: r1.id, plan: "premium", billingCycle: "yearly", priceMillimes: 500000, startsOn: iso(addDays(-200)), endsOn: iso(addDays(165)), lastRenewedAt: addDays(-200), renewedById: admin.id },
-    { restaurantId: r2.id, plan: "standard", billingCycle: "monthly", priceMillimes: 30000, startsOn: iso(addDays(-20)), endsOn: iso(addDays(10)), lastRenewedAt: addDays(-20), renewedById: admin.id },
+    { restaurantId: r1.id, plan: "standard", billingCycle: "yearly", priceMillimes: 300000, startsOn: iso(addDays(-200)), endsOn: iso(addDays(165)), lastRenewedAt: addDays(-200), renewedById: admin.id },
+    { restaurantId: r2.id, plan: "premium", billingCycle: "monthly", priceMillimes: 50000, startsOn: iso(addDays(-20)), endsOn: iso(addDays(10)), lastRenewedAt: addDays(-20), renewedById: admin.id },
   ]);
 
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "");

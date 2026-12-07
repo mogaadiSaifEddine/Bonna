@@ -3,6 +3,7 @@ import { ProductVisual } from "@/components/catalogue/product-visual";
 import { Link } from "@/i18n/navigation";
 import { lt } from "@/lib/i18n-text";
 import { money } from "@/lib/money";
+import { pageMetadata } from "@/lib/seo";
 import { fromPrice, listProducts } from "@/server/catalogue";
 
 export const revalidate = 3600;
@@ -10,7 +11,7 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: PageProps<"/[locale]/produits">) {
   const { locale } = await params;
   const t = await getTranslations({ locale: locale as "fr", namespace: "catalogue" });
-  return { title: t("title"), description: t("subtitle") };
+  return pageMetadata({ path: "/produits", locale, title: t("title"), description: t("subtitle") });
 }
 
 export default async function ProductsPage({ params }: PageProps<"/[locale]/produits">) {

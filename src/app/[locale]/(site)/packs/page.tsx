@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/seo";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
 import { Link } from "@/i18n/navigation";
@@ -10,7 +11,7 @@ export const revalidate = 3600;
 export async function generateMetadata({ params }: PageProps<"/[locale]/packs">) {
   const { locale } = await params;
   const t = await getTranslations({ locale: locale as "fr", namespace: "catalogue" });
-  return { title: t("packsTitle"), description: t("packsSubtitle") };
+  return pageMetadata({ path: "/packs", locale, title: t("packsTitle"), description: t("packsSubtitle") });
 }
 
 export default async function PacksPage({ params }: PageProps<"/[locale]/packs">) {

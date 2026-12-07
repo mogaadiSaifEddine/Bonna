@@ -3,8 +3,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ProductVisual } from "@/components/catalogue/product-visual";
 import { routing } from "@/i18n/routing";
 import { lt } from "@/lib/i18n-text";
+import { JsonLd } from "@/components/seo/json-ld";
 import { money } from "@/lib/money";
-import { getProductBySlug, listProducts } from "@/server/catalogue";
+import { absoluteUrl, localePath, pageMetadata } from "@/lib/seo";
+import { publicFileUrl } from "@/lib/storage";
+import { fromPrice, getProductBySlug, listProducts } from "@/server/catalogue";
 import { ProductConfigurator } from "./product-configurator";
 
 export const revalidate = 3600;
@@ -22,7 +25,13 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/produits
   const { locale, slug } = await params;
   const p = await getProductBySlug(slug);
   if (!p) return {};
-  return { title: lt(p.name, locale), description: lt(p.description, locale) };
+  return pageMetadata({
+    path: `/produits/${slug}`,
+    locale,
+    title: lt(p.name, locale),
+    description: lt(p.description, locale) || undefined,
+    image: p.imageUploadId ? publicFileUrl(p.imageUploadId) : undefined,
+  });
 }
 
 export default async function ProductPage({ params }: PageProps<"/[locale]/produits/[slug]">) {
@@ -34,8 +43,36 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/produ
   const name = lt(p.name, locale);
   const sortedTiers = [...p.tiers].sort((a, b) => a.minQuantity - b.minQuantity);
 
+  const price = fromPrice(p);
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        name,
+        description: lt(p.description, locale) || undefined,
+        image: p.imageUploadId ? [absoluteUrl(publicFileUrl(p.imageUploadId))] : undefined,
+        brand: { "@type": "Brand", name: "Bonna" },
+        url: absoluteUrl(localePath(`/produits/${slug}`, locale)),
+        offers:
+          price === null
+            ? undefined
+            : { "@type": "Offer", priceCurrency: "TND", price: (price / 1000).toFixed(3), availability: "https://schema.org/InStock", url: absoluteUrl(localePath(`/produits/${slug}`, locale)) },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Bonna", item: absoluteUrl(localePath("/", locale)) },
+          { "@type": "ListItem", position: 2, name: t("title"), item: absoluteUrl(localePath("/produits", locale)) },
+          { "@type": "ListItem", position: 3, name },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 md:grid-cols-2">
+      <JsonLd data={ld} />
       <div className="space-y-4">
         <ProductVisual category={p.category} imageUploadId={p.imageUploadId} alt={name} className="rounded-xl" />
         <div className="rounded-xl border p-4 text-sm">

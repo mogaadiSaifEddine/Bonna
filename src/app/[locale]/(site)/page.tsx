@@ -4,7 +4,15 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { appUrl, env } from "@/lib/env";
 import { qrSvg } from "@/lib/qr";
+import { JsonLd } from "@/components/seo/json-ld";
+import { absoluteUrl, localePath, pageMetadata } from "@/lib/seo";
 import { waLink } from "@/lib/whatsapp";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale: locale as "fr", namespace: "meta" });
+  return pageMetadata({ path: "/", locale, title: t("title"), description: t("description") });
+}
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -19,8 +27,31 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   ];
   const faqs = (["1", "2", "3", "4"] as const).map((n) => ({ q: t(`faq${n}q`), a: t(`faq${n}a`) }));
 
+  const home = absoluteUrl(localePath("/", locale));
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "LocalBusiness",
+        "@id": `${absoluteUrl("/")}#org`,
+        name: "Bonna",
+        url: home,
+        description: (await getTranslations({ locale: locale as "fr", namespace: "meta" }))("description"),
+        areaServed: { "@type": "Country", name: "Tunisia" },
+        priceRange: "$$",
+        availableLanguage: ["fr", "ar", "en"],
+      },
+      { "@type": "WebSite", name: "Bonna", url: home, inLanguage: locale, publisher: { "@id": `${absoluteUrl("/")}#org` } },
+      {
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+      },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={ld} />
       <section className="tile-pattern relative overflow-hidden bg-primary text-primary-foreground">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
           <div>

@@ -11,6 +11,7 @@ import { money } from "@/lib/money";
 import { publicFileUrl } from "@/lib/storage";
 import { waLink } from "@/lib/whatsapp";
 import type { MenuLocale } from "@/i18n/routing";
+import { JsonLd } from "@/components/seo/json-ld";
 import { MenuFilter } from "./menu-filter";
 import { getPublicMenu, listPublishedSlugs, type Translations } from "@/server/menus";
 
@@ -212,8 +213,24 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
   ) : null;
   const timeLabel = (label: string, start?: string | null, end?: string | null) => (start && end ? `${label} (${start}–${end})` : label);
 
+  const dayIds = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const ld = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: r.name,
+    url: appUrl() + (locale === languages[0] ? base : `${base}/${locale}`),
+    description: lt(r.tagline, locale) || undefined,
+    image: [r.coverUploadId, r.logoUploadId].filter(Boolean).map((id) => appUrl() + publicFileUrl(id as string)),
+    telephone: r.phone || undefined,
+    address: r.address || r.city ? { "@type": "PostalAddress", streetAddress: r.address || undefined, addressLocality: r.city || undefined, addressCountry: "TN" } : undefined,
+    hasMenu: appUrl() + base,
+    inLanguage: languages,
+    openingHoursSpecification: DAYS.flatMap((d, i) => (hours[d] ?? []).map((h) => ({ "@type": "OpeningHoursSpecification", dayOfWeek: dayIds[i], opens: h.open, closes: h.close }))),
+  };
+
   return (
     <Root vars={vars} attrs={attrs}>
+      <JsonLd data={ld} />
       {header}
       <p role="note" hidden={!announcement} className="m-announce px-4 py-2 text-center text-sm font-medium">{announcement}</p>
       {visible.length > 1 && !fileMenu ? (

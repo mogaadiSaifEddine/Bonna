@@ -1,3 +1,6 @@
+import { JsonLd } from "@/components/seo/json-ld";
+import { absoluteUrl, localePath, pageMetadata } from "@/lib/seo";
+import { publicFileUrl } from "@/lib/storage";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Badge } from "@/components/ui/badge";
@@ -21,7 +24,15 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/[locale]/packs/[slug]">) {
   const { locale, slug } = await params;
   const p = await getPackBySlug(slug);
-  return p ? { title: lt(p.name, locale), description: lt(p.description, locale) } : {};
+  return p
+    ? pageMetadata({
+        path: `/packs/${slug}`,
+        locale,
+        title: lt(p.name, locale),
+        description: lt(p.description, locale) || undefined,
+        image: p.imageUploadId ? publicFileUrl(p.imageUploadId) : undefined,
+      })
+    : {};
 }
 
 export default async function PackPage({ params }: PageProps<"/[locale]/packs/[slug]">) {
@@ -34,6 +45,17 @@ export default async function PackPage({ params }: PageProps<"/[locale]/packs/[s
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: lt(pack.name, locale),
+          description: lt(pack.description, locale) || undefined,
+          image: pack.imageUploadId ? [absoluteUrl(publicFileUrl(pack.imageUploadId))] : undefined,
+          brand: { "@type": "Brand", name: "Bonna" },
+          offers: { "@type": "Offer", priceCurrency: "TND", price: (pack.priceMillimes / 1000).toFixed(3), availability: "https://schema.org/InStock", url: absoluteUrl(localePath(`/packs/${slug}`, locale)) },
+        }}
+      />
       <h1 className="text-3xl font-bold">{lt(pack.name, locale)}</h1>
       <p className="mt-3 text-muted-foreground">{lt(pack.description, locale)}</p>
       <section className="mt-6 rounded-xl border p-5">

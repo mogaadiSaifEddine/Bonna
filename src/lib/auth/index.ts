@@ -8,10 +8,20 @@ import * as schema from "@/db/schema";
 import { emailLayout, sendEmail } from "@/lib/email";
 import { appUrl, env } from "@/lib/env";
 
+/** Origins allowed to call the auth API: the configured URL plus Vercel's own deployment hosts. */
+const trustedOrigins = [
+  env().BETTER_AUTH_URL,
+  appUrl(),
+  ...[process.env.VERCEL_PROJECT_PRODUCTION_URL, process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL]
+    .filter((h): h is string => !!h)
+    .map((h) => `https://${h}`),
+].filter((o): o is string => !!o);
+
 export const auth = betterAuth({
   appName: "Bonna",
   secret: env().BETTER_AUTH_SECRET,
   baseURL: env().BETTER_AUTH_URL ?? appUrl(),
+  trustedOrigins: [...new Set(trustedOrigins)],
   database: drizzleAdapter(db, {
     provider: "pg",
     usePlural: true,

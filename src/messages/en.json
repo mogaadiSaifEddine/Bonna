@@ -886,6 +886,8 @@
     "scans": "Scans (7 days)",
     "receivables": "Balances due",
     "byStatus": "Orders by status",
-    "none": "Nothing to report."
+    "none": "Nothing to report.",
+    "overdue": "Stalled orders",
+    "overdueHint": "No activity for more than 3 days."
   }
 }

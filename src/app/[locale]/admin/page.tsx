@@ -1,4 +1,4 @@
-import { and, asc, count, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNull, notInArray, sql } from "drizzle-orm";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
 import { loose } from "@/lib/i18n-dynamic";
 import { StatusBadge } from "@/components/orders/status-badge";
@@ -42,7 +42,14 @@ export default async function AdminDashboard({ params }: PageProps<"/[locale]/ad
       .orderBy(asc(orders.updatedAt))
       .limit(6);
 
-  const [counts, receipts, toDesign, awaitingClient, toPrint, expiring, scans, due] = await Promise.all([
+    const stale = db
+    .select({ id: orders.id, number: orders.number, contact: orders.contactName, status: orders.status, updatedAt: orders.updatedAt, total: orders.totalMillimes })
+    .from(orders)
+    .where(and(isNull(orders.deletedAt), notInArray(orders.status, ["delivered", "completed", "cancelled"]), sql`${orders.updatedAt} < now() - interval '3 days'`))
+    .orderBy(asc(orders.updatedAt))
+    .limit(6);
+
+  const [counts, receipts, toDesign, awaitingClient, toPrint, expiring, scans, due, overdue] = await Promise.all([
     db.select({ status: orders.status, n: count() }).from(orders).where(isNull(orders.deletedAt)).groupBy(orders.status),
     db
       .select({ id: payments.id, orderId: orders.id, number: orders.number, amount: payments.amountMillimes, method: payments.method, at: payments.updatedAt })
@@ -57,6 +64,7 @@ export default async function AdminDashboard({ params }: PageProps<"/[locale]/ad
     isAdmin ? listSubscriptionsAdmin("expiring") : Promise.resolve([]),
     scansThisWeek(),
     isAdmin ? receivables() : Promise.resolve(null),
+    stale,
   ]);
   const byStatus = new Map(counts.map((r) => [r.status, r.n]));
   const ago = (d: Date) => f.relativeTime(d);
@@ -93,6 +101,12 @@ export default async function AdminDashboard({ params }: PageProps<"/[locale]/ad
                 ))}
               </ul>
             )}
+          </Card>
+        ) : null}
+        {overdue.length > 0 ? (
+          <Card title={t("overdue")} count={overdue.length} href="/admin/commandes">
+            <p className="text-xs text-muted-foreground">{t("overdueHint")}</p>
+            {orderList(overdue)}
           </Card>
         ) : null}
         <Card title={t("toDesign")} count={(byStatus.get("brief_received") ?? 0) + (byStatus.get("in_design") ?? 0) + (byStatus.get("changes_requested") ?? 0)} href="/admin/commandes?status=changes_requested">

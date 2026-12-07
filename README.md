@@ -89,6 +89,14 @@ See [`.env.example`](.env.example). Never commit `.env`.
 
 Admins see everything; designers only see the order queues.
 
+## Scheduled jobs
+
+`vercel.json` runs `/api/cron/renewal-reminders` daily (07:00 UTC). It emails restaurant owners 14, 7 and 1 days before their menu subscription ends (once per threshold, logged in `notification_log`). Set `CRON_SECRET` in Vercel; without it the route returns 404.
+
+## Admin accounts
+
+`pnpm tsx scripts/make-admin.ts you@example.com` promotes an existing user; add `"Full Name" password` to create a new admin. It uses whatever `DATABASE_URL` points to.
+
 ## Testing
 
 - `pnpm test`: unit tests (pricing, state machine, subscriptions, QR decoding, CSV).

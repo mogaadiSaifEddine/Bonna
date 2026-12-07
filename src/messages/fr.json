@@ -101,5 +101,199 @@
     "admin": "Administrateur",
     "designer": "Designer",
     "client": "Client"
+  },
+  "catalogue": {
+    "title": "Nos produits",
+    "subtitle": "Conçus par notre équipe, validés par vous, imprimés et livrés partout en Tunisie.",
+    "from": "À partir de {price}",
+    "perUnit": "/ unité",
+    "view": "Voir",
+    "quantity": "Quantité",
+    "minQuantity": "Minimum {min}",
+    "options": "Options",
+    "designMode": "Conception",
+    "weDesign": "Nous le concevons",
+    "weDesignHint": "Remplissez un brief après la commande, nous vous envoyons une maquette à valider.",
+    "ownFile": "J'ai mon fichier",
+    "ownFileHint": "Téléversez un PDF/PNG prêt à imprimer (300 DPI) après la commande.",
+    "designFee": "Frais de conception",
+    "unitPrice": "Prix unitaire",
+    "total": "Total",
+    "addToCart": "Ajouter au panier",
+    "added": "Ajouté au panier",
+    "tiers": "Prix dégressifs",
+    "tierRow": "dès {qty} : {price} / u.",
+    "revisions": "{count, plural, =0 {Aucune révision incluse} one {# révision gratuite incluse} other {# révisions gratuites incluses}}",
+    "specs": "Format",
+    "bleed": "+ {mm} mm de fond perdu",
+    "packsTitle": "Packs",
+    "packsSubtitle": "Tout pour démarrer, à prix réduit.",
+    "packIncludes": "Le pack comprend",
+    "packValue": "Valeur séparée",
+    "packSave": "Vous économisez {amount}",
+    "menuMonths": "{months} mois de menu digital {plan}",
+    "categories": {
+      "menu": "Menus",
+      "business_card": "Cartes de visite",
+      "qr_stand": "Présentoirs QR",
+      "nfc_stand": "Présentoirs NFC",
+      "sticker": "Stickers",
+      "flyer": "Flyers",
+      "digital_menu": "Menu digital",
+      "other": "Autres"
+    }
+  },
+  "cart": {
+    "title": "Panier",
+    "empty": "Votre panier est vide.",
+    "browse": "Voir les produits",
+    "remove": "Retirer",
+    "subtotal": "Sous-total",
+    "delivery": "Livraison",
+    "deliveryAtCheckout": "calculée à l'étape suivante",
+    "total": "Total",
+    "deposit": "Acompte ({percent} %)",
+    "balance": "Reste à payer à la livraison",
+    "checkout": "Passer la commande",
+    "pack": "Pack",
+    "invalidLine": "Article indisponible ou quantité invalide — veuillez le retirer.",
+    "designFeeIncluded": "dont conception {fee}"
+  },
+  "checkout": {
+    "title": "Finaliser la commande",
+    "contact": "Vos coordonnées",
+    "name": "Nom complet",
+    "phone": "Téléphone (WhatsApp)",
+    "email": "E-mail",
+    "businessName": "Nom de l'établissement",
+    "delivery": "Livraison",
+    "governorate": "Gouvernorat",
+    "chooseGovernorate": "Choisir…",
+    "city": "Ville",
+    "address": "Adresse",
+    "notes": "Remarques",
+    "payment": "Paiement de l'acompte",
+    "paymentHint": "L'acompte est demandé après validation de la maquette, avant l'impression. Le reste est payé à la livraison.",
+    "bank_transfer": "Virement bancaire",
+    "d17": "D17 (La Poste)",
+    "online": "Paiement en ligne (carte)",
+    "cod": "Paiement à la livraison",
+    "terms": "J'accepte les conditions de vente et le traitement de mes données pour cette commande.",
+    "submit": "Confirmer la commande",
+    "summary": "Récapitulatif",
+    "accountNote": "Un compte est créé automatiquement : vous recevrez un lien de connexion par e-mail.",
+    "errors": {
+      "rate_limited": "Trop de tentatives. Réessayez dans quelques minutes.",
+      "validation": "Veuillez corriger les champs en rouge.",
+      "cart_invalid": "Votre panier contient un article invalide.",
+      "deposit_required": "Un acompte est requis pour cette commande.",
+      "online_unavailable": "Le paiement en ligne n'est pas encore disponible.",
+      "staff_account": "Cette adresse e-mail est réservée. Utilisez une autre adresse.",
+      "invalid_phone": "Numéro invalide (8 chiffres)",
+      "generic": "Une erreur est survenue. Veuillez réessayer."
+    }
+  },
+  "tracking": {
+    "title": "Commande {number}",
+    "thanks": "Merci ! Votre commande est enregistrée.",
+    "thanksText": "Conservez ce lien pour suivre votre commande, compléter le brief et valider les maquettes.",
+    "nextStep": "Prochaine étape",
+    "completeBrief": "Compléter le brief",
+    "uploadFile": "Téléverser mon fichier",
+    "items": "Articles",
+    "timeline": "Historique",
+    "payments": "Paiements",
+    "payDeposit": "Payer l'acompte",
+    "depositDue": "Acompte à régler : {amount}",
+    "status": "Statut",
+    "placedOn": "Passée le {date}",
+    "deliveryTo": "Livraison : {address}"
+  },
+  "payment": {
+    "title": "Paiement de l'acompte",
+    "amount": "Montant",
+    "bankDetails": "Coordonnées bancaires",
+    "bank": "Banque",
+    "holder": "Titulaire",
+    "rib": "RIB",
+    "d17Details": "Envoyez le montant via l'application D17 au numéro :",
+    "reference": "Référence / n° de transaction",
+    "receipt": "Reçu (photo ou PDF, 4 Mo max.)",
+    "submit": "Envoyer le reçu",
+    "submitted": "Reçu envoyé. Nous le vérifions et confirmons rapidement.",
+    "confirmed": "Acompte confirmé. Merci !",
+    "rejected": "Reçu refusé : {note}",
+    "notDue": "Aucun acompte n'est dû pour le moment.",
+    "upload_errors": {
+      "empty": "Choisissez un fichier.",
+      "too_large": "Fichier trop volumineux (4 Mo max.).",
+      "bad_type": "Format non accepté (JPG, PNG, WEBP ou PDF).",
+      "corrupt": "Fichier illisible."
+    }
+  },
+  "notify": {
+    "cta": "Voir ma commande",
+    "order_placed": {
+      "subject": "Commande {number} reçue",
+      "body": "Bonjour {name}, merci pour votre commande {number} (total {total}). Complétez le brief depuis votre espace pour que notre équipe commence la conception."
+    },
+    "receipt_submitted": {
+      "subject": "Reçu envoyé pour {number}",
+      "body": "Un reçu de paiement a été envoyé pour la commande {number}."
+    },
+    "comment_added": {
+      "subject": "Nouveau commentaire sur {number}",
+      "body": "Un nouveau commentaire a été ajouté sur l'épreuve de la commande {number}."
+    },
+    "status": {
+      "brief_received": {
+        "subject": "Brief reçu — {number}",
+        "body": "Bonjour {name}, nous avons bien reçu votre brief pour la commande {number}."
+      },
+      "in_design": {
+        "subject": "Conception en cours — {number}",
+        "body": "Bonjour {name}, notre designer travaille sur votre commande {number}. Vous recevrez une maquette très bientôt."
+      },
+      "proof_sent": {
+        "subject": "Votre maquette est prête — {number}",
+        "body": "Bonjour {name}, votre maquette pour la commande {number} est prête. Consultez-la, commentez-la ou validez-la en ligne."
+      },
+      "changes_requested": {
+        "subject": "Modifications demandées — {number}",
+        "body": "Le client a demandé des modifications sur la commande {number}."
+      },
+      "approved": {
+        "subject": "Maquette validée — {number}",
+        "body": "Bonjour {name}, merci d'avoir validé la maquette de la commande {number}."
+      },
+      "deposit_pending": {
+        "subject": "Acompte à régler — {number}",
+        "body": "Bonjour {name}, votre maquette est validée. Merci de régler l'acompte de {deposit} pour lancer l'impression de la commande {number}."
+      },
+      "deposit_paid": {
+        "subject": "Acompte reçu — {number}",
+        "body": "Bonjour {name}, nous avons bien reçu votre acompte de {deposit}. Votre commande {number} part en impression."
+      },
+      "printing": {
+        "subject": "En impression — {number}",
+        "body": "Bonjour {name}, votre commande {number} est en cours d'impression."
+      },
+      "shipped": {
+        "subject": "Commande expédiée — {number}",
+        "body": "Bonjour {name}, votre commande {number} a été expédiée. Préparez le reste à payer à la livraison."
+      },
+      "delivered": {
+        "subject": "Commande livrée — {number}",
+        "body": "Bonjour {name}, votre commande {number} a été livrée. Merci pour votre confiance !"
+      },
+      "completed": {
+        "subject": "Commande terminée — {number}",
+        "body": "Bonjour {name}, votre commande {number} est terminée. À bientôt !"
+      },
+      "cancelled": {
+        "subject": "Commande annulée — {number}",
+        "body": "Bonjour {name}, votre commande {number} a été annulée. Contactez-nous pour toute question."
+      }
+    }
   }
 }

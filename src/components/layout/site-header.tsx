@@ -1,6 +1,7 @@
 import { ShoppingBag, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
+import { CartCount } from "@/components/cart/cart-count";
 import { LocaleSwitcher } from "./locale-switcher";
 
 export function SiteHeader() {
@@ -17,8 +18,9 @@ export function SiteHeader() {
         </nav>
         <div className="ms-auto flex items-center gap-2">
           <LocaleSwitcher />
-          <Link href="/panier" aria-label={t("nav.cart")} className="rounded-md p-2 hover:bg-muted">
+          <Link href="/panier" aria-label={t("nav.cart")} className="relative rounded-md p-2 hover:bg-muted">
             <ShoppingBag className="size-5" />
+            <CartCount />
           </Link>
           <Link href="/compte" aria-label={t("nav.account")} className="rounded-md p-2 hover:bg-muted">
             <UserRound className="size-5" />

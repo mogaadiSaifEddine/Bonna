@@ -101,5 +101,199 @@
     "admin": "Administrator",
     "designer": "Designer",
     "client": "Client"
+  },
+  "catalogue": {
+    "title": "Our products",
+    "subtitle": "Designed by our team, approved by you, printed and delivered across Tunisia.",
+    "from": "From {price}",
+    "perUnit": "/ unit",
+    "view": "View",
+    "quantity": "Quantity",
+    "minQuantity": "Minimum {min}",
+    "options": "Options",
+    "designMode": "Design",
+    "weDesign": "We design it",
+    "weDesignHint": "Fill in a brief after ordering; we send you a proof to approve.",
+    "ownFile": "I have my file",
+    "ownFileHint": "Upload a print-ready PDF/PNG (300 DPI) after ordering.",
+    "designFee": "Design fee",
+    "unitPrice": "Unit price",
+    "total": "Total",
+    "addToCart": "Add to cart",
+    "added": "Added to cart",
+    "tiers": "Volume pricing",
+    "tierRow": "from {qty}: {price} / unit",
+    "revisions": "{count, plural, =0 {No revision included} one {# free revision included} other {# free revisions included}}",
+    "specs": "Size",
+    "bleed": "+ {mm} mm bleed",
+    "packsTitle": "Packs",
+    "packsSubtitle": "Everything to get started, at a lower price.",
+    "packIncludes": "The pack includes",
+    "packValue": "Bought separately",
+    "packSave": "You save {amount}",
+    "menuMonths": "{months} months of {plan} digital menu",
+    "categories": {
+      "menu": "Menus",
+      "business_card": "Business cards",
+      "qr_stand": "QR stands",
+      "nfc_stand": "NFC stands",
+      "sticker": "Stickers",
+      "flyer": "Flyers",
+      "digital_menu": "Digital menu",
+      "other": "Other"
+    }
+  },
+  "cart": {
+    "title": "Cart",
+    "empty": "Your cart is empty.",
+    "browse": "Browse products",
+    "remove": "Remove",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
+    "deliveryAtCheckout": "calculated at the next step",
+    "total": "Total",
+    "deposit": "Deposit ({percent}%)",
+    "balance": "Balance due on delivery",
+    "checkout": "Checkout",
+    "pack": "Pack",
+    "invalidLine": "Item unavailable or invalid quantity — please remove it.",
+    "designFeeIncluded": "incl. design {fee}"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "contact": "Your details",
+    "name": "Full name",
+    "phone": "Phone (WhatsApp)",
+    "email": "Email",
+    "businessName": "Business name",
+    "delivery": "Delivery",
+    "governorate": "Governorate",
+    "chooseGovernorate": "Choose…",
+    "city": "City",
+    "address": "Address",
+    "notes": "Notes",
+    "payment": "Deposit payment",
+    "paymentHint": "The deposit is requested once you approve the proof, before printing. The balance is paid on delivery.",
+    "bank_transfer": "Bank transfer",
+    "d17": "D17 (La Poste)",
+    "online": "Online payment (card)",
+    "cod": "Cash on delivery",
+    "terms": "I accept the terms of sale and the processing of my data for this order.",
+    "submit": "Place order",
+    "summary": "Summary",
+    "accountNote": "An account is created automatically: you will receive a sign-in link by email.",
+    "errors": {
+      "rate_limited": "Too many attempts. Try again in a few minutes.",
+      "validation": "Please fix the highlighted fields.",
+      "cart_invalid": "Your cart contains an invalid item.",
+      "deposit_required": "A deposit is required for this order.",
+      "online_unavailable": "Online payment is not available yet.",
+      "staff_account": "This email address is reserved. Please use another one.",
+      "invalid_phone": "Invalid number (8 digits)",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "tracking": {
+    "title": "Order {number}",
+    "thanks": "Thank you! Your order has been placed.",
+    "thanksText": "Keep this link to track your order, complete the brief and approve proofs.",
+    "nextStep": "Next step",
+    "completeBrief": "Complete the brief",
+    "uploadFile": "Upload my file",
+    "items": "Items",
+    "timeline": "History",
+    "payments": "Payments",
+    "payDeposit": "Pay the deposit",
+    "depositDue": "Deposit due: {amount}",
+    "status": "Status",
+    "placedOn": "Placed on {date}",
+    "deliveryTo": "Delivery: {address}"
+  },
+  "payment": {
+    "title": "Deposit payment",
+    "amount": "Amount",
+    "bankDetails": "Bank details",
+    "bank": "Bank",
+    "holder": "Account holder",
+    "rib": "RIB",
+    "d17Details": "Send the amount with the D17 app to:",
+    "reference": "Reference / transaction no.",
+    "receipt": "Receipt (photo or PDF, max 4 MB)",
+    "submit": "Send receipt",
+    "submitted": "Receipt sent. We'll verify and confirm shortly.",
+    "confirmed": "Deposit confirmed. Thank you!",
+    "rejected": "Receipt rejected: {note}",
+    "notDue": "No deposit is due right now.",
+    "upload_errors": {
+      "empty": "Choose a file.",
+      "too_large": "File too large (max 4 MB).",
+      "bad_type": "Unsupported format (JPG, PNG, WEBP or PDF).",
+      "corrupt": "Unreadable file."
+    }
+  },
+  "notify": {
+    "cta": "View my order",
+    "order_placed": {
+      "subject": "Order {number} received",
+      "body": "Hello {name}, thank you for order {number} (total {total}). Complete the brief from your space so our team can start designing."
+    },
+    "receipt_submitted": {
+      "subject": "Receipt sent for {number}",
+      "body": "A payment receipt was sent for order {number}."
+    },
+    "comment_added": {
+      "subject": "New comment on {number}",
+      "body": "A new comment was added on the proof for order {number}."
+    },
+    "status": {
+      "brief_received": {
+        "subject": "Brief received — {number}",
+        "body": "Hello {name}, we received your brief for order {number}."
+      },
+      "in_design": {
+        "subject": "Design in progress — {number}",
+        "body": "Hello {name}, our designer is working on order {number}. You'll get a proof very soon."
+      },
+      "proof_sent": {
+        "subject": "Your proof is ready — {number}",
+        "body": "Hello {name}, your proof for order {number} is ready. Review, comment or approve it online."
+      },
+      "changes_requested": {
+        "subject": "Changes requested — {number}",
+        "body": "The client requested changes on order {number}."
+      },
+      "approved": {
+        "subject": "Proof approved — {number}",
+        "body": "Hello {name}, thanks for approving the proof for order {number}."
+      },
+      "deposit_pending": {
+        "subject": "Deposit due — {number}",
+        "body": "Hello {name}, your proof is approved. Please pay the {deposit} deposit to start printing order {number}."
+      },
+      "deposit_paid": {
+        "subject": "Deposit received — {number}",
+        "body": "Hello {name}, we received your {deposit} deposit. Order {number} is going to print."
+      },
+      "printing": {
+        "subject": "Printing — {number}",
+        "body": "Hello {name}, order {number} is being printed."
+      },
+      "shipped": {
+        "subject": "Order shipped — {number}",
+        "body": "Hello {name}, order {number} has shipped. Please have the balance ready on delivery."
+      },
+      "delivered": {
+        "subject": "Order delivered — {number}",
+        "body": "Hello {name}, order {number} has been delivered. Thank you!"
+      },
+      "completed": {
+        "subject": "Order completed — {number}",
+        "body": "Hello {name}, order {number} is complete. See you soon!"
+      },
+      "cancelled": {
+        "subject": "Order cancelled — {number}",
+        "body": "Hello {name}, order {number} has been cancelled. Contact us with any questions."
+      }
+    }
   }
 }

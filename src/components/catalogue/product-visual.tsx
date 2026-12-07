@@ -1,0 +1,40 @@
+import { BookOpenText, Contact, FileText, Layers, Nfc, QrCode, Smartphone, Sticker } from "lucide-react";
+import { publicFileUrl } from "@/lib/storage";
+import { cn } from "@/lib/utils";
+
+const ICONS = {
+  menu: BookOpenText,
+  business_card: Contact,
+  qr_stand: QrCode,
+  nfc_stand: Nfc,
+  sticker: Sticker,
+  flyer: FileText,
+  digital_menu: Smartphone,
+  other: Layers,
+} as const;
+
+/** Product image, or a light branded placeholder by category (no network cost). */
+export function ProductVisual({
+  category,
+  imageUploadId,
+  alt,
+  className,
+}: {
+  category: keyof typeof ICONS;
+  imageUploadId?: string | null;
+  alt: string;
+  className?: string;
+}) {
+  if (imageUploadId) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={publicFileUrl(imageUploadId)} alt={alt} loading="lazy" className={cn("aspect-[4/3] w-full object-cover", className)} />
+    );
+  }
+  const Icon = ICONS[category] ?? Layers;
+  return (
+    <div className={cn("flex aspect-[4/3] w-full items-center justify-center bg-gradient-to-br from-primary/15 to-amber-100", className)}>
+      <Icon className="size-14 text-primary/70" aria-hidden />
+    </div>
+  );
+}

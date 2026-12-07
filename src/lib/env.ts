@@ -9,6 +9,7 @@ const schema = z.object({
   RESEND_API_KEY: z.string().optional(),
   EMAIL_FROM: z.string().default("Bonna <no-reply@bonna.tn>"),
   ADMIN_WHATSAPP: z.string().default("21600000000"),
+  ADMIN_EMAIL: z.string().optional(),
   STORAGE_DRIVER: z.enum(["db"]).default("db"),
   UPLOAD_MAX_BYTES: z.coerce.number().int().positive().default(4 * 1024 * 1024),
   FILE_URL_SECRET: z.string().min(16).optional(),

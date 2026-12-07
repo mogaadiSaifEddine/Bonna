@@ -39,3 +39,11 @@ export function percentOf(millimes: number, percent: number, roundTo = 100): num
   const raw = (millimes * percent) / 100;
   return Math.round(raw / roundTo) * roundTo;
 }
+
+/**
+ * UI variant of formatTND wrapped in a Unicode LTR isolate (U+2066 … U+2069)
+ * so "12,500 DT" never flips to "DT 12,500" inside Arabic (RTL) text.
+ */
+export function money(millimes: number): string {
+  return `⁦${formatTND(millimes)}⁩`;
+}

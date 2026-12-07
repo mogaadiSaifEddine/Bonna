@@ -38,3 +38,10 @@ describe("percentOf", () => {
     expect(percentOf(155555, 40)).toBe(62200);
   });
 });
+
+describe("money (UI)", () => {
+  it("wraps the amount in an LTR isolate for RTL contexts", async () => {
+    const { money } = await import("./money");
+    expect(money(12500)).toBe("⁦12,500 DT⁩");
+  });
+});

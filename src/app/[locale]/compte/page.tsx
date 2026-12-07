@@ -6,7 +6,7 @@ import { db } from "@/db";
 import { orders } from "@/db/schema";
 import { redirect } from "@/i18n/navigation";
 import { isStaff, requireUser } from "@/lib/auth/session";
-import { formatTND } from "@/lib/money";
+import { money } from "@/lib/money";
 import { getClientForUser } from "@/server/clients";
 
 export const metadata = { robots: { index: false } };
@@ -43,7 +43,7 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
               <li key={o.id} className="flex items-center justify-between gap-3 p-4">
                 <div>
                   <div className="font-medium">{o.number}</div>
-                  <div className="text-sm text-muted-foreground">{formatTND(o.total)}</div>
+                  <div className="text-sm text-muted-foreground">{money(o.total)}</div>
                 </div>
                 <StatusBadge status={o.status} />
               </li>

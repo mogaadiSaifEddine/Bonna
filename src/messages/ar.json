@@ -101,5 +101,199 @@
     "admin": "مدير",
     "designer": "مصمّم",
     "client": "حريف"
+  },
+  "catalogue": {
+    "title": "منتجاتنا",
+    "subtitle": "يصمّمها فريقنا، تصادق عليها، نطبعها ونوصلها إلى كامل تونس.",
+    "from": "ابتداءً من {price}",
+    "perUnit": "/ للوحدة",
+    "view": "عرض",
+    "quantity": "الكمية",
+    "minQuantity": "الحد الأدنى {min}",
+    "options": "الخيارات",
+    "designMode": "التصميم",
+    "weDesign": "نصمّمه لك",
+    "weDesignHint": "املأ الطلب بعد الشراء، ونرسل لك نموذجاً للمصادقة.",
+    "ownFile": "لديّ ملفي",
+    "ownFileHint": "ارفع ملف PDF/PNG جاهزاً للطباعة (300 DPI) بعد الطلب.",
+    "designFee": "معلوم التصميم",
+    "unitPrice": "سعر الوحدة",
+    "total": "المجموع",
+    "addToCart": "أضف إلى السلة",
+    "added": "تمت الإضافة إلى السلة",
+    "tiers": "أسعار حسب الكمية",
+    "tierRow": "من {qty}: {price} / وحدة",
+    "revisions": "{count, plural, =0 {بدون تعديلات مجانية} one {تعديل مجاني واحد} two {تعديلان مجانيان} other {# تعديلات مجانية}}",
+    "specs": "المقاس",
+    "bleed": "+ {mm} مم هامش قص",
+    "packsTitle": "الباقات",
+    "packsSubtitle": "كل ما تحتاجه للانطلاق بسعر أقل.",
+    "packIncludes": "تتضمن الباقة",
+    "packValue": "القيمة منفصلة",
+    "packSave": "توفّر {amount}",
+    "menuMonths": "{months} شهراً من القائمة الرقمية {plan}",
+    "categories": {
+      "menu": "القوائم",
+      "business_card": "بطاقات الأعمال",
+      "qr_stand": "حوامل QR",
+      "nfc_stand": "حوامل NFC",
+      "sticker": "ملصقات",
+      "flyer": "مطويات",
+      "digital_menu": "القائمة الرقمية",
+      "other": "أخرى"
+    }
+  },
+  "cart": {
+    "title": "السلة",
+    "empty": "سلتك فارغة.",
+    "browse": "تصفّح المنتجات",
+    "remove": "حذف",
+    "subtotal": "المجموع الفرعي",
+    "delivery": "التوصيل",
+    "deliveryAtCheckout": "يُحتسب في الخطوة التالية",
+    "total": "المجموع",
+    "deposit": "التسبقة ({percent}٪)",
+    "balance": "الباقي عند الاستلام",
+    "checkout": "إتمام الطلب",
+    "pack": "باقة",
+    "invalidLine": "منتج غير متوفر أو كمية غير صالحة — يرجى حذفه.",
+    "designFeeIncluded": "منها تصميم {fee}"
+  },
+  "checkout": {
+    "title": "إتمام الطلب",
+    "contact": "معلوماتك",
+    "name": "الاسم الكامل",
+    "phone": "الهاتف (واتساب)",
+    "email": "البريد الإلكتروني",
+    "businessName": "اسم المحل",
+    "delivery": "التوصيل",
+    "governorate": "الولاية",
+    "chooseGovernorate": "اختر…",
+    "city": "المدينة",
+    "address": "العنوان",
+    "notes": "ملاحظات",
+    "payment": "دفع التسبقة",
+    "paymentHint": "تُطلب التسبقة بعد المصادقة على النموذج وقبل الطباعة. والباقي يُدفع عند الاستلام.",
+    "bank_transfer": "تحويل بنكي",
+    "d17": "D17 (البريد التونسي)",
+    "online": "دفع إلكتروني (بطاقة)",
+    "cod": "الدفع عند الاستلام",
+    "terms": "أوافق على شروط البيع ومعالجة بياناتي لهذا الطلب.",
+    "submit": "تأكيد الطلب",
+    "summary": "الملخص",
+    "accountNote": "يتم إنشاء حساب تلقائياً: ستتلقى رابط دخول عبر البريد الإلكتروني.",
+    "errors": {
+      "rate_limited": "محاولات كثيرة. حاول بعد بضع دقائق.",
+      "validation": "يرجى تصحيح الحقول المحددة.",
+      "cart_invalid": "سلتك تحتوي على منتج غير صالح.",
+      "deposit_required": "هذا الطلب يتطلب تسبقة.",
+      "online_unavailable": "الدفع الإلكتروني غير متوفر حالياً.",
+      "staff_account": "هذا البريد محجوز. استعمل بريداً آخر.",
+      "invalid_phone": "رقم غير صالح (8 أرقام)",
+      "generic": "حدث خطأ. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "tracking": {
+    "title": "الطلب {number}",
+    "thanks": "شكراً! تم تسجيل طلبك.",
+    "thanksText": "احتفظ بهذا الرابط لمتابعة طلبك وإكمال المعلومات والمصادقة على النماذج.",
+    "nextStep": "الخطوة التالية",
+    "completeBrief": "إكمال معلومات التصميم",
+    "uploadFile": "رفع ملفي",
+    "items": "المنتجات",
+    "timeline": "السجل",
+    "payments": "الدفعات",
+    "payDeposit": "دفع التسبقة",
+    "depositDue": "التسبقة المطلوبة: {amount}",
+    "status": "الحالة",
+    "placedOn": "بتاريخ {date}",
+    "deliveryTo": "التوصيل: {address}"
+  },
+  "payment": {
+    "title": "دفع التسبقة",
+    "amount": "المبلغ",
+    "bankDetails": "المعطيات البنكية",
+    "bank": "البنك",
+    "holder": "صاحب الحساب",
+    "rib": "RIB",
+    "d17Details": "أرسل المبلغ عبر تطبيق D17 إلى الرقم:",
+    "reference": "المرجع / رقم العملية",
+    "receipt": "الوصل (صورة أو PDF، 4 ميغا كحد أقصى)",
+    "submit": "إرسال الوصل",
+    "submitted": "تم إرسال الوصل. سنتحقق منه ونؤكد قريباً.",
+    "confirmed": "تم تأكيد التسبقة. شكراً!",
+    "rejected": "تم رفض الوصل: {note}",
+    "notDue": "لا توجد تسبقة مستحقة حالياً.",
+    "upload_errors": {
+      "empty": "اختر ملفاً.",
+      "too_large": "الملف كبير جداً (4 ميغا كحد أقصى).",
+      "bad_type": "صيغة غير مقبولة (JPG أو PNG أو WEBP أو PDF).",
+      "corrupt": "ملف غير مقروء."
+    }
+  },
+  "notify": {
+    "cta": "عرض طلبي",
+    "order_placed": {
+      "subject": "تم استلام الطلب {number}",
+      "body": "مرحباً {name}، شكراً على طلبك {number} (المجموع {total}). أكمل معلومات التصميم من فضائك ليبدأ فريقنا العمل."
+    },
+    "receipt_submitted": {
+      "subject": "تم إرسال وصل للطلب {number}",
+      "body": "تم إرسال وصل دفع للطلب {number}."
+    },
+    "comment_added": {
+      "subject": "تعليق جديد على {number}",
+      "body": "تمت إضافة تعليق جديد على نموذج الطلب {number}."
+    },
+    "status": {
+      "brief_received": {
+        "subject": "تم استلام المعلومات — {number}",
+        "body": "مرحباً {name}، استلمنا معلومات التصميم للطلب {number}."
+      },
+      "in_design": {
+        "subject": "التصميم جارٍ — {number}",
+        "body": "مرحباً {name}، مصمّمنا يعمل على طلبك {number}. ستتلقى النموذج قريباً."
+      },
+      "proof_sent": {
+        "subject": "النموذج جاهز — {number}",
+        "body": "مرحباً {name}، نموذج طلبك {number} جاهز. اطّلع عليه وعلّق أو صادق عليه عبر الإنترنت."
+      },
+      "changes_requested": {
+        "subject": "تعديلات مطلوبة — {number}",
+        "body": "طلب الحريف تعديلات على الطلب {number}."
+      },
+      "approved": {
+        "subject": "تمت المصادقة — {number}",
+        "body": "مرحباً {name}، شكراً على المصادقة على نموذج الطلب {number}."
+      },
+      "deposit_pending": {
+        "subject": "التسبقة مستحقة — {number}",
+        "body": "مرحباً {name}، تمت المصادقة على النموذج. يرجى دفع تسبقة {deposit} لبدء طباعة الطلب {number}."
+      },
+      "deposit_paid": {
+        "subject": "تم استلام التسبقة — {number}",
+        "body": "مرحباً {name}، استلمنا تسبقتك {deposit}. الطلب {number} يمر إلى الطباعة."
+      },
+      "printing": {
+        "subject": "قيد الطباعة — {number}",
+        "body": "مرحباً {name}، طلبك {number} قيد الطباعة."
+      },
+      "shipped": {
+        "subject": "تم الشحن — {number}",
+        "body": "مرحباً {name}، تم شحن طلبك {number}. يرجى تحضير المبلغ المتبقي عند الاستلام."
+      },
+      "delivered": {
+        "subject": "تم التسليم — {number}",
+        "body": "مرحباً {name}، تم تسليم طلبك {number}. شكراً على ثقتك!"
+      },
+      "completed": {
+        "subject": "اكتمل الطلب — {number}",
+        "body": "مرحباً {name}، اكتمل طلبك {number}. إلى اللقاء!"
+      },
+      "cancelled": {
+        "subject": "تم إلغاء الطلب — {number}",
+        "body": "مرحباً {name}، تم إلغاء طلبك {number}. تواصل معنا لأي استفسار."
+      }
+    }
   }
 }

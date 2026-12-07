@@ -649,7 +649,9 @@
       "no_wifi": "Renseignez d'abord le Wi-Fi du restaurant.",
       "in_pack": "Ce produit fait partie d’un pack : retirez-le du pack d’abord.",
       "pack_price": "Prix du pack ≥ valeur des composants : pack désactivé.",
-      "pricing": "Grille de prix incohérente."
+      "pricing": "Grille de prix incohérente.",
+      "empty_menu": "Le menu est vide : ajoutez d'abord des plats.",
+      "contrast": "Contraste insuffisant pour un QR code lisible."
     },
     "preview": "Aperçu",
     "previewLanguage": "Langue de l'aperçu",
@@ -952,5 +954,28 @@
     "text": "Nous avons été prévenus. Réessayez ou revenez à l'accueil.",
     "retry": "Réessayer",
     "home": "Accueil"
+  },
+  "templates": {
+    "title": "Modèles",
+    "menuHint": "Choisissez un modèle prêt à l'emploi : ses catégories et plats sont ajoutés à votre menu et restent modifiables. Copiez un modèle pour en garder une version personnelle.",
+    "mine": "Mon modèle",
+    "predefined": "Prédéfini",
+    "use": "Utiliser",
+    "copy": "Copier",
+    "rename": "Renommer",
+    "renamePrompt": "Nouveau nom du modèle",
+    "overwrite": "Mettre à jour",
+    "overwriteHint": "Remplace le contenu du modèle par votre menu actuel",
+    "overwriteConfirm": "Remplacer le contenu de « {name} » par votre menu actuel ?",
+    "delete": "Supprimer",
+    "deleteConfirm": "Supprimer le modèle « {name} » ?",
+    "applyConfirm": "Ajouter le contenu de « {name} » à votre menu ?",
+    "saveMine": "Enregistrer mon menu comme modèle",
+    "namePlaceholder": "Nom du modèle",
+    "asPredefined": "Prédéfini (visible par tous)",
+    "save": "Enregistrer",
+    "summary": "{categories, plural, one {# catégorie} other {# catégories}} · {items, plural, one {# plat} other {# plats}}",
+    "qrPick": "Modèle de QR code",
+    "qrNone": "— Aucun (réglages manuels) —"
   }
 }

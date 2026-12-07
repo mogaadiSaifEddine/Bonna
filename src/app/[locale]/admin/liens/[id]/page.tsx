@@ -8,8 +8,10 @@ import { Badge } from "@/components/ui/badge";
 import { db } from "@/db";
 import { restaurants } from "@/db/schema";
 import { Link } from "@/i18n/navigation";
+import type { QrTemplateData } from "@/lib/templates";
 import { requireRole } from "@/lib/auth/session";
 import { nfcFit } from "@/lib/links";
+import { listTemplates, templateView } from "@/server/templates";
 import { linkViewAccess, scanStats, shortUrl } from "@/server/links";
 
 export default async function AdminLinkPage({ params }: PageProps<"/[locale]/admin/liens/[id]">) {
@@ -24,6 +26,7 @@ export default async function AdminLinkPage({ params }: PageProps<"/[locale]/adm
   const url = shortUrl(link.code);
   const fit = nfcFit(url);
   const stats = await scanStats([link.id]);
+  const qrTemplates = (await listTemplates("qr", user)).map((x) => ({ ...templateView(x, user, locale), data: x.data as QrTemplateData }));
 
   return (
     <div className="space-y-6">
@@ -47,7 +50,7 @@ export default async function AdminLinkPage({ params }: PageProps<"/[locale]/adm
           </section>
           {link.kind === "review" ? <p className="rounded-xl bg-muted p-4 text-xs text-muted-foreground">{t("reviewCompliance")}</p> : null}
         </div>
-        <QrDesigner linkId={link.id} hasLogo={!!r?.logoUploadId} hasWifi={link.kind === "wifi" && !!r?.wifiSsid} defaultFg={r?.primaryColor ?? "#000000"} />
+        <QrDesigner linkId={link.id} hasLogo={!!r?.logoUploadId} hasWifi={link.kind === "wifi" && !!r?.wifiSsid} defaultFg={r?.primaryColor ?? "#000000"} templates={qrTemplates} isAdmin={user.role === "admin"} />
       </div>
       <ScanStatsView stats={stats} />
     </div>

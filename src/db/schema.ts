@@ -864,3 +864,30 @@ export const auditLog = pgTable(
   },
   (t) => [index("audit_log_created_idx").on(t.createdAt)],
 );
+
+/* -------------------------------------------------------------------------- */
+/* Templates (predefined by Bonna, or a user's own copy)                       */
+/* -------------------------------------------------------------------------- */
+
+export const templateKind = pgEnum("template_kind", ["menu", "qr"]);
+
+export const templates = pgTable(
+  "templates",
+  {
+    id: id(),
+    kind: templateKind().notNull(),
+    /** null = predefined (visible to everyone, staff-managed); else the owner's private copy. */
+    ownerId: uuid().references(() => users.id, { onDelete: "cascade" }),
+    /** Locale → name, e.g. { fr, ar, en }. */
+    name: jsonb().$type<Record<string, string>>().notNull(),
+    description: jsonb().$type<Record<string, string>>(),
+    /** menu: { categories: [{ t, items: [{ t, priceMillimes, tags }] }] }; qr: { fg, bg, logo, sizeMm, bleedMm, marks }. */
+    data: jsonb().$type<Record<string, unknown>>().notNull(),
+    /** Predefined template this one was copied from, if any. */
+    sourceId: uuid(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+    deletedAt: deletedAt(),
+  },
+  (t) => [index("templates_kind_idx").on(t.kind, t.ownerId)],
+);

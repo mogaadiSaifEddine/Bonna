@@ -27,7 +27,7 @@ async function wipe() {
     "link_scans", "short_links", "notification_log", "approvals", "proof_comments", "proofs", "design_briefs",
     "payments", "order_status_history", "order_items", "orders", "subscriptions", "menu_item_translations",
     "menu_items", "menu_category_translations", "menu_categories", "menus", "restaurants", "clients",
-    "pack_items", "packs", "price_tiers", "product_options", "products", "delivery_zones", "settings",
+    "pack_items", "packs", "price_tiers", "product_options", "products", "delivery_zones", "settings", "templates", "audit_log",
     "file_blobs", "uploads", "rate_limits", "verifications", "accounts", "sessions", "users",
   ];
   await db.execute(sql.raw(`TRUNCATE ${tables.map((t) => `"${t}"`).join(", ")} RESTART IDENTITY CASCADE`));

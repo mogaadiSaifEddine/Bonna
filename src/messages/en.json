@@ -649,7 +649,9 @@
       "no_wifi": "Set the restaurant's Wi-Fi first.",
       "in_pack": "This product is part of a pack: remove it from the pack first.",
       "pack_price": "Pack price ≥ components value: pack disabled.",
-      "pricing": "Inconsistent price grid."
+      "pricing": "Inconsistent price grid.",
+      "empty_menu": "The menu is empty: add some dishes first.",
+      "contrast": "Not enough contrast for a readable QR code."
     },
     "preview": "Preview",
     "previewLanguage": "Preview language",
@@ -952,5 +954,28 @@
     "text": "We have been notified. Try again or go back home.",
     "retry": "Try again",
     "home": "Home"
+  },
+  "templates": {
+    "title": "Templates",
+    "menuHint": "Pick a ready-made template: its categories and dishes are added to your menu and stay editable. Copy a template to keep a personal version.",
+    "mine": "My template",
+    "predefined": "Predefined",
+    "use": "Use",
+    "copy": "Copy",
+    "rename": "Rename",
+    "renamePrompt": "New template name",
+    "overwrite": "Update",
+    "overwriteHint": "Replaces the template's content with your current menu",
+    "overwriteConfirm": "Replace the content of “{name}” with your current menu?",
+    "delete": "Delete",
+    "deleteConfirm": "Delete the template “{name}”?",
+    "applyConfirm": "Add the content of “{name}” to your menu?",
+    "saveMine": "Save my menu as a template",
+    "namePlaceholder": "Template name",
+    "asPredefined": "Predefined (visible to everyone)",
+    "save": "Save",
+    "summary": "{categories, plural, one {# category} other {# categories}} · {items, plural, one {# dish} other {# dishes}}",
+    "qrPick": "QR code template",
+    "qrNone": "— None (manual settings) —"
   }
 }

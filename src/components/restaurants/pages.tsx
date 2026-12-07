@@ -10,6 +10,9 @@ import { daysLeft, isOnline, todayInTunis } from "@/lib/subscription";
 import { waLink } from "@/lib/whatsapp";
 import { currentSubscription, ensureMenu, getMenuTree, restaurantViewAccess, subState } from "@/server/menus";
 import { getSetting } from "@/server/settings";
+import { MenuTemplates } from "@/components/templates/menu-templates";
+import { getCurrentUser } from "@/lib/auth/session";
+import { listTemplates, templateView } from "@/server/templates";
 import { MenuEditor } from "./menu-editor";
 import { MenuPreview } from "./menu-preview";
 import { MenuSettingsForm } from "./menu-settings-form";
@@ -142,8 +145,12 @@ export async function RestaurantProfileView({ data, adminSubscription }: { data:
 
 export async function RestaurantMenuView({ data }: { data: PageData }) {
   const t = await getTranslations("menuEditor");
+  const tt = await getTranslations("templates");
   const { menu, features, restaurant } = data;
   const categories = await getMenuTree(menu.id);
+  const viewer = await getCurrentUser();
+  const locale = await getLocale();
+  const tplViews = viewer && (features.structured || data.staff) ? (await listTemplates("menu", viewer)).map((x) => templateView(x, viewer, locale)) : [];
   const languages = [menu.defaultLanguage, ...menu.languages.filter((l) => l !== menu.defaultLanguage)] as MenuLocale[];
   const photoUrls = Object.fromEntries(
     categories.flatMap((c) => c.items).filter((i) => i.photoUploadId).map((i) => [i.photoUploadId!, publicFileUrl(i.photoUploadId!)]),
@@ -179,6 +186,12 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
             canEdit={data.canEdit}
             photoUrls={photoUrls}
           />
+        </section>
+      ) : null}
+      {tplViews.length > 0 ? (
+        <section className="space-y-2">
+          <h2 className="text-lg font-semibold">{tt("title")}</h2>
+          <MenuTemplates restaurantId={restaurant.id} templates={tplViews} canEdit={data.canEdit} isAdmin={viewer?.role === "admin"} />
         </section>
       ) : null}
     </div>

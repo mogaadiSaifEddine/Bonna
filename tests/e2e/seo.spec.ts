@@ -31,3 +31,19 @@ test("share image renders", async ({ request }) => {
   expect(r.status()).toBe(200);
   expect(r.headers()["content-type"]).toContain("image/png");
 });
+
+test("landing pages render in every language with FAQ JSON-LD", async ({ page, request }) => {
+  for (const [path, h1] of [
+    ["/solutions/menu-digital-qr", /menu digital/i],
+    ["/en/solutions/nfc-avis-google", /Google review/i],
+    ["/ar/solutions/qr-code-dynamique", /QR/],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator("h1")).toContainText(h1);
+    await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveCount(1);
+    const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
+    expect(ld["@graph"].map((n: { "@type": string }) => n["@type"])).toContain("FAQPage");
+  }
+  expect((await request.get("/solutions/unknown")).status()).toBe(404);
+  expect(await (await request.get("/sitemap.xml")).text()).toContain("/solutions/menu-digital-qr");
+});

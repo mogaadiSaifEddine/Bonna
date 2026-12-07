@@ -976,6 +976,7 @@
     "save": "Enregistrer",
     "summary": "{categories, plural, one {# catégorie} other {# catégories}} · {items, plural, one {# plat} other {# plats}}",
     "qrPick": "Modèle de QR code",
-    "qrNone": "— Aucun (réglages manuels) —"
+    "qrNone": "— Aucun (réglages manuels) —",
+    "qrLink": "Lien à styliser"
   }
 }

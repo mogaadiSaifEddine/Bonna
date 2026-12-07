@@ -45,3 +45,18 @@ test("admin applies a predefined menu template, copies it, and loads a QR templa
   await expect(page.locator("#fg")).toHaveValue("#1d3a8a");
   await expect(page.locator("#size")).toHaveValue("60");
 });
+
+test("a restaurant owner picks a QR template for their link", async ({ page }) => {
+  await page.goto("/connexion");
+  await page.fill("#email", "amine@example.tn");
+  await page.fill("#password", ADMIN.password);
+  await page.getByRole("button", { name: "Se connecter", exact: true }).click();
+  await page.waitForURL(/\/compte/);
+  await page.locator("a[href*='/compte/restaurants/']").first().click();
+  await page.waitForURL(/\/compte\/restaurants\/[0-9a-f-]{36}/);
+  await page.goto(`${page.url().split("?")[0].replace(/\/$/, "")}/liens`);
+  const v = await page.locator("#qr-tpl option", { hasText: "Encre sur crème" }).getAttribute("value");
+  await page.locator("#qr-tpl").selectOption(v!);
+  await expect(page.locator("#fg")).toHaveValue("#1f2937");
+  await expect(page.locator("#bg")).toHaveValue("#fdf6e3");
+});

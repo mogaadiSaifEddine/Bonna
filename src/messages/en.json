@@ -976,6 +976,7 @@
     "save": "Save",
     "summary": "{categories, plural, one {# category} other {# categories}} · {items, plural, one {# dish} other {# dishes}}",
     "qrPick": "QR code template",
-    "qrNone": "— None (manual settings) —"
+    "qrNone": "— None (manual settings) —",
+    "qrLink": "Link to style"
   }
 }

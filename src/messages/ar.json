@@ -976,6 +976,7 @@
     "save": "حفظ",
     "summary": "{categories, plural, one {فئة #} other {# فئات}} · {items, plural, one {طبق #} other {# أطباق}}",
     "qrPick": "قالب رمز QR",
-    "qrNone": "— بدون (إعدادات يدوية) —"
+    "qrNone": "— بدون (إعدادات يدوية) —",
+    "qrLink": "الرابط المراد تنسيقه"
   }
 }

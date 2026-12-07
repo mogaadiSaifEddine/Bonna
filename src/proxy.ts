@@ -24,5 +24,5 @@ export default function proxy(request: NextRequest) {
 
 export const config = {
   // Skip API, short links, public menus, Wi-Fi pages, Next internals and files.
-  matcher: ["/((?!api|r/|m/|wifi/|_next|_vercel|opengraph-image|.*\\..*).*)"],
+  matcher: ["/((?!api|r/|m/|wifi/|_next|_vercel|.*\\..*).*)"],
 };

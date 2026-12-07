@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { setRequestLocale } from "next-intl/server";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -6,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
 import { env } from "@/lib/env";
+import { LANDING_IMAGES } from "@/lib/landing-images";
 import { LANDING, LANDING_SLUGS, LANDING_UI, type LandingSlug } from "@/lib/landing-content";
 import { absoluteUrl, localePath, pageMetadata } from "@/lib/seo";
 import { waLink } from "@/lib/whatsapp";
@@ -35,6 +37,7 @@ export default async function LandingPage({ params }: PageProps<"/[locale]/solut
   const path = `/solutions/${slug}`;
   const url = absoluteUrl(localePath(path, locale));
   const faqs = p.faqs[locale];
+  const imgs = LANDING_IMAGES[slug];
   const others = LANDING_SLUGS.filter((s) => s !== slug);
 
   const ld = {
@@ -64,7 +67,8 @@ export default async function LandingPage({ params }: PageProps<"/[locale]/solut
     <>
       <JsonLd data={ld} />
       <section className="tile-pattern bg-primary text-primary-foreground">
-        <div className="mx-auto max-w-4xl px-4 py-14 sm:py-20">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr]">
+          <div>
           <h1 className="text-3xl leading-tight font-bold sm:text-5xl">{p.h1[locale]}</h1>
           <p className="mt-5 max-w-2xl text-lg opacity-90">{p.lead[locale]}</p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -75,6 +79,15 @@ export default async function LandingPage({ params }: PageProps<"/[locale]/solut
               <a href={waLink(p.title[locale], env().ADMIN_WHATSAPP)}>{ui.contact}</a>
             </Button>
           </div>
+          </div>
+          <Image
+            src={imgs.hero.src}
+            alt={imgs.hero.alt[locale]}
+            priority
+            sizes="(min-width: 1024px) 520px, 100vw"
+            placeholder="blur"
+            className="w-full rounded-3xl object-cover shadow-2xl shadow-black/30 ring-1 ring-white/20"
+          />
         </div>
       </section>
 
@@ -92,6 +105,19 @@ export default async function LandingPage({ params }: PageProps<"/[locale]/solut
               </li>
             ))}
           </ul>
+        </section>
+
+        <section className="grid gap-4 sm:grid-cols-2">
+          {imgs.gallery.map((g) => (
+            <Image
+              key={g.alt.en}
+              src={g.src}
+              alt={g.alt[locale]}
+              sizes="(min-width: 896px) 440px, 100vw"
+              placeholder="blur"
+              className="w-full rounded-2xl object-cover"
+            />
+          ))}
         </section>
 
         <section>

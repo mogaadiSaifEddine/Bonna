@@ -10,7 +10,7 @@ export const localePath = (path: string, locale: string) => {
 
 export const absoluteUrl = (path: string) => `${appUrl()}${path}`;
 
-export const DEFAULT_OG_IMAGE = "/opengraph-image";
+export const DEFAULT_OG_IMAGE = "/og.jpg";
 const OG_LOCALE: Record<Locale, string> = { fr: "fr_TN", ar: "ar_TN", en: "en_US" };
 
 /** Canonical + hreflang alternates for a localized site page. */

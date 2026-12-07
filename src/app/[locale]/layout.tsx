@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Pr
   return {
     title: { default: t("title"), template: `%s · Bonna` },
     description: t("description"),
-    openGraph: { siteName: "Bonna", images: ["/opengraph-image"] },
+    openGraph: { siteName: "Bonna", images: ["/og.jpg"] },
     metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   };
 }

@@ -14,7 +14,7 @@ test("home has canonical, hreflang, share image and JSON-LD", async ({ page }) =
   await page.goto("/en");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", /\/en$/);
   await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveCount(1);
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /og\.jpg/);
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? "{}");
   expect(ld["@graph"].map((n: { "@type": string }) => n["@type"])).toEqual(expect.arrayContaining(["LocalBusiness", "FAQPage"]));
 });
@@ -26,10 +26,10 @@ test("product page has Product JSON-LD", async ({ page }) => {
   expect(product.offers.priceCurrency).toBe("TND");
 });
 
-test("share image renders", async ({ request }) => {
-  const r = await request.get("/opengraph-image");
+test("share image is served", async ({ request }) => {
+  const r = await request.get("/og.jpg");
   expect(r.status()).toBe(200);
-  expect(r.headers()["content-type"]).toContain("image/png");
+  expect(r.headers()["content-type"]).toContain("image/jpeg");
 });
 
 test("landing pages render in every language with FAQ JSON-LD", async ({ page, request }) => {

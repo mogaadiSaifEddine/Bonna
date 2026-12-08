@@ -24,6 +24,9 @@ const schema = z.object({
   VAPID_PUBLIC_KEY: optionalString(z.string()),
   VAPID_PRIVATE_KEY: optionalString(z.string()),
   VAPID_SUBJECT: optionalString(z.string()),
+  /** Claude API key for AI menu translation; unset = the feature is hidden. */
+  ANTHROPIC_API_KEY: optionalString(z.string()),
+  MENU_TRANSLATE_MODEL: z.preprocess((v) => blankAsUnset(v) ?? "claude-haiku-5-5", z.string()),
 });
 
 export type Env = z.infer<typeof schema>;

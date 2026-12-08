@@ -21,6 +21,9 @@ import { MenuTemplates } from "@/components/templates/menu-templates";
 import { getCurrentUser } from "@/lib/auth/session";
 import { listTemplates, templateView } from "@/server/templates";
 import { MenuEditor } from "./menu-editor";
+import { TranslateMenuButton } from "./menu-translate";
+import { aiTranslateEnabled } from "@/server/menu-translate";
+import { publishedLanguages } from "@/lib/menu-plans";
 import { MenuPreview } from "./menu-preview";
 import { MenuSettingsForm } from "./menu-settings-form";
 import { ProfileForm } from "./profile-form";
@@ -262,6 +265,9 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
     categories.flatMap((c) => c.items).filter((i) => i.photoUploadId).map((i) => [i.photoUploadId!, publicFileUrl(i.photoUploadId!)]),
   );
   const version = JSON.stringify([menu, categories.map((c) => [c.id, c.t, c.active, c.items.map((i) => [i.id, i.t, i.priceMillimes, i.available, i.tags])])]);
+  // AI translation: only for editors, only into languages the menu publishes (plan-limited for owners).
+  const aiTranslate = data.canEdit && aiTranslateEnabled();
+  const translateLanguages = data.staff ? languages : publishedLanguages(data.plan, menu.languages, menu.defaultLanguage);
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
     <div className="space-y-6">
@@ -289,7 +295,10 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
       </section>
       {features.structured || data.staff ? (
         <section className="space-y-2">
-          <h2 className="text-lg font-semibold">{t("content")}</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold">{t("content")}</h2>
+            {aiTranslate ? <TranslateMenuButton restaurantId={restaurant.id} languages={translateLanguages} defaultLanguage={translateLanguages[0]} /> : null}
+          </div>
           {!features.structured ? <UpgradeHint message={t("basicStructuredNote")} /> : null}
           <MenuEditor
             restaurantId={restaurant.id}
@@ -300,6 +309,7 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
             timePrices={features.timePrices}
             canEdit={data.canEdit}
             photoUrls={photoUrls}
+            aiTranslate={aiTranslate}
           />
         </section>
       ) : null}

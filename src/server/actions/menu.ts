@@ -11,6 +11,7 @@ import { menuLocales } from "@/i18n/routing";
 import { GOVERNORATES } from "@/lib/data/governorates";
 import { AuthError, getCurrentUser } from "@/lib/auth/session";
 import { PLAN_FEATURES } from "@/lib/menu-plans";
+import { keepMachineFlag } from "@/lib/menu-translate";
 import { slugify } from "@/lib/slug";
 import { DOC_TYPES, IMAGE_TYPES, saveUpload, UploadError } from "@/lib/uploads";
 import { cleanText, tnPhone } from "@/lib/validation";
@@ -215,11 +216,16 @@ async function categoryInMenu(categoryId: string, menuId: string) {
   return !!c;
 }
 
-async function writeCategoryT(tx: Pick<typeof db, "insert" | "delete">, categoryId: string, t: z.infer<typeof tSchema>) {
+async function writeCategoryT(tx: Pick<typeof db, "select" | "insert" | "delete">, categoryId: string, t: z.infer<typeof tSchema>) {
+  const prev = await tx.select().from(menuCategoryTranslations).where(eq(menuCategoryTranslations.categoryId, categoryId));
   await tx.delete(menuCategoryTranslations).where(eq(menuCategoryTranslations.categoryId, categoryId));
   const rows = Object.entries(t)
     .filter(([, v]) => v.name)
-    .map(([locale, v]) => ({ categoryId, locale, name: v.name, description: v.description || null }));
+    .map(([locale, v]) => {
+      const next = { name: v.name, description: v.description || null };
+      // A human save clears the "auto" (machine-translated) mark unless that text is unchanged.
+      return { categoryId, locale, ...next, machineTranslated: keepMachineFlag(prev.find((p) => p.locale === locale), next) };
+    });
   if (rows.length) await tx.insert(menuCategoryTranslations).values(rows);
 }
 
@@ -294,6 +300,8 @@ const itemSchema = z.object({
   priceDinnerMillimes: money.optional().default(null),
   tags: z.array(z.enum(MENU_TAGS)).max(MENU_TAGS.length).default([]),
   available: z.boolean().default(true),
+  /** Languages just filled by the dialog's AI "Translate" button and left as proposed (kept marked "auto"). */
+  autoLocales: z.array(z.enum(menuLocales)).max(menuLocales.length).default([]),
 });
 
 async function itemInMenu(itemId: string, menuId: string) {
@@ -327,11 +335,16 @@ export async function saveItem(input: { restaurantId: string; id?: string; data:
       available: d.available,
       unavailableUntil: d.available ? null : undefined,
     };
-    const writeT = async (tx: Pick<typeof db, "insert" | "delete">, itemId: string) => {
+    const writeT = async (tx: Pick<typeof db, "select" | "insert" | "delete">, itemId: string) => {
+      const prev = await tx.select().from(menuItemTranslations).where(eq(menuItemTranslations.itemId, itemId));
       await tx.delete(menuItemTranslations).where(eq(menuItemTranslations.itemId, itemId));
       const rows = Object.entries(d.t)
         .filter(([, v]) => v.name)
-        .map(([locale, v]) => ({ itemId, locale, name: v.name, description: v.description || null }));
+        .map(([locale, v]) => {
+          const next = { name: v.name, description: v.description || null };
+          const auto = d.autoLocales.includes(locale as (typeof menuLocales)[number]);
+          return { itemId, locale, ...next, machineTranslated: keepMachineFlag(prev.find((p) => p.locale === locale), next, auto) };
+        });
       if (rows.length) await tx.insert(menuItemTranslations).values(rows);
     };
 

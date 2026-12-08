@@ -148,6 +148,7 @@ const settingsSchema = z.object({
   printPaper: z.enum(["58", "80", "a4"]).optional(),
   autoPrintKitchen: z.boolean().optional(),
   kitchenTicketPrices: z.boolean().optional(),
+  alertAfterMinutes: z.number().int().min(0).max(60).default(2),
 });
 
 export async function saveOrderingSettings(input: { restaurantId: string } & RestaurantOrdering): Promise<TableResult> {

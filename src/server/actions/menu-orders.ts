@@ -37,6 +37,7 @@ import { cleanText } from "@/lib/validation";
 import { isOnline } from "@/lib/subscription";
 import { restaurantViewAccess, currentSubscription, subState } from "@/server/menus";
 import { itemNames, orderingSettings, tableByToken } from "@/server/menu-orders";
+import { notifyAfterResponse, pushNewOrder, pushServiceRequest } from "@/server/order-alerts";
 
 export type PlaceResult =
   | { ok: true; orderId: string; seq: number }
@@ -101,6 +102,7 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
 
   // Channel checks: dine-in needs a valid table token; takeaway needs a name and phone.
   let tableId: string | null = null;
+  let tableLabel: string | null = null;
   const fieldErrors: Record<string, string> = {};
   if (data.kind === "dine_in") {
     if (!settings.dineIn) return { ok: false, error: "dine_in_disabled" };
@@ -108,6 +110,7 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
     const table = await tableByToken(restaurant.id, data.token);
     if (!table) return { ok: false, error: "invalid_table" };
     tableId = table.id;
+    tableLabel = table.label;
   } else {
     if (!settings.takeaway) return { ok: false, error: "takeaway_disabled" };
     if (!data.customerName?.trim()) fieldErrors.customerName = "required";
@@ -246,6 +249,11 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
       );
       return { id: order.id, seq: order.seq };
     });
+    if (orderId.seq > 0) {
+      // Web push to opted-in board devices, after the diner already has the response.
+      const placed = { seq: orderId.seq, kind: data.kind, tableLabel, itemCount: priced.reduce((n, l) => n + l.quantity, 0), totalMillimes: total.total };
+      notifyAfterResponse("push-new-order", () => pushNewOrder(restaurant.id, placed));
+    }
     return { ok: true, orderId: orderId.id, seq: orderId.seq };
   } catch (e) {
     console.error("placeOrder failed", e);
@@ -293,6 +301,7 @@ export async function requestService(input: { slug: string; token: string; kind:
   if (dup) return { ok: true };
 
   await db.insert(serviceRequests).values({ restaurantId: restaurant.id, tableId: table.id, sessionId: open?.id ?? null, kind });
+  notifyAfterResponse("push-service-request", () => pushServiceRequest(restaurant.id, { kind, tableLabel: table.label }));
   return { ok: true };
 }
 

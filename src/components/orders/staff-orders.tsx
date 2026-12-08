@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { money } from "@/lib/money";
 import { waLink } from "@/lib/whatsapp";
+import { BoardAlerts } from "./board-alerts";
 import { closeTab, moveTab, resolveService, setOrderStatus } from "@/server/actions/menu-orders";
 import type { Board, BoardOrder, BoardTab } from "@/server/menu-orders";
 import { OrderPrintMenu, TabPrintButton, useTicketPrint } from "./print-tickets";
@@ -189,6 +190,8 @@ export function StaffOrders({ restaurantId, initial, tables, canAct, selfService
           {t("connectionLost", { time: lastOkAt ? new Date(lastOkAt).toLocaleTimeString(timeLocale, { hour: "2-digit", minute: "2-digit" }) : "—" })}
         </div>
       ) : null}
+
+      <BoardAlerts restaurantId={restaurantId} offline={offline} />
 
       {!soundOn ? (
         <button type="button" onClick={enableSound} className="min-h-12 w-full rounded-lg bg-red-600 px-4 py-3 text-base font-bold text-white">

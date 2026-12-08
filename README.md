@@ -101,6 +101,12 @@ The first one starts a 14-day **premium** trial (`subscriptions.trial = true`, n
 staff record the payment with the usual renew form, which turns the trial row into a paid subscription that
 continues after the trial end. Public prices: `/tarifs` (live from the `menu_plans` setting).
 
+`/api/cron/order-alerts` runs every minute: orders still `pending` after the restaurant's "alert after" delay (Tables → settings, `ordering.alertAfterMinutes`, default 2, 0 = off) trigger one email to the owner plus a web push to opted-in board devices (once per order, deduped in `notification_log`; orders older than 3 h are ignored). **Plan limit:** Vercel Hobby only accepts daily crons (a `* * * * *` schedule fails the deploy); Pro allows every minute. On Hobby, remove that entry from `vercel.json` and call the URL every minute from an external scheduler (cron-job.org, GitHub Actions…) with `Authorization: Bearer $CRON_SECRET`.
+
+## Staff board alerts (PWA + web push)
+
+The orders board (`/compte|admin/restaurants/[id]/commandes`) links a per-restaurant web app manifest (`/api/restaurants/[id]/board-manifest`), so "Install" opens straight on that board. `public/board-sw.js` only handles `push` and `notificationclick` (no fetch handler, nothing cached). On the board: "Enable notifications" (per device, stored in `push_subscriptions`), "Keep screen on" (Screen Wake Lock) and connection lost / restored banners. Pushes go out after the response (`after()`) for new orders and waiter / bill requests; 404/410 subscriptions are deleted. Set `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (generate with `pnpm exec web-push generate-vapid-keys`) and `VAPID_SUBJECT` (`mailto:…`); without them push is silently off. iOS needs the board added to the home screen (iOS 16.4+).
+
 ## Admin accounts
 
 `pnpm tsx scripts/make-admin.ts you@example.com` promotes an existing user; add `"Full Name" password` to create a new admin. It uses whatever `DATABASE_URL` points to.

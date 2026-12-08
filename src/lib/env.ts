@@ -20,6 +20,10 @@ const schema = z.object({
   STORAGE_DRIVER: z.preprocess((v) => blankAsUnset(v) ?? "db", z.enum(["db"])),
   UPLOAD_MAX_BYTES: z.preprocess((v) => blankAsUnset(v) ?? 4 * 1024 * 1024, z.coerce.number().int().positive()),
   FILE_URL_SECRET: optionalString(z.string().min(16)),
+  /** Web push (staff board alerts). All three set = enabled; otherwise push is silently off. */
+  VAPID_PUBLIC_KEY: optionalString(z.string()),
+  VAPID_PRIVATE_KEY: optionalString(z.string()),
+  VAPID_SUBJECT: optionalString(z.string()),
 });
 
 export type Env = z.infer<typeof schema>;

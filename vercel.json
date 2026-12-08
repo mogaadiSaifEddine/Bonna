@@ -1,6 +1,7 @@
 {
   "crons": [
     { "path": "/api/cron/renewal-reminders", "schedule": "0 7 * * *" },
-    { "path": "/api/cron/rotate-table-tokens", "schedule": "0 2 * * *" }
+    { "path": "/api/cron/rotate-table-tokens", "schedule": "0 2 * * *" },
+    { "path": "/api/cron/order-alerts", "schedule": "* * * * *" }
   ]
 }

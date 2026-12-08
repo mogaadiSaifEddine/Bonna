@@ -28,6 +28,7 @@ export const DEFAULT_ORDERING: RestaurantOrdering = {
   printPaper: "80",
   autoPrintKitchen: false,
   kitchenTicketPrices: false,
+  alertAfterMinutes: 2,
 };
 
 /** Stored settings merged over the defaults. */

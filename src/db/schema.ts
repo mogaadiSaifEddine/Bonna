@@ -856,7 +856,7 @@ export const notificationLog = pgTable(
     error: text(),
     createdAt: createdAt(),
   },
-  (t) => [index("notification_log_order_idx").on(t.orderId)],
+  (t) => [index("notification_log_order_idx").on(t.orderId), index("notification_log_template_idx").on(t.template)],
 );
 
 /* -------------------------------------------------------------------------- */
@@ -966,6 +966,8 @@ export type RestaurantOrdering = {
   autoPrintKitchen: boolean;
   /** Show unit prices and the total on kitchen tickets (cashier tickets always show them). */
   kitchenTicketPrices: boolean;
+  /** Email + push the owner when an order is still `pending` after this many minutes (0 = off). */
+  alertAfterMinutes: number;
 };
 
 export const menuOrderKind = pgEnum("menu_order_kind", ["dine_in", "takeaway"]);
@@ -1123,5 +1125,38 @@ export const serviceRequests = pgTable(
   (t) => [
     index("service_requests_restaurant_idx").on(t.restaurantId, t.status, t.createdAt),
     index("service_requests_session_idx").on(t.sessionId),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
+/* Web push: staff board devices that opted in to order alerts                 */
+/* -------------------------------------------------------------------------- */
+
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    /** Push service URL; unique per browser install. */
+    endpoint: text().notNull(),
+    p256dh: text().notNull(),
+    auth: text().notNull(),
+    /** UI locale of the device when it opted in (notification language). */
+    locale: text().notNull().default("fr"),
+    /** Board path opened when the notification is clicked (validated on save). */
+    path: text().notNull(),
+    userAgent: text(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("push_subscriptions_restaurant_endpoint_uq").on(t.restaurantId, t.endpoint),
+    index("push_subscriptions_endpoint_idx").on(t.endpoint),
+    index("push_subscriptions_user_idx").on(t.userId),
   ],
 );

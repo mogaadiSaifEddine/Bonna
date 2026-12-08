@@ -244,6 +244,18 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
               onChange={(e) => setForm({ ...form, prepMinutes: Number(e.target.value) })}
             />
           </label>
+          <label className="grid max-w-xs gap-1 text-sm">
+            {t("alertAfterMinutes")}
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={60}
+              value={form.alertAfterMinutes}
+              onChange={(e) => setForm({ ...form, alertAfterMinutes: Number(e.target.value) })}
+            />
+            <span className="text-xs text-muted-foreground">{t("alertAfterMinutesHint")}</span>
+          </label>
           </SettingGroup>
           <SettingGroup title={tp("groupPrinting")}>
           <label className="grid max-w-xs gap-1 text-sm">

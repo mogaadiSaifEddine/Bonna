@@ -1,0 +1,122 @@
+{
+  "fr": {
+    "menuEditor": {
+      "options": {
+        "title": "Options",
+        "hint": "Taille, suppléments, cuisson, « sans sucre »… Le supplément s'ajoute au prix du plat (0 si gratuit).",
+        "count": "{count, plural, one {# groupe d'options} other {# groupes d'options}}",
+        "addGroup": "Ajouter un groupe d'options",
+        "groupName": "Nom du groupe",
+        "groupPlaceholder": "ex. Taille, Suppléments, Cuisson",
+        "optionName": "Option",
+        "single": "Choix unique",
+        "multiple": "Choix multiple",
+        "required": "Obligatoire",
+        "min": "Min.",
+        "max": "Max.",
+        "noLimit": "illimité",
+        "addOption": "Ajouter une option",
+        "removeGroup": "Supprimer le groupe",
+        "removeOption": "Supprimer l'option",
+        "moveUp": "Monter",
+        "moveDown": "Descendre",
+        "translations": "Traductions"
+      },
+      "allergens": {
+        "title": "Allergènes",
+        "hint": "Les 14 allergènes réglementaires (UE), affichés sur le menu public avec une légende."
+      },
+      "suggestions": {
+        "title": "Souvent commandé avec",
+        "hint": "Jusqu'à 3 plats proposés au client juste après l'ajout de celui-ci au panier.",
+        "pick": "Ajouter une suggestion…",
+        "remove": "Retirer la suggestion",
+        "categoryDefault": "Suggérer cette catégorie par défaut",
+        "categoryDefaultHint": "Ses plats sont proposés après l'ajout d'un plat sans suggestion propre (ex. boissons)."
+      },
+      "errors": {
+        "option_name_required": "Chaque groupe et chaque option doivent avoir un nom dans la langue par défaut."
+      }
+    }
+  },
+  "ar": {
+    "menuEditor": {
+      "options": {
+        "title": "الخيارات",
+        "hint": "الحجم، الإضافات، درجة الطهي، «بدون سكر»… يُضاف المبلغ الإضافي إلى سعر الطبق (0 إذا كان مجانيًا).",
+        "count": "{count, plural, one {مجموعة خيارات واحدة} other {# مجموعات خيارات}}",
+        "addGroup": "إضافة مجموعة خيارات",
+        "groupName": "اسم المجموعة",
+        "groupPlaceholder": "مثال: الحجم، الإضافات، درجة الطهي",
+        "optionName": "خيار",
+        "single": "اختيار واحد",
+        "multiple": "اختيار متعدد",
+        "required": "إجباري",
+        "min": "الأدنى",
+        "max": "الأقصى",
+        "noLimit": "بلا حد",
+        "addOption": "إضافة خيار",
+        "removeGroup": "حذف المجموعة",
+        "removeOption": "حذف الخيار",
+        "moveUp": "إلى الأعلى",
+        "moveDown": "إلى الأسفل",
+        "translations": "الترجمات"
+      },
+      "allergens": {
+        "title": "مسببات الحساسية",
+        "hint": "مسببات الحساسية الـ14 المعتمدة أوروبيًا، تظهر في القائمة العامة مع شرح للرموز."
+      },
+      "suggestions": {
+        "title": "يُطلب غالبًا مع",
+        "hint": "حتى 3 أطباق تُقترح على الزبون مباشرة بعد إضافة هذا الطبق إلى السلة.",
+        "pick": "إضافة اقتراح…",
+        "remove": "حذف الاقتراح",
+        "categoryDefault": "اقتراح هذا الصنف افتراضيًا",
+        "categoryDefaultHint": "تُقترح أطباقه بعد إضافة طبق ليس له اقتراحات خاصة (مثال: المشروبات)."
+      },
+      "errors": {
+        "option_name_required": "يجب أن يكون لكل مجموعة ولكل خيار اسم باللغة الافتراضية."
+      }
+    }
+  },
+  "en": {
+    "menuEditor": {
+      "options": {
+        "title": "Options",
+        "hint": "Size, extras, cooking, \"no sugar\"… The supplement is added to the dish price (0 if free).",
+        "count": "{count, plural, one {# option group} other {# option groups}}",
+        "addGroup": "Add an option group",
+        "groupName": "Group name",
+        "groupPlaceholder": "e.g. Size, Extras, Cooking",
+        "optionName": "Option",
+        "single": "Single choice",
+        "multiple": "Multiple choice",
+        "required": "Required",
+        "min": "Min.",
+        "max": "Max.",
+        "noLimit": "no limit",
+        "addOption": "Add an option",
+        "removeGroup": "Remove group",
+        "removeOption": "Remove option",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "translations": "Translations"
+      },
+      "allergens": {
+        "title": "Allergens",
+        "hint": "The 14 regulated (EU) allergens, shown on the public menu with a legend."
+      },
+      "suggestions": {
+        "title": "Often ordered with",
+        "hint": "Up to 3 dishes suggested to the guest right after this one is added to the cart.",
+        "pick": "Add a suggestion…",
+        "remove": "Remove suggestion",
+        "categoryDefault": "Suggest this category by default",
+        "categoryDefaultHint": "Its dishes are suggested after adding a dish that has no suggestions of its own (e.g. drinks)."
+      },
+      "errors": {
+        "option_name_required": "Every group and option needs a name in the default language."
+      }
+    }
+  }
+}

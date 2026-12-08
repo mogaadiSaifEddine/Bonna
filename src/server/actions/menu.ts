@@ -15,6 +15,7 @@ import { slugify } from "@/lib/slug";
 import { DOC_TYPES, IMAGE_TYPES, saveUpload, UploadError } from "@/lib/uploads";
 import { cleanText, tnPhone } from "@/lib/validation";
 import { ensureMenu, restaurantEditAccess, revalidatePublicMenu, type EditAccess } from "@/server/menus";
+import { parseItemExtras, writeItemExtras } from "@/server/menu-options";
 
 export type MenuResult = { ok: true; id?: string } | { ok: false; error: string };
 
@@ -225,7 +226,7 @@ async function writeCategoryT(tx: Pick<typeof db, "insert" | "delete">, category
 
 const needsDefaultName = (t: z.infer<typeof tSchema>, def: string) => !t[def as keyof typeof t]?.name;
 
-export async function saveCategory(input: { restaurantId: string; id?: string; t: unknown; active?: boolean }): Promise<MenuResult> {
+export async function saveCategory(input: { restaurantId: string; id?: string; t: unknown; active?: boolean; suggestDefault?: boolean }): Promise<MenuResult> {
   return withEdit(input.restaurantId, async ({ restaurant }) => {
     const t = tSchema.safeParse(input.t);
     if (!t.success) return { ok: false, error: "validation" };
@@ -236,13 +237,14 @@ export async function saveCategory(input: { restaurantId: string; id?: string; t
       const id = input.id;
       await db.transaction(async (tx) => {
         if (typeof input.active === "boolean") await tx.update(menuCategories).set({ active: input.active }).where(eq(menuCategories.id, id));
+        if (typeof input.suggestDefault === "boolean") await tx.update(menuCategories).set({ suggestDefault: input.suggestDefault }).where(eq(menuCategories.id, id));
         await writeCategoryT(tx, id, t.data);
       });
       return { ok: true, id };
     }
     const [{ pos }] = await db.select({ pos: max(menuCategories.position) }).from(menuCategories).where(eq(menuCategories.menuId, menu.id));
     const id = await db.transaction(async (tx) => {
-      const [c] = await tx.insert(menuCategories).values({ menuId: menu.id, position: (pos ?? -1) + 1 }).returning({ id: menuCategories.id });
+      const [c] = await tx.insert(menuCategories).values({ menuId: menu.id, position: (pos ?? -1) + 1, suggestDefault: input.suggestDefault === true }).returning({ id: menuCategories.id });
       await writeCategoryT(tx, c.id, t.data);
       return c.id;
     });
@@ -306,7 +308,11 @@ async function itemInMenu(itemId: string, menuId: string) {
   return row ?? null;
 }
 
-export async function saveItem(input: { restaurantId: string; id?: string; data: unknown }): Promise<MenuResult> {
+/**
+ * `extras` (options, allergens, suggestions; see server/menu-options.ts) is optional: callers
+ * that leave it out don't touch those fields.
+ */
+export async function saveItem(input: { restaurantId: string; id?: string; data: unknown; extras?: unknown }): Promise<MenuResult> {
   return withEdit(input.restaurantId, async ({ restaurant, plan, staff }) => {
     const parsed = itemSchema.safeParse(input.data);
     if (!parsed.success) return { ok: false, error: `validation:${parsed.error.issues[0]?.path.join(".")}` };
@@ -314,6 +320,8 @@ export async function saveItem(input: { restaurantId: string; id?: string; data:
     const menu = await menuFor(restaurant.id);
     if (needsDefaultName(d.t, menu.defaultLanguage)) return { ok: false, error: "name_required" };
     if (!(await categoryInMenu(d.categoryId, menu.id))) return { ok: false, error: "not_found" };
+    const extras = await parseItemExtras(input.extras, { menuId: menu.id, defaultLanguage: menu.defaultLanguage, itemId: input.id });
+    if (!extras.ok) return extras;
     if (!staff && !PLAN_FEATURES[plan].timePrices) {
       d.priceLunchMillimes = null;
       d.priceDinnerMillimes = null;
@@ -341,6 +349,7 @@ export async function saveItem(input: { restaurantId: string; id?: string; data:
       await db.transaction(async (tx) => {
         await tx.update(menuItems).set(values).where(eq(menuItems.id, id));
         await writeT(tx, id);
+        await writeItemExtras(tx, id, extras.extras);
       });
       return { ok: true, id };
     }
@@ -351,6 +360,7 @@ export async function saveItem(input: { restaurantId: string; id?: string; data:
     const id = await db.transaction(async (tx) => {
       const [row] = await tx.insert(menuItems).values({ ...values, position: (pos ?? -1) + 1 }).returning({ id: menuItems.id });
       await writeT(tx, row.id);
+      await writeItemExtras(tx, row.id, extras.extras);
       return row.id;
     });
     return { ok: true, id };

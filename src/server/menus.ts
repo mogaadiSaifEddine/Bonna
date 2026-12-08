@@ -8,6 +8,8 @@ import {
 import { menuLocales } from "@/i18n/routing";
 import { AuthError, isStaff, type SessionUser } from "@/lib/auth/session";
 import { listGallery, listSpecials } from "@/server/menu-content";
+import { loadOptionGroups } from "@/server/menu-options";
+import type { OptionGroupDef } from "@/lib/menu-options";
 import { canSelfEdit, type MenuPlan } from "@/lib/menu-plans";
 import { isOnline, subscriptionState, todayInTunis, type SubscriptionState } from "@/lib/subscription";
 
@@ -113,11 +115,14 @@ export type EditorItem = {
   priceDinnerMillimes: number | null;
   photoUploadId: string | null;
   tags: string[];
+  allergens: string[];
+  suggestedItemIds: string[];
+  optionGroups: OptionGroupDef[];
   available: boolean;
   unavailableUntil: string | null;
   t: Translations;
 };
-export type EditorCategory = { id: string; position: number; active: boolean; t: Translations; items: EditorItem[] };
+export type EditorCategory = { id: string; position: number; active: boolean; suggestDefault: boolean; t: Translations; items: EditorItem[] };
 
 export async function getMenuTree(menuId: string, opts: { publicOnly?: boolean } = {}): Promise<EditorCategory[]> {
   const cats = await db
@@ -135,9 +140,12 @@ export async function getMenuTree(menuId: string, opts: { publicOnly?: boolean }
       .where(and(inArray(menuItems.categoryId, catIds), isNull(menuItems.deletedAt)))
       .orderBy(asc(menuItems.position), asc(menuItems.createdAt)),
   ]);
-  const itemT = items.length
-    ? await db.select().from(menuItemTranslations).where(inArray(menuItemTranslations.itemId, items.map((i) => i.id)))
-    : [];
+  const [itemT, groups] = items.length
+    ? await Promise.all([
+        db.select().from(menuItemTranslations).where(inArray(menuItemTranslations.itemId, items.map((i) => i.id))),
+        loadOptionGroups(items.map((i) => i.id)),
+      ])
+    : [[], new Map<string, OptionGroupDef[]>()];
   const tr = <T extends { locale: string; name: string; description: string | null }>(rows: T[]): Translations =>
     Object.fromEntries(rows.map((r) => [r.locale, { name: r.name, description: r.description }]));
 
@@ -145,6 +153,7 @@ export async function getMenuTree(menuId: string, opts: { publicOnly?: boolean }
     id: c.id,
     position: c.position,
     active: c.active,
+    suggestDefault: c.suggestDefault,
     t: tr(catT.filter((x) => x.categoryId === c.id)),
     items: items
       .filter((i) => i.categoryId === c.id)
@@ -157,6 +166,9 @@ export async function getMenuTree(menuId: string, opts: { publicOnly?: boolean }
         priceDinnerMillimes: i.priceDinnerMillimes,
         photoUploadId: i.photoUploadId,
         tags: i.tags,
+        allergens: i.allergens,
+        suggestedItemIds: i.suggestedItemIds,
+        optionGroups: groups.get(i.id) ?? [],
         available: i.available,
         unavailableUntil: i.unavailableUntil?.toISOString() ?? null,
         t: tr(itemT.filter((x) => x.itemId === i.id)),

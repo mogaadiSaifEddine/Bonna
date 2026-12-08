@@ -744,7 +744,8 @@
       "empty_menu": "Le menu est vide : ajoutez d'abord des plats.",
       "contrast": "Contraste insuffisant : couleurs illisibles.",
       "gallery_full": "Galerie pleine (12 photos maximum).",
-      "specials_full": "Maximum 10 plats du jour."
+      "specials_full": "Maximum 10 plats du jour.",
+      "option_name_required": "Chaque groupe et chaque option doivent avoir un nom dans la langue par défaut."
     },
     "preview": "Aperçu",
     "previewLanguage": "Langue de l'aperçu",
@@ -753,7 +754,40 @@
     "photoHint": "JPG, PNG ou WebP. Redimensionnée automatiquement.",
     "copyFromDefault": "Copier depuis la langue par défaut",
     "saveAndAdd": "Enregistrer et ajouter un autre",
-    "itemSaved": "Plat enregistré. Ajoutez le suivant."
+    "itemSaved": "Plat enregistré. Ajoutez le suivant.",
+    "options": {
+      "title": "Options",
+      "hint": "Taille, suppléments, cuisson, « sans sucre »… Le supplément s'ajoute au prix du plat (0 si gratuit).",
+      "count": "{count, plural, one {# groupe d'options} other {# groupes d'options}}",
+      "addGroup": "Ajouter un groupe d'options",
+      "groupName": "Nom du groupe",
+      "groupPlaceholder": "ex. Taille, Suppléments, Cuisson",
+      "optionName": "Option",
+      "single": "Choix unique",
+      "multiple": "Choix multiple",
+      "required": "Obligatoire",
+      "min": "Min.",
+      "max": "Max.",
+      "noLimit": "illimité",
+      "addOption": "Ajouter une option",
+      "removeGroup": "Supprimer le groupe",
+      "removeOption": "Supprimer l'option",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "translations": "Traductions"
+    },
+    "allergens": {
+      "title": "Allergènes",
+      "hint": "Les 14 allergènes réglementaires (UE), affichés sur le menu public avec une légende."
+    },
+    "suggestions": {
+      "title": "Souvent commandé avec",
+      "hint": "Jusqu'à 3 plats proposés au client juste après l'ajout de celui-ci au panier.",
+      "pick": "Ajouter une suggestion…",
+      "remove": "Retirer la suggestion",
+      "categoryDefault": "Suggérer cette catégorie par défaut",
+      "categoryDefaultHint": "Ses plats sont proposés après l'ajout d'un plat sans suggestion propre (ex. boissons)."
+    }
   },
   "subscriptions": {
     "title": "Abonnement menu digital",

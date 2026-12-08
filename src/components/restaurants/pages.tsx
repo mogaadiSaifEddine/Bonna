@@ -211,7 +211,7 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
   const photoUrls = Object.fromEntries(
     categories.flatMap((c) => c.items).filter((i) => i.photoUploadId).map((i) => [i.photoUploadId!, publicFileUrl(i.photoUploadId!)]),
   );
-  const version = JSON.stringify([menu, categories.map((c) => [c.id, c.t, c.active, c.items.map((i) => [i.id, i.t, i.priceMillimes, i.available, i.tags])])]);
+  const version = JSON.stringify([menu, categories.map((c) => [c.id, c.t, c.active, c.items.map((i) => [i.id, i.t, i.priceMillimes, i.available, i.tags, i.allergens, i.optionGroups])])]);
   return (
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
     <div className="space-y-6">

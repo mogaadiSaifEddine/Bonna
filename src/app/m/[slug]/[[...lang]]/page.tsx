@@ -4,7 +4,10 @@ import { notFound } from "next/navigation";
 import type { OpeningHours } from "@/db/schema";
 import { appUrl } from "@/lib/env";
 import { lt } from "@/lib/i18n-text";
-import { LANGUAGE_NAMES, MENU_DICT } from "@/lib/menu-i18n";
+import { LANGUAGE_NAMES, MENU_DICT, MENU_OPTIONS_DICT } from "@/lib/menu-i18n";
+import { ALLERGEN_ICONS, normalizeAllergens } from "@/lib/menu-allergens";
+import { canBeOrdered, fromPrice, hasVariablePrice, localizeGroups, type PublicOptionGroup } from "@/lib/menu-options";
+import { suggestionsFor } from "@/lib/menu-suggestions";
 import { PLAN_FEATURES, publishedLanguages } from "@/lib/menu-plans";
 import { resolveTheme, themeProps } from "@/lib/menu-theme";
 import { money } from "@/lib/money";
@@ -14,7 +17,7 @@ import type { MenuLocale } from "@/i18n/routing";
 import { JsonLd } from "@/components/seo/json-ld";
 import { MenuFilter } from "./menu-filter";
 import { AddDishButton, MyOrders, OrderBar } from "@/components/ordering/ordering-ui";
-import { OrderingProvider } from "@/components/ordering/ordering-context";
+import { OrderingProvider, type Suggestions } from "@/components/ordering/ordering-context";
 import { getPublicMenu, listPublishedSlugs, type Translations } from "@/server/menus";
 
 export const revalidate = 3600; // also revalidated on every edit
@@ -63,6 +66,7 @@ const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[...lang]]">) {
   const { restaurant: r, menu, plan, online, categories, languages, locale, specials, gallery } = await load(params);
   const t = MENU_DICT[locale];
+  const to = MENU_OPTIONS_DICT[locale];
   const features = PLAN_FEATURES[plan];
   const fallback = languages[0];
   const theme = resolveTheme(r.menuTheme);
@@ -75,9 +79,29 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
 
   const orderingOn = features.ordering && online;
   const windows = { lunch: { start: menu?.lunchStart, end: menu?.lunchEnd }, dinner: { start: menu?.dinnerStart, end: menu?.dinnerEnd } };
+
+  // Options resolved to this language once; reused for prices, the selection sheet and suggestions.
+  const optionGroups = new Map<string, PublicOptionGroup[]>(categories.flatMap((c) => c.items.map((i) => [i.id, localizeGroups(i.optionGroups, locale)] as const)));
+  const groupsOf = (id: string) => optionGroups.get(id) ?? [];
+  const pricesOf = (i: { priceMillimes: number | null; priceLunchMillimes: number | null; priceDinnerMillimes: number | null }) => ({ regular: i.priceMillimes, lunch: i.priceLunchMillimes, dinner: i.priceDinnerMillimes });
+  const suggestions: Suggestions = { map: {}, items: {} };
+  if (orderingOn) {
+    const all = categories.flatMap((c) => c.items.map((i) => ({ ...i, catSuggest: c.suggestDefault })));
+    const orderable = new Set(all.filter((i) => i.available && (i.priceMillimes ?? i.priceLunchMillimes ?? i.priceDinnerMillimes) != null && canBeOrdered(groupsOf(i.id))).map((i) => i.id));
+    const defaultItems = all.filter((i) => i.catSuggest);
+    for (const i of all) {
+      const ids = suggestionsFor(i, { orderable, defaultItems });
+      if (ids.length === 0) continue;
+      suggestions.map[i.id] = ids;
+      for (const id of ids) {
+        const target = all.find((x) => x.id === id)!;
+        suggestions.items[id] ??= { menuItemId: id, name: tr(target.t, locale, fallback).name, prices: pricesOf(target), optionGroups: groupsOf(id) };
+      }
+    }
+  }
   const withOrdering = (node: React.ReactNode) =>
     orderingOn ? (
-      <OrderingProvider slug={r.slug} timePrices={features.timePrices} windows={windows}>
+      <OrderingProvider slug={r.slug} timePrices={features.timePrices} windows={windows} suggestions={suggestions}>
         {node}
       </OrderingProvider>
     ) : (
@@ -172,6 +196,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
   const fileMenu = !features.structured && menu?.menuFileUploadId ? publicFileUrl(menu.menuFileUploadId) : null;
   const visible = categories.filter((c) => c.items.length > 0);
   const allTags = [...new Set(visible.flatMap((c) => c.items.flatMap((i) => i.tags)))];
+  const usedAllergens = normalizeAllergens(visible.flatMap((c) => c.items.flatMap((i) => i.allergens)));
   const filterTags = allTags.map((k) => ({ key: k, label: t.tags[k as keyof typeof t.tags] ?? k }));
   const aboutText = lt(r.about?.text, locale);
   const specialsBlock = specials.length > 0 && !fileMenu ? (
@@ -287,6 +312,11 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
                   {c.items.map((it) => {
                     const itr = tr(it.t, locale, fallback);
                     const timed = features.timePrices && (it.priceLunchMillimes != null || it.priceDinnerMillimes != null);
+                    const groups = groupsOf(it.id);
+                    // With options the lowest possible price is shown, prefixed "from" when choices can raise it.
+                    const variable = hasVariablePrice(groups);
+                    const priceText = (p: number) => (variable ? to.from.replace("{price}", money(fromPrice(p, groups))) : money(fromPrice(p, groups)));
+                    const allergens = normalizeAllergens(it.allergens);
                     return (
                       <li key={it.id} data-search={`${itr.name} ${itr.description ?? ""}`.toLowerCase()} data-tags={it.tags.join(" ")} className="m-item">
                         {features.photos && it.photoUploadId ? (
@@ -296,18 +326,34 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
                           <div className="m-row">
                             <h3>{itr.name}</h3>
                             <span className="m-lead" aria-hidden />
-                            {!timed && it.priceMillimes != null ? <span className="m-price">{money(it.priceMillimes)}</span> : null}
+                            {!timed && it.priceMillimes != null ? <span className="m-price">{priceText(it.priceMillimes)}</span> : null}
                           </div>
                           {itr.description ? <p className="m-muted mt-0.5 text-sm">{itr.description}</p> : null}
+                          {groups.length > 0 ? (
+                            <div className="m-opts mt-1 space-y-0.5 text-xs">
+                              {groups.map((g) => (
+                                <p key={g.id} className="m-muted">
+                                  <span className="font-medium">{g.name}: </span>
+                                  {g.options.map((o, oi) => (
+                                    <span key={o.id} className={o.available ? undefined : "line-through"}>
+                                      {oi > 0 ? " · " : ""}
+                                      {o.name}
+                                      {o.priceDeltaMillimes > 0 ? <> (+{money(o.priceDeltaMillimes)})</> : null}
+                                    </span>
+                                  ))}
+                                </p>
+                              ))}
+                            </div>
+                          ) : null}
                           {orderingOn ? (
                             <div className="mt-2 flex justify-end">
-                              <AddDishButton menuItemId={it.id} name={itr.name} prices={{ regular: it.priceMillimes, lunch: it.priceLunchMillimes, dinner: it.priceDinnerMillimes }} available={it.available} labels={t.ordering} />
+                              <AddDishButton menuItemId={it.id} name={itr.name} prices={pricesOf(it)} available={it.available && canBeOrdered(groups)} labels={t.ordering} optionGroups={groups} optLabels={to} />
                             </div>
                           ) : null}
                           {timed ? (
                             <p className="mt-1 flex flex-wrap gap-x-4 text-sm tabular-nums">
-                              {it.priceLunchMillimes != null ? <span>{timeLabel(t.lunch, menu?.lunchStart, menu?.lunchEnd)}: <strong>{money(it.priceLunchMillimes)}</strong></span> : null}
-                              {it.priceDinnerMillimes != null ? <span>{timeLabel(t.dinner, menu?.dinnerStart, menu?.dinnerEnd)}: <strong>{money(it.priceDinnerMillimes)}</strong></span> : null}
+                              {it.priceLunchMillimes != null ? <span>{timeLabel(t.lunch, menu?.lunchStart, menu?.lunchEnd)}: <strong>{priceText(it.priceLunchMillimes)}</strong></span> : null}
+                              {it.priceDinnerMillimes != null ? <span>{timeLabel(t.dinner, menu?.dinnerStart, menu?.dinnerEnd)}: <strong>{priceText(it.priceDinnerMillimes)}</strong></span> : null}
                             </p>
                           ) : null}
                           {it.tags.length || !it.available ? (
@@ -316,6 +362,18 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
                               {it.tags.map((tag) => (
                                 <span key={tag} className="m-tag">
                                   {t.tags[tag as keyof typeof t.tags] ?? tag}
+                                </span>
+                              ))}
+                            </p>
+                          ) : null}
+                          {allergens.length > 0 ? (
+                            <p className="m-allergens m-muted mt-1.5 text-xs">
+                              <span className="font-medium">{to.allergens}: </span>
+                              {allergens.map((a, ai) => (
+                                <span key={a} className="whitespace-nowrap">
+                                  {ai > 0 ? ", " : ""}
+                                  <span aria-hidden>{ALLERGEN_ICONS[a]} </span>
+                                  {to.allergenNames[a]}
                                 </span>
                               ))}
                             </p>
@@ -329,6 +387,17 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
             );
           })
         )}
+        {usedAllergens.length > 0 && !fileMenu ? (
+          <details className="m-card p-3 text-sm">
+            <summary className="cursor-pointer font-medium">{to.allergenLegend}</summary>
+            <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 sm:grid-cols-3">
+              {usedAllergens.map((a) => (
+                <li key={a}><span aria-hidden>{ALLERGEN_ICONS[a]} </span>{to.allergenNames[a]}</li>
+              ))}
+            </ul>
+            <p className="m-muted mt-2 text-xs">{to.allergenNote}</p>
+          </details>
+        ) : null}
         <p className="m-muted text-center text-xs">{t.priceNote}</p>
       </main>
       {aboutBlock}
@@ -337,7 +406,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
       <footer className="m-muted pb-8 text-center text-xs">
         <a href={appUrl()} className="underline-offset-2 hover:underline">{t.poweredBy}</a>
       </footer>
-      {orderingOn ? <OrderBar labels={t.ordering} locale={locale} /> : null}
+      {orderingOn ? <OrderBar labels={t.ordering} locale={locale} optLabels={to} /> : null}
       </>)}
     </Root>
   );

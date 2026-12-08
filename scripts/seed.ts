@@ -285,7 +285,14 @@ async function main() {
   const seedMenu = async (
     restaurantId: string,
     languages: string[],
-    cats: { name: Record<string, string>; items: { name: Record<string, string>; desc?: Record<string, string>; price: number; tags?: string[]; lunch?: number; dinner?: number; available?: boolean }[] }[],
+    cats: {
+      name: Record<string, string>;
+      items: {
+        name: Record<string, string>; desc?: Record<string, string>; price: number; tags?: string[]; lunch?: number; dinner?: number; available?: boolean;
+        allergens?: string[];
+        options?: { name: Record<string, string>; multiple?: boolean; required?: boolean; maxSelect?: number; options: { name: Record<string, string>; delta?: number }[] }[];
+      }[];
+    }[],
   ) => {
     const [menu] = await db.insert(s.menus).values({ restaurantId, languages, defaultLanguage: "fr", lunchStart: "11:30", lunchEnd: "15:30", dinnerStart: "18:30", dinnerEnd: "23:30" }).returning();
     for (const [ci, cat] of cats.entries()) {
@@ -294,8 +301,15 @@ async function main() {
       for (const [ii, it] of cat.items.entries()) {
         const [item] = await db
           .insert(s.menuItems)
-          .values({ categoryId: c.id, position: ii, priceMillimes: it.price, priceLunchMillimes: it.lunch, priceDinnerMillimes: it.dinner, tags: it.tags ?? [], available: it.available ?? true })
+          .values({ categoryId: c.id, position: ii, priceMillimes: it.price, priceLunchMillimes: it.lunch, priceDinnerMillimes: it.dinner, tags: it.tags ?? [], allergens: it.allergens ?? [], available: it.available ?? true })
           .returning();
+        for (const [gi, g] of (it.options ?? []).entries()) {
+          const [group] = await db
+            .insert(s.menuItemOptionGroups)
+            .values({ itemId: item.id, name: g.name, multiple: !!g.multiple, required: !!g.required, minSelect: g.required ? 1 : 0, maxSelect: g.multiple ? (g.maxSelect ?? null) : 1, position: gi })
+            .returning();
+          await db.insert(s.menuItemOptions).values(g.options.map((o, oi) => ({ groupId: group.id, name: o.name, priceDeltaMillimes: o.delta ?? 0, position: oi })));
+        }
         await db.insert(s.menuItemTranslations).values(
           Object.entries(it.name).map(([locale, name]) => ({ itemId: item.id, locale, name, description: it.desc?.[locale] })),
         );
@@ -327,7 +341,7 @@ async function main() {
     {
       name: { fr: "Entrées", ar: "مقبلات", en: "Starters", de: "Vorspeisen", it: "Antipasti" },
       items: [
-        { name: { fr: "Brik à l'œuf", ar: "بريك بالعظم", en: "Egg brik", de: "Brik mit Ei", it: "Brik all'uovo" }, price: 4000 },
+        { name: { fr: "Brik à l'œuf", ar: "بريك بالعظم", en: "Egg brik", de: "Brik mit Ei", it: "Brik all'uovo" }, price: 4000, allergens: ["gluten", "eggs"] },
         { name: { fr: "Salade méchouia", ar: "سلطة مشوية", en: "Mechouia salad", de: "Mechouia-Salat", it: "Insalata mechouia" }, price: 7000, tags: ["spicy", "vegetarian"] },
       ],
     },
@@ -336,7 +350,31 @@ async function main() {
       items: [
         { name: { fr: "Couscous au poisson", ar: "كسكسي بالحوت", en: "Fish couscous", de: "Fisch-Couscous", it: "Cuscus di pesce" }, price: 28000, lunch: 24000, dinner: 28000, tags: ["chef"] },
         { name: { fr: "Ojja merguez", ar: "عجة مرقاز", en: "Merguez ojja", de: "Ojja mit Merguez", it: "Ojja con merguez" }, price: 16000, tags: ["spicy"] },
-        { name: { fr: "Grillade mixte", ar: "مشوي مشكل", en: "Mixed grill", de: "Gemischter Grill", it: "Grigliata mista" }, price: 35000 },
+        {
+          name: { fr: "Grillade mixte", ar: "مشوي مشكل", en: "Mixed grill", de: "Gemischter Grill", it: "Grigliata mista" },
+          price: 35000,
+          allergens: ["mustard"],
+          options: [
+            {
+              name: { fr: "Cuisson", ar: "درجة الطهي", en: "Cooking", de: "Garstufe", it: "Cottura" },
+              required: true,
+              options: [
+                { name: { fr: "Saignant", ar: "نصف مستوي", en: "Rare", de: "Blutig", it: "Al sangue" } },
+                { name: { fr: "À point", ar: "متوسط", en: "Medium", de: "Medium", it: "Media" } },
+                { name: { fr: "Bien cuit", ar: "مستوي جيدًا", en: "Well done", de: "Durchgebraten", it: "Ben cotta" } },
+              ],
+            },
+            {
+              name: { fr: "Suppléments", ar: "إضافات", en: "Extras", de: "Extras", it: "Extra" },
+              multiple: true,
+              maxSelect: 2,
+              options: [
+                { name: { fr: "Frites", ar: "بطاطا مقلية", en: "Fries", de: "Pommes", it: "Patatine" }, delta: 3000 },
+                { name: { fr: "Salade", ar: "سلطة", en: "Salad", de: "Salat", it: "Insalata" }, delta: 2500 },
+              ],
+            },
+          ],
+        },
       ],
     },
   ]);

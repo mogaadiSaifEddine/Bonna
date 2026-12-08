@@ -1249,6 +1249,16 @@
     "saveSettings": "حفظ الإعدادات",
     "planNotice": "الطلب عبر الإنترنت مشمول في باقة Premium.",
     "selfService": "خدمة ذاتية",
-    "selfServiceHint": "يستلم الزبون طلبه من الكاونتر ويُعلم عندما يكون جاهزاً."
+    "selfServiceHint": "يستلم الزبون طلبه من الكاونتر ويُعلم عندما يكون جاهزاً.",
+    "tokenRotation": "تجديد رموز QR",
+    "tokenRotationOff": "يدوياً فقط",
+    "tokenRotationDaily": "كل يوم (الساعة 3 صباحاً)",
+    "tokenRotationWeekly": "كل أسبوع (الساعة 3 صباحاً)",
+    "tokenRotationHint": "تتوقف رموز QR القديمة عند كل تجديد: أعد طباعة ورقة الرموز بعد ذلك.",
+    "rotateAllTitle": "تجديد رموز QR",
+    "rotateAllHint": "يلغي كل رموز QR الحالية (مفيد إذا تم تصوير أحدها). أعد طباعة ورقة الرموز بعد ذلك. الطاولات المفتوحة لا تتأثر.",
+    "rotateAllButton": "تجديد كل رموز QR",
+    "rotateAllConfirm": "ستتوقف رموز QR الحالية عن العمل. متابعة؟",
+    "rotateAllDone": "تم تجديد رموز QR"
   }
 }

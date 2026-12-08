@@ -23,6 +23,8 @@ export const DEFAULT_ORDERING: RestaurantOrdering = {
   requireAcceptance: true,
   prepMinutes: 15,
   selfService: false,
+  tokenRotation: "off",
+  tokenRotatedAt: null,
 };
 
 /** Stored settings merged over the defaults. */

@@ -8,7 +8,7 @@ import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { RestaurantOrdering } from "@/db/schema";
-import { createTable, deleteTable, regenerateTableToken, saveOrderingSettings, updateTable } from "@/server/actions/tables";
+import { createTable, deleteTable, regenerateTableToken, rotateAllTableTokens, saveOrderingSettings, updateTable } from "@/server/actions/tables";
 
 export type TableRow = { id: string; label: string; area: string | null; active: boolean; token: string; openTabId: string | null };
 
@@ -164,6 +164,19 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
             {t("prepMinutes")}
             <Input type="number" min={0} max={240} value={form.prepMinutes} onChange={(e) => setForm({ ...form, prepMinutes: Number(e.target.value) })} />
           </label>
+          <label className="grid max-w-xs gap-1 text-sm">
+            {t("tokenRotation")}
+            <select
+              value={form.tokenRotation}
+              onChange={(e) => setForm({ ...form, tokenRotation: e.target.value as RestaurantOrdering["tokenRotation"] })}
+              className="rounded-md border bg-background px-3 py-2"
+            >
+              <option value="off">{t("tokenRotationOff")}</option>
+              <option value="daily">{t("tokenRotationDaily")}</option>
+              <option value="weekly">{t("tokenRotationWeekly")}</option>
+            </select>
+            <span className="text-xs text-muted-foreground">{t("tokenRotationHint")}</span>
+          </label>
           <Button
             onClick={() => run(() => saveOrderingSettings({ restaurantId, ...form }), t("saveSettings"))}
             disabled={!canEdit || busy}
@@ -171,6 +184,18 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
             {t("saveSettings")}
           </Button>
         </fieldset>
+      </section>
+
+      <section className="space-y-2 rounded-xl border p-4">
+        <h2 className="text-lg font-semibold">{t("rotateAllTitle")}</h2>
+        <p className="text-sm text-muted-foreground">{t("rotateAllHint")}</p>
+        <Button
+          variant="outline"
+          disabled={!canEdit || busy}
+          onClick={() => confirm(t("rotateAllConfirm")) && run(() => rotateAllTableTokens({ restaurantId }), t("rotateAllDone"))}
+        >
+          {t("rotateAllButton")}
+        </Button>
       </section>
     </div>
   );

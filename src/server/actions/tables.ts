@@ -11,6 +11,7 @@ import { PLAN_FEATURES } from "@/lib/menu-plans";
 import { cleanText } from "@/lib/validation";
 import { restaurantEditAccess } from "@/server/menus";
 import { DEFAULT_ORDERING, orderingSettings } from "@/server/menu-orders";
+import { rotateTableTokens } from "@/server/table-tokens";
 
 export type TableResult = { ok: true; id?: string; token?: string } | { ok: false; error: string };
 
@@ -94,6 +95,14 @@ export async function updateTable(input: { restaurantId: string; tableId: string
   });
 }
 
+/** Rotates every table's QR token now (e.g. after a QR code was photographed). Reprint the QR sheet afterwards. */
+export async function rotateAllTableTokens(input: { restaurantId: string }): Promise<TableResult> {
+  return guarded(input.restaurantId, async ({ restaurant }) => {
+    await rotateTableTokens(restaurant.id);
+    return { ok: true };
+  });
+}
+
 /** Issues a new token; the old QR code stops working immediately. */
 export async function regenerateTableToken(input: { restaurantId: string; tableId: string }): Promise<TableResult> {
   return guarded(input.restaurantId, async ({ restaurant }) => {
@@ -133,6 +142,7 @@ const settingsSchema = z.object({
   paused: z.boolean(),
   requireAcceptance: z.boolean(),
   selfService: z.boolean(),
+  tokenRotation: z.enum(["off", "daily", "weekly"]),
   prepMinutes: z.number().int().min(0).max(240),
 });
 

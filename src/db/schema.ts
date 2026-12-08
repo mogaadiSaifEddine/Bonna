@@ -952,6 +952,10 @@ export type RestaurantOrdering = {
   prepMinutes: number;
   /** Self-service shop: customers collect at the counter and get a "ready" alert. */
   selfService: boolean;
+  /** Automatic QR token rotation: off (manual only), daily, or weekly. */
+  tokenRotation: "off" | "daily" | "weekly";
+  /** When the QR tokens were last rotated (manually or by the schedule), ISO string. */
+  tokenRotatedAt: string | null;
 };
 
 export const menuOrderKind = pgEnum("menu_order_kind", ["dine_in", "takeaway"]);

@@ -1249,6 +1249,16 @@
     "saveSettings": "Save settings",
     "planNotice": "Online ordering is included in the Premium plan.",
     "selfService": "Self-service",
-    "selfServiceHint": "Customers collect their order at the counter and are alerted when it is ready."
+    "selfServiceHint": "Customers collect their order at the counter and are alerted when it is ready.",
+    "tokenRotation": "QR code rotation",
+    "tokenRotationOff": "Manual only",
+    "tokenRotationDaily": "Every day (at 3 am)",
+    "tokenRotationWeekly": "Every week (at 3 am)",
+    "tokenRotationHint": "Old QR codes stop working at each rotation: reprint the QR sheet afterwards.",
+    "rotateAllTitle": "Renew QR codes",
+    "rotateAllHint": "Invalidates every current QR code (useful if one was photographed). Reprint the QR sheet afterwards. Open tabs are not affected.",
+    "rotateAllButton": "Renew all QR codes",
+    "rotateAllConfirm": "Current QR codes will stop working. Continue?",
+    "rotateAllDone": "QR codes renewed"
   }
 }

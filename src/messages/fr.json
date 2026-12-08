@@ -1249,6 +1249,16 @@
     "saveSettings": "Enregistrer les réglages",
     "planNotice": "La commande en ligne est incluse dans le plan Premium.",
     "selfService": "Self-service",
-    "selfServiceHint": "Le client récupère sa commande au comptoir et est prévenu quand elle est prête."
+    "selfServiceHint": "Le client récupère sa commande au comptoir et est prévenu quand elle est prête.",
+    "tokenRotation": "Rotation des QR codes",
+    "tokenRotationOff": "Manuelle uniquement",
+    "tokenRotationDaily": "Chaque jour (à 3 h)",
+    "tokenRotationWeekly": "Chaque semaine (à 3 h)",
+    "tokenRotationHint": "Les anciens QR codes cessent de fonctionner à chaque rotation : réimprimez la feuille de QR après.",
+    "rotateAllTitle": "Renouveler les QR codes",
+    "rotateAllHint": "Invalide tous les QR codes actuels (utile si un QR a été photographié). Réimprimez ensuite la feuille de QR. Les tables déjà ouvertes ne sont pas affectées.",
+    "rotateAllButton": "Renouveler tous les QR codes",
+    "rotateAllConfirm": "Les QR codes actuels cesseront de fonctionner. Continuer ?",
+    "rotateAllDone": "QR codes renouvelés"
   }
 }

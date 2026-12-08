@@ -1,6 +1,6 @@
 "use server";
 
-import { and, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/db";
@@ -9,6 +9,7 @@ import { assertRole, AuthError } from "@/lib/auth/session";
 import { MENU_PLANS } from "@/lib/menu-plans";
 import { slugify } from "@/lib/slug";
 import { cycleMonths, renewalPeriod, subscriptionState, todayInTunis } from "@/lib/subscription";
+import { canCreateRestaurant, TRIAL_PLAN, trialEligible, trialPeriod } from "@/lib/trial";
 import { cleanText } from "@/lib/validation";
 import { revalidatePublicMenu } from "@/server/menus";
 
@@ -64,7 +65,7 @@ export async function renewSubscription(input: unknown): Promise<SubResult> {
         // Extend the same row: one subscription per restaurant, history via payments.
         await tx
           .update(subscriptions)
-          .set({ plan: d.plan, billingCycle: d.cycle, priceMillimes: d.priceMillimes, endsOn: period.endsOn, lastRenewedAt: new Date(), renewedById: userId, notes: d.notes ?? running.notes })
+          .set({ plan: d.plan, billingCycle: d.cycle, priceMillimes: d.priceMillimes, endsOn: period.endsOn, trial: false, lastRenewedAt: new Date(), renewedById: userId, notes: d.notes ?? running.notes })
           .where(eq(subscriptions.id, running.id));
         subId = running.id;
       } else {
@@ -116,6 +117,35 @@ export async function cancelSubscription(subscriptionId: string): Promise<SubRes
   });
 }
 
+type Tx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+const restaurantInput = z.object({ name: cleanText(80).pipe(z.string().min(2)), slug: cleanText(48).optional() });
+
+/** The user's client record, created on first need (users who signed up on their own have none). */
+async function ensureClient(user: { id: string; phone: string | null }) {
+  await db.insert(clients).values({ userId: user.id, phone: user.phone }).onConflictDoNothing({ target: clients.userId });
+  const [client] = await db.select({ id: clients.id }).from(clients).where(eq(clients.userId, user.id)).limit(1);
+  return client ?? null;
+}
+
+/** First free slug derived from the wish (or the name): `name`, `name-2`, ... */
+async function freeSlug(wish: string) {
+  const base = slugify(wish) || "restaurant";
+  let slug = base;
+  for (let i = 2; ; i++) {
+    const [clash] = await db.select({ id: restaurants.id }).from(restaurants).where(eq(restaurants.slug, slug)).limit(1);
+    if (!clash) return slug;
+    slug = `${base}-${i}`;
+  }
+}
+
+async function insertRestaurant(tx: Tx, clientId: string, name: string, slug: string) {
+  const [r] = await tx.insert(restaurants).values({ clientId, name, slug }).returning({ id: restaurants.id });
+  await tx.insert(menus).values({ restaurantId: r.id });
+  return r.id;
+}
+
+/** Staff: creates a restaurant for any user account (no trial; subscriptions are recorded by admin). */
 export async function createRestaurant(input: unknown): Promise<SubResult> {
   try {
     await assertRole(["admin", "designer"]);
@@ -123,26 +153,61 @@ export async function createRestaurant(input: unknown): Promise<SubResult> {
     if (e instanceof AuthError) return { ok: false, error: e.code };
     throw e;
   }
-  const parsed = z.object({ ownerUserId: z.uuid(), name: cleanText(80).pipe(z.string().min(2)), slug: cleanText(48).optional() }).safeParse(input);
+  const parsed = restaurantInput.extend({ ownerUserId: z.uuid() }).safeParse(input);
   if (!parsed.success) return { ok: false, error: "validation" };
-  // The owner is a user account; give them a client record if they signed up on their own.
   const [owner] = await db.select({ id: users.id, phone: users.phone }).from(users).where(eq(users.id, parsed.data.ownerUserId)).limit(1);
   if (!owner) return { ok: false, error: "not_found" };
-  await db.insert(clients).values({ userId: owner.id, phone: owner.phone }).onConflictDoNothing({ target: clients.userId });
-  const [client] = await db.select({ id: clients.id }).from(clients).where(eq(clients.userId, owner.id)).limit(1);
+  const client = await ensureClient(owner);
   if (!client) return { ok: false, error: "not_found" };
-  const base = slugify(parsed.data.slug || parsed.data.name) || "restaurant";
-  let slug = base;
-  for (let i = 2; ; i++) {
-    const [clash] = await db.select({ id: restaurants.id }).from(restaurants).where(eq(restaurants.slug, slug)).limit(1);
-    if (!clash) break;
-    slug = `${base}-${i}`;
-  }
-  const id = await db.transaction(async (tx) => {
-    const [r] = await tx.insert(restaurants).values({ clientId: client.id, name: parsed.data.name, slug }).returning({ id: restaurants.id });
-    await tx.insert(menus).values({ restaurantId: r.id });
-    return r.id;
-  });
+  const slug = await freeSlug(parsed.data.slug || parsed.data.name);
+  const id = await db.transaction((tx) => insertRestaurant(tx, client.id, parsed.data.name, slug));
   revalidatePath("/[locale]/admin/restaurants", "layout");
   return { ok: true, id };
+}
+
+/**
+ * Self-serve: a signed-up client creates their own restaurant (up to MAX_SELF_SERVE_RESTAURANTS).
+ * The first one starts a free premium trial, once per client.
+ */
+export async function createMyRestaurant(input: unknown): Promise<SubResult & { trial?: boolean }> {
+  let userId: string;
+  try {
+    userId = (await assertRole(["client"])).id;
+  } catch (e) {
+    if (e instanceof AuthError) return { ok: false, error: e.code };
+    throw e;
+  }
+  const parsed = restaurantInput.safeParse(input);
+  if (!parsed.success) return { ok: false, error: "validation" };
+  const [owner] = await db.select({ id: users.id, phone: users.phone }).from(users).where(eq(users.id, userId)).limit(1);
+  if (!owner) return { ok: false, error: "not_found" };
+  const client = await ensureClient(owner);
+  if (!client) return { ok: false, error: "not_found" };
+  const slug = await freeSlug(parsed.data.slug || parsed.data.name);
+
+  const res = await db.transaction(async (tx) => {
+    // Lock the client row: concurrent submissions cannot both pass the limit or both start a trial.
+    const [locked] = await tx.select({ id: clients.id, trialUsedAt: clients.trialUsedAt }).from(clients).where(eq(clients.id, client.id)).for("update");
+    const [{ n }] = await tx.select({ n: count() }).from(restaurants).where(and(eq(restaurants.clientId, client.id), isNull(restaurants.deletedAt)));
+    if (!canCreateRestaurant(n)) return null;
+    // Any past subscription (even on a deleted restaurant) rules the trial out.
+    const [had] = await tx
+      .select({ id: subscriptions.id })
+      .from(subscriptions)
+      .innerJoin(restaurants, eq(restaurants.id, subscriptions.restaurantId))
+      .where(eq(restaurants.clientId, client.id))
+      .limit(1);
+    const id = await insertRestaurant(tx, client.id, parsed.data.name, slug);
+    const trial = trialEligible(locked ?? null, !!had);
+    if (trial) {
+      const period = trialPeriod(todayInTunis());
+      await tx.insert(subscriptions).values({ restaurantId: id, plan: TRIAL_PLAN, trial: true, priceMillimes: 0, startsOn: period.startsOn, endsOn: period.endsOn, notes: "trial" });
+      await tx.update(clients).set({ trialUsedAt: new Date() }).where(eq(clients.id, client.id));
+    }
+    return { id, trial };
+  });
+  if (!res) return { ok: false, error: "restaurant_limit" };
+  revalidatePath("/[locale]/admin/restaurants", "layout");
+  revalidatePath("/[locale]/compte", "layout");
+  return { ok: true, id: res.id, trial: res.trial };
 }

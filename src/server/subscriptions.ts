@@ -42,7 +42,8 @@ export async function activatePackSubscriptions(
 
   await tx.insert(subscriptions).values({
     restaurantId: order.restaurantId,
-    plan: current && PLAN_RANK[current.plan] > PLAN_RANK[plan] ? current.plan : plan,
+    // A running free trial (premium) must not upgrade the paid plan.
+    plan: current && !current.trial && PLAN_RANK[current.plan] > PLAN_RANK[plan] ? current.plan : plan,
     billingCycle: months % 12 === 0 ? "yearly" : "monthly",
     priceMillimes: 0, // included in the pack price
     startsOn: period.startsOn,

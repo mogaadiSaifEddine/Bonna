@@ -269,6 +269,8 @@ export const clients = pgTable(
     city: text(),
     address: text(),
     notes: text(),
+    /** Set when the client's one free trial was started (one trial per client, not per restaurant). */
+    trialUsedAt: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
     deletedAt: deletedAt(),
@@ -739,6 +741,8 @@ export const subscriptions = pgTable(
     startsOn: date({ mode: "string" }).notNull(),
     endsOn: date({ mode: "string" }).notNull(),
     status: subscriptionStatus().notNull().default("active"),
+    /** Free self-serve trial (no payment, no grace period). Cleared when converted to a paid subscription. */
+    trial: boolean().notNull().default(false),
     lastRenewedAt: timestamp({ withTimezone: true }),
     renewedById: uuid().references(() => users.id, { onDelete: "set null" }),
     sourceOrderId: uuid().references(() => orders.id, { onDelete: "set null" }),

@@ -5,7 +5,7 @@ import type { OpeningHours } from "@/db/schema";
 import { appUrl } from "@/lib/env";
 import { lt } from "@/lib/i18n-text";
 import { LANGUAGE_NAMES, MENU_DICT } from "@/lib/menu-i18n";
-import { PLAN_FEATURES, publishedLanguages } from "@/lib/menu-plans";
+import { PLAN_FEATURES, publishedLanguages, showFileMenu } from "@/lib/menu-plans";
 import { resolveTheme, themeProps } from "@/lib/menu-theme";
 import { money } from "@/lib/money";
 import { publicFileUrl } from "@/lib/storage";
@@ -169,8 +169,10 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
     );
   }
 
-  const fileMenu = !features.structured && menu?.menuFileUploadId ? publicFileUrl(menu.menuFileUploadId) : null;
   const visible = categories.filter((c) => c.items.length > 0);
+  const fileMenu = menu?.menuFileUploadId && showFileMenu({ structured: features.structured, hasFile: true, structuredItems: visible.length })
+    ? publicFileUrl(menu.menuFileUploadId)
+    : null;
   const allTags = [...new Set(visible.flatMap((c) => c.items.flatMap((i) => i.tags)))];
   const filterTags = allTags.map((k) => ({ key: k, label: t.tags[k as keyof typeof t.tags] ?? k }));
   const aboutText = lt(r.about?.text, locale);

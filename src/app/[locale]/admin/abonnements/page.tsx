@@ -60,7 +60,7 @@ export default async function SubscriptionsPage({ params, searchParams }: PagePr
                     <Link href={`/admin/restaurants/${s.restaurantId}`} className="font-medium hover:underline">{restaurantName}</Link>
                     <div className="text-xs text-muted-foreground">{ownerName}</div>
                   </TableCell>
-                  <TableCell>{t(`plans.${s.plan}`)} · {t(s.billingCycle)}</TableCell>
+                  <TableCell>{t(`plans.${s.plan}`)} · {s.trial ? t("trial") : t(s.billingCycle)}</TableCell>
                   <TableCell className="tabular-nums">
                     {s.endsOn}
                     <div className="text-xs text-muted-foreground">{left >= 0 ? t("daysLeft", { count: left }) : t("daysAgo", { count: -left })}</div>

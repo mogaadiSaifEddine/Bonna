@@ -20,6 +20,7 @@ export function SiteFooter() {
         <nav aria-label={t("nav.catalogue")} className="flex flex-col gap-2 text-sm">
           <Link href="/produits" className="hover:underline">{t("nav.catalogue")}</Link>
           <Link href="/packs" className="hover:underline">{t("nav.packs")}</Link>
+          <Link href="/tarifs" className="hover:underline">{t("nav.pricing")}</Link>
           <Link href="/panier" className="hover:underline">{t("nav.cart")}</Link>
         </nav>
         <nav aria-label="Solutions" className="flex flex-col gap-2 text-sm">

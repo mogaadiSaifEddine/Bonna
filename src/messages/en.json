@@ -37,7 +37,8 @@
     "admin": "Admin",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "menu": "Menu"
+    "menu": "Menu",
+    "pricing": "Pricing"
   },
   "home": {
     "heroTitle": "Everything for your restaurant, printed and digital",
@@ -690,7 +691,7 @@
     "dinnerStart": "Dinner from",
     "dinnerEnd": "Dinner until",
     "menuFile": "Menu (PDF or image)",
-    "menuFileHint": "Basic plan: your menu is shown as a file.",
+    "menuFileHint": "This file is shown on the public menu while the detailed menu is empty.",
     "currentFile": "Current file",
     "removeFile": "Remove",
     "basicStructuredNote": "Basic plan: the detailed menu is not published (only the file is).",
@@ -744,7 +745,8 @@
       "empty_menu": "The menu is empty: add some dishes first.",
       "contrast": "Not enough contrast: colours are hard to read.",
       "gallery_full": "Gallery full (12 photos maximum).",
-      "specials_full": "Maximum 10 daily specials."
+      "specials_full": "Maximum 10 daily specials.",
+      "restaurant_limit": "You already have a restaurant. Contact us to add more."
     },
     "preview": "Preview",
     "previewLanguage": "Preview language",
@@ -803,7 +805,8 @@
       "all": "All"
     },
     "remind": "Remind (WhatsApp)",
-    "reminderMessage": "Hello, the digital menu of {name} expires on {date}. Would you like to renew it? — Bonna"
+    "reminderMessage": "Hello, the digital menu of {name} expires on {date}. Would you like to renew it? — Bonna",
+    "trial": "Free trial"
   },
   "links": {
     "title": "Links & QR",
@@ -1300,5 +1303,81 @@
     "qrStyle": "QR style",
     "qrStyleDefault": "Restaurant colour (like the menu QR)",
     "qrLogo": "Logo in the centre"
+  },
+  "selfServe": {
+    "title": "Create my restaurant",
+    "trialText": "Set up your digital menu in a minute: {days}-day free trial with every Premium feature (table ordering included), no commitment.",
+    "noTrialText": "Create your restaurant, then choose a plan to put your menu online.",
+    "submitTrial": "Start the free trial",
+    "submit": "Create the restaurant",
+    "createdTrial": "Restaurant created: your {days}-day free trial starts today.",
+    "created": "Restaurant created.",
+    "moreRestaurants": "Need to add another restaurant?",
+    "moreRestaurantsMessage": "Hello Bonna, I would like to add another restaurant to my account.",
+    "contactUs": "Contact us",
+    "trialLeft": "{count, plural, =1 {Premium free trial: last day} other {Premium free trial: # days left}}",
+    "trialEnded": "Your free trial has ended",
+    "noSubscription": "No active subscription",
+    "subscriptionEnds": "Your subscription ends on {date}",
+    "subscriptionEnded": "Your subscription has expired",
+    "trialHint": "Your menu stays online until {date}. Choose a plan to continue without interruption: remaining trial days are not lost.",
+    "subscribeHint": "Choose a plan to put or keep your menu online.",
+    "subscribeMessage": "Hello Bonna, I would like to subscribe to the {plan} plan for the digital menu of {name} (/m/{slug}).",
+    "perMonth": "month",
+    "perYear": "year",
+    "choosePlan": "Choose {plan}",
+    "paymentNote": "Pay in cash, by bank transfer or D17: your subscription starts as soon as we receive it.",
+    "comparePlans": "Compare plans"
+  },
+  "pricing": {
+    "home": "Home",
+    "metaTitle": "QR digital menu pricing",
+    "metaDescription": "QR digital menu for restaurants and cafés in Tunisia: Basic, Standard and Premium plans, monthly or yearly. {days}-day free trial.",
+    "title": "Digital menu pricing",
+    "lead": "A multilingual QR menu for your restaurant or café, from a few dinars a month. Try every feature free for {days} days.",
+    "cta": "{days}-day free trial",
+    "whatsapp": "Questions? WhatsApp",
+    "whatsappMessage": "Hello Bonna, I have a question about digital menu pricing.",
+    "noCard": "No credit card, no commitment.",
+    "plansTitle": "Plans",
+    "popular": "Most popular",
+    "tagline": {
+      "basic": "Your menu online, updated by our team.",
+      "standard": "Edit your menu yourself, with photos.",
+      "premium": "Everything in Standard, plus 6 languages, lunch/dinner prices and ordering."
+    },
+    "perMonth": "month",
+    "perYear": "year",
+    "orYearly": "or {price} per year",
+    "save": "save {amount}",
+    "trialNote": "The {days}-day free trial includes every Premium feature. Then you pick the plan that suits you.",
+    "compareTitle": "Compare plans",
+    "feature": "Feature",
+    "features": {
+      "structured": "Detailed menu (categories, dishes, prices)",
+      "qr": "QR code and short link",
+      "languages": "Menu languages",
+      "selfEdit": "Menu editing",
+      "design": "Design customisation",
+      "photos": "Dish photos",
+      "timePrices": "Lunch / dinner prices",
+      "ordering": "Table and takeaway ordering",
+      "price": "Price"
+    },
+    "languagesCount": "{count, plural, one {# language} other {# languages}}",
+    "editedByBonna": "By the Bonna team",
+    "included": "Included",
+    "notIncluded": "Not included",
+    "faqTitle": "Frequently asked questions",
+    "faq1q": "How does the free trial work?",
+    "faq1a": "Create your account, then your restaurant: you get every Premium feature for {days} days, no credit card needed. One trial per customer.",
+    "faq2q": "What happens when the trial ends?",
+    "faq2a": "We email you before it ends. If you don't pick a plan, your public menu simply goes offline; your data is kept.",
+    "faq3q": "How do I pay?",
+    "faq3a": "In cash, by bank transfer or with D17. Your subscription starts as soon as we receive the payment.",
+    "faq4q": "Can I change plans?",
+    "faq4a": "Yes, at any time: message us on WhatsApp and we adjust your plan.",
+    "bottomText": "Ready to go digital? Start your {days}-day free trial now.",
+    "packsLink": "Need printed items too? See our menu + print packs"
   }
 }

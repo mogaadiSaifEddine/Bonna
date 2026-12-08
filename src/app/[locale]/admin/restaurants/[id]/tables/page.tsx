@@ -7,5 +7,5 @@ export default async function AdminTablesPage({ params }: PageProps<"/[locale]/a
   const { locale, id } = await params;
   setRequestLocale(locale as "fr");
   const user = await requireRole(["admin", "designer"]);
-  return <TablesPanel data={await loadRestaurantPage(user, id)} />;
+  return <TablesPanel data={await loadRestaurantPage(user, id)} user={user} />;
 }

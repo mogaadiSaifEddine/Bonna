@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/ui/back-link";
 import { eq } from "drizzle-orm";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -33,7 +34,7 @@ export default async function AdminLinkPage({ params }: PageProps<"/[locale]/adm
   return (
     <div className="space-y-6">
       <div className="space-y-1">
-        <Link href="/admin/liens" className="text-sm text-muted-foreground hover:underline">← {t("title")}</Link>
+        <BackLink href="/admin/liens" label={t("title")} />
         <div className="flex flex-wrap items-center gap-2">
           <h1 className="text-2xl font-semibold">{link.label || link.code}</h1>
           <Badge variant="secondary">{t(`kinds.${link.kind}`)}</Badge>

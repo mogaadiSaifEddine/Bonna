@@ -7,5 +7,5 @@ export default async function AdminRestaurantPage({ params }: PageProps<"/[local
   setRequestLocale(locale as "fr");
   const user = await requireRole(["admin", "designer"]);
   const data = await loadRestaurantPage(user, id);
-  return <RestaurantProfileView data={data} adminSubscription={user.role === "admin"} />;
+  return <RestaurantProfileView data={data} adminSubscription={user.role === "admin"} base={`/admin/restaurants/${id}`} />;
 }

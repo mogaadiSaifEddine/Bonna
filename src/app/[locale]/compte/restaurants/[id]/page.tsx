@@ -8,5 +8,5 @@ export default async function AccountRestaurantPage({ params }: PageProps<"/[loc
   const { locale, id } = await params;
   setRequestLocale(locale as "fr");
   const user = await requireUser(`/compte/restaurants/${id}`);
-  return <RestaurantProfileView data={await loadRestaurantPage(user, id)} adminSubscription={false} />;
+  return <RestaurantProfileView data={await loadRestaurantPage(user, id)} adminSubscription={false} base={`/compte/restaurants/${id}`} />;
 }

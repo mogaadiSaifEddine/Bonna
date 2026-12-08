@@ -1,15 +1,14 @@
 "use client";
 import { Check, Send, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { OrderStatus } from "@/db/schema";
-import { useRouter } from "@/i18n/navigation";
-import { loose } from "@/lib/i18n-dynamic";
+import { useAction } from "@/components/ui/use-action";
 import {
   acceptClientFile,
   assignDesigner,
@@ -22,26 +21,22 @@ import {
   type AdminResult,
 } from "@/server/actions/admin-orders";
 
+/** Admin order actions: shared runner, plus a WhatsApp follow-up toast when the server returns a link. */
 function useAdminAction() {
   const t = useTranslations("adminOrders");
-  const router = useRouter();
-  const [pending, start] = useTransition();
+  const { pending, run: runAction } = useAction("adminOrders");
   const run = (fn: () => Promise<AdminResult>, onOk?: () => void) =>
-    start(async () => {
-      const res = await fn();
-      if (!res.ok) {
-        const lt = loose(t);
-        toast.error(lt.has(`errors.${res.error}`) ? lt(`errors.${res.error}`) : t("errors.generic"));
-        return;
-      }
-      onOk?.();
-      if (res.whatsappUrl) {
-        toast.success(t("done"), {
-          duration: 15000,
-          action: { label: t("whatsapp"), onClick: () => window.open(res.whatsappUrl, "_blank", "noopener") },
-        });
-      } else toast.success(t("done"));
-      router.refresh();
+    runAction(fn, {
+      silent: true,
+      onOk: (res) => {
+        onOk?.();
+        if (res.whatsappUrl) {
+          toast.success(t("done"), {
+            duration: 15000,
+            action: { label: t("whatsapp"), onClick: () => window.open(res.whatsappUrl, "_blank", "noopener") },
+          });
+        } else toast.success(t("done"));
+      },
     });
   return { pending, run };
 }

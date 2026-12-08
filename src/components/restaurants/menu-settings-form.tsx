@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { menuLocales, type MenuLocale } from "@/i18n/routing";
 import { LANGUAGE_NAMES } from "@/lib/menu-i18n";
 import { updateMenuSettings } from "@/server/actions/menu";
-import { useAction } from "./use-action";
+import { useAction } from "@/components/ui/use-action";
 
 export function MenuSettingsForm({ restaurantId, settings, allowedLanguages, structured, timePrices, canEdit, menuFileUrl }: {
   restaurantId: string;

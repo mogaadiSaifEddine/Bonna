@@ -4,13 +4,15 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { useAction } from "@/components/restaurants/use-action";
+import { useAction } from "@/components/ui/use-action";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { applyMenuTemplate, copyTemplate, deleteTemplate, renameTemplate, saveMenuTemplate } from "@/server/actions/templates";
 import type { TemplateView } from "./template-types";
 
 export function MenuTemplates({ restaurantId, templates, canEdit, isAdmin }: { restaurantId: string; templates: TemplateView[]; canEdit: boolean; isAdmin: boolean }) {
   const t = useTranslations("templates");
   const { run, pending } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   const [name, setName] = useState("");
   const [predefined, setPredefined] = useState(false);
 
@@ -37,7 +39,7 @@ export function MenuTemplates({ restaurantId, templates, canEdit, isAdmin }: { r
               <Button
                 size="sm"
                 disabled={!canEdit || pending}
-                onClick={() => { if (window.confirm(t("applyConfirm", { name: tpl.name }))) run(() => applyMenuTemplate(restaurantId, tpl.id), { onOk: () => undefined }); }}
+                onClick={async () => { if (await ask({ message: t("applyConfirm", { name: tpl.name }), destructive: true })) run(() => applyMenuTemplate(restaurantId, tpl.id), { onOk: () => undefined }); }}
               >
                 <Wand2 className="size-4" /> {t("use")}
               </Button>
@@ -47,10 +49,10 @@ export function MenuTemplates({ restaurantId, templates, canEdit, isAdmin }: { r
               {tpl.manage ? (
                 <>
                   <Button size="sm" variant="ghost" disabled={pending} onClick={() => rename(tpl)}><Pencil className="size-4" /> {t("rename")}</Button>
-                  <Button size="sm" variant="ghost" disabled={!canEdit || pending} title={t("overwriteHint")} onClick={() => { if (window.confirm(t("overwriteConfirm", { name: tpl.name }))) run(() => saveMenuTemplate({ restaurantId, name: tpl.name, replaceId: tpl.id })); }}>
+                  <Button size="sm" variant="ghost" disabled={!canEdit || pending} title={t("overwriteHint")} onClick={async () => { if (await ask({ message: t("overwriteConfirm", { name: tpl.name }), destructive: true })) run(() => saveMenuTemplate({ restaurantId, name: tpl.name, replaceId: tpl.id })); }}>
                     <Save className="size-4" /> {t("overwrite")}
                   </Button>
-                  <Button size="sm" variant="ghost" disabled={pending} aria-label={t("delete")} onClick={() => { if (window.confirm(t("deleteConfirm", { name: tpl.name }))) run(() => deleteTemplate(tpl.id)); }}>
+                  <Button size="sm" variant="ghost" disabled={pending} aria-label={t("delete")} onClick={async () => { if (await ask({ message: t("deleteConfirm", { name: tpl.name }), destructive: true })) run(() => deleteTemplate(tpl.id)); }}>
                     <Trash2 className="size-4 text-destructive" />
                   </Button>
                 </>
@@ -77,6 +79,7 @@ export function MenuTemplates({ restaurantId, templates, canEdit, isAdmin }: { r
           <Button type="submit" variant="outline" disabled={pending}><Save className="size-4" /> {t("save")}</Button>
         </form>
       ) : null}
+      {confirmDialog}
     </div>
   );
 }

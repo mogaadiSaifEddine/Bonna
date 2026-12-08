@@ -3,8 +3,9 @@ import { Plus, Trash2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useAction } from "@/components/restaurants/use-action";
+import { useAction } from "@/components/ui/use-action";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
@@ -39,6 +40,7 @@ export function PackEditor({ data, products }: { data: PackEditorData; products:
   const t = useTranslations("catalogueAdmin");
   const ts = useTranslations("subscriptions");
   const tc = useTranslations("common");
+  const { ask, confirmDialog } = useConfirm();
   const locale = useLocale();
   const router = useRouter();
   const { pending, run } = useAction();
@@ -139,10 +141,13 @@ export function PackEditor({ data, products }: { data: PackEditorData; products:
         <div className="sticky bottom-0 -mx-4 flex justify-between gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
           <Button type="submit" disabled={pending}>{tc("save")}</Button>
           {data.id ? (
-            <Button type="button" variant="ghost" className="text-destructive" disabled={pending}
-              onClick={() => confirm(t("confirmDelete")) && run(() => deletePack(data.id!), { onOk: () => router.push("/admin/packs") })}>
-              {tc("delete")}
-            </Button>
+            <>
+              <Button type="button" variant="ghost" className="text-destructive" disabled={pending}
+                onClick={async () => { if (await ask({ message: t("confirmDelete"), destructive: true })) run(() => deletePack(data.id!), { onOk: () => router.push("/admin/packs") }); }}>
+                {tc("delete")}
+              </Button>
+              {confirmDialog}
+            </>
           ) : null}
         </div>
       </form>

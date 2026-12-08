@@ -1,7 +1,7 @@
+import { BackLink } from "@/components/ui/back-link";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { PackEditor } from "@/components/admin/catalogue/pack-editor";
-import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { lt } from "@/lib/i18n-text";
 import { publicFileUrl } from "@/lib/storage";
@@ -19,7 +19,7 @@ export default async function EditPackPage({ params }: PageProps<"/[locale]/admi
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/packs" className="text-sm text-muted-foreground hover:underline">← {t("packs")}</Link>
+        <BackLink href="/admin/packs" label={t("packs")} />
         <h1 className="text-2xl font-semibold">{lt(p.name, await getLocale())}</h1>
       </div>
       <PackEditor

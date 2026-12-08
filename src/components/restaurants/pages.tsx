@@ -2,6 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Link } from "@/i18n/navigation";
 import type { MenuLocale } from "@/i18n/routing";
 import { isStaff, type SessionUser } from "@/lib/auth/session";
 import { canSelfEdit, PLAN_FEATURES, type MenuPlan } from "@/lib/menu-plans";
@@ -73,6 +74,50 @@ export async function RestaurantHeader({ data, base }: { data: PageData; base: s
   );
 }
 
+/** Short onboarding list on the profile tab; hides itself once every step is done. */
+async function FirstRunChecklist({ data, base }: { data: PageData; base: string }) {
+  const t = await getTranslations("restaurants");
+  const cats = await getMenuTree(data.menu.id);
+  const r = data.restaurant;
+  const steps = [
+    { done: !!(r.address || r.phone), label: t("checkDetails"), href: base },
+    { done: cats.some((c) => c.items.length > 0), label: t("checkDishes"), href: `${base}/menu` },
+    { done: data.menu.published, label: t("checkPublished"), href: `${base}/menu#menu-settings` },
+  ];
+  if (steps.every((s) => s.done)) return null;
+  return (
+    <section aria-labelledby="checklist" className="space-y-2 rounded-xl border p-4">
+      <h2 id="checklist" className="font-semibold">{t("checklistTitle")}</h2>
+      <ul className="space-y-1.5 text-sm">
+        {steps.map((s) => (
+          <li key={s.label} className="flex items-center gap-2">
+            <span aria-hidden className={s.done ? "text-primary" : "text-muted-foreground"}>{s.done ? "✓" : "○"}</span>
+            {s.done ? (
+              <span className="text-muted-foreground line-through">{s.label}</span>
+            ) : (
+              <Link href={s.href} className="min-h-11 inline-flex items-center underline underline-offset-2">{s.label}</Link>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** Plan-gated feature notice with a WhatsApp route to upgrade. */
+async function UpgradeHint({ message }: { message: string }) {
+  const t = await getTranslations("restaurants");
+  const whatsapp = await getSetting("whatsapp_number");
+  return (
+    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-dashed p-3 text-sm">
+      <span>{message}</span>
+      <a className="font-medium text-primary underline" href={waLink(message, whatsapp)} target="_blank" rel="noopener">
+        {t("upgradeAsk")}
+      </a>
+    </div>
+  );
+}
+
 /** Explains why a client cannot edit (basic plan or expired). */
 async function EditNotice({ data }: { data: PageData }) {
   if (data.canEdit) return null;
@@ -91,7 +136,7 @@ async function EditNotice({ data }: { data: PageData }) {
   );
 }
 
-export async function RestaurantProfileView({ data, adminSubscription }: { data: PageData; adminSubscription: boolean }) {
+export async function RestaurantProfileView({ data, adminSubscription, base }: { data: PageData; adminSubscription: boolean; base: string }) {
   const locale = await getLocale();
   const ts = await getTranslations("subscriptions");
   const r = data.restaurant;
@@ -100,6 +145,7 @@ export async function RestaurantProfileView({ data, adminSubscription }: { data:
   return (
     <div className="space-y-8">
       <EditNotice data={data} />
+      <FirstRunChecklist data={data} base={base} />
       {adminSubscription && prices ? (
         <section className="space-y-3 rounded-xl border p-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -154,6 +200,7 @@ export async function RestaurantProfileView({ data, adminSubscription }: { data:
 
 export async function RestaurantMenuView({ data }: { data: PageData }) {
   const t = await getTranslations("menuEditor");
+  const tr = await getTranslations("restaurants");
   const tt = await getTranslations("templates");
   const { menu, features, restaurant } = data;
   const categories = await getMenuTree(menu.id);
@@ -169,7 +216,16 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
     <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
     <div className="space-y-6">
       <EditNotice data={data} />
-      <section className="space-y-2">
+      {!data.menu.published ? (
+        <Alert>
+          <AlertDescription className="flex flex-wrap items-center gap-2">
+            <span className="font-medium">{tr("notPublishedTitle")}</span>
+            <span>{tr("notPublishedText")}</span>
+            <Link href="#menu-settings" className="font-medium text-primary underline">{tr("goToSettings")}</Link>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      <section id="menu-settings" className="scroll-mt-20 space-y-2">
         <h2 className="text-lg font-semibold">{t("settings")}</h2>
         <MenuSettingsForm
           restaurantId={restaurant.id}
@@ -184,7 +240,7 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
       {features.structured || data.staff ? (
         <section className="space-y-2">
           <h2 className="text-lg font-semibold">{t("content")}</h2>
-          {!features.structured ? <p className="text-sm text-muted-foreground">{t("basicStructuredNote")}</p> : null}
+          {!features.structured ? <UpgradeHint message={t("basicStructuredNote")} /> : null}
           <MenuEditor
             restaurantId={restaurant.id}
             categories={categories}
@@ -249,7 +305,7 @@ export async function RestaurantContentView({ data }: { data: PageData }) {
   return (
     <div className="max-w-3xl space-y-10">
       <EditNotice data={data} />
-      {!allowed ? <p className="rounded-lg bg-muted p-3 text-sm">{t("planLimit")}</p> : null}
+      {!allowed ? <UpgradeHint message={t("planLimit")} /> : null}
       <SpecialsEditor restaurantId={restaurant.id} specials={specialViews} languages={languages} photos={features.photos || data.staff} canEdit={data.canEdit && allowed} />
       <AboutEditor restaurantId={restaurant.id} text={(restaurant.about?.text ?? {}) as Record<string, string>} imageUrl={restaurant.about?.imageUploadId ? publicFileUrl(restaurant.about.imageUploadId) : null} languages={languages} canEdit={data.canEdit && allowed} />
       <GalleryEditor restaurantId={restaurant.id} images={galleryViews} canEdit={data.canEdit && allowed} />

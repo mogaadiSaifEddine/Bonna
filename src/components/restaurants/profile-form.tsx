@@ -9,7 +9,7 @@ import { LANGUAGE_NAMES } from "@/lib/menu-i18n";
 import type { MenuLocale } from "@/i18n/routing";
 import { updateRestaurantProfile } from "@/server/actions/menu";
 import { ThemePicker } from "./theme-picker";
-import { useAction } from "./use-action";
+import { useAction } from "@/components/ui/use-action";
 
 const DAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] as const;
 

@@ -4,8 +4,9 @@ import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useAction } from "@/components/restaurants/use-action";
+import { useAction } from "@/components/ui/use-action";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "@/i18n/navigation";
@@ -47,6 +48,7 @@ export function ProductEditor({ data }: { data: ProductEditorData }) {
   const tc = useTranslations("common");
   const router = useRouter();
   const { pending, run } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   const [f, setF] = useState({
     slug: data.slug, category: data.category, name: emptyI18n(data.name), description: emptyI18n(data.description),
     widthMm: data.specs?.widthMm ?? ("" as number | ""), heightMm: data.specs?.heightMm ?? ("" as number | ""),
@@ -177,10 +179,13 @@ export function ProductEditor({ data }: { data: ProductEditorData }) {
         <div className="sticky bottom-0 -mx-4 flex justify-between gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:-mx-6 md:px-6">
           <Button type="submit" disabled={pending}>{tc("save")}</Button>
           {data.id ? (
-            <Button type="button" variant="ghost" className="text-destructive" disabled={pending}
-              onClick={() => confirm(t("confirmDelete")) && run(() => deleteProduct(data.id!), { onOk: () => router.push("/admin/produits") })}>
-              {tc("delete")}
-            </Button>
+            <>
+              <Button type="button" variant="ghost" className="text-destructive" disabled={pending}
+                onClick={async () => { if (await ask({ message: t("confirmDelete"), destructive: true })) run(() => deleteProduct(data.id!), { onOk: () => router.push("/admin/produits") }); }}>
+                {tc("delete")}
+              </Button>
+              {confirmDialog}
+            </>
           ) : null}
         </div>
       </form>

@@ -1,12 +1,15 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { loose } from "@/lib/i18n-dynamic";
 import { useState } from "react";
 import { toast } from "sonner";
-import { useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { useConfirm } from "@/components/ui/confirm-dialog";
+import { useUnsavedGuard } from "@/components/ui/use-unsaved-guard";
+import { useAction } from "@/components/ui/use-action";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import type { RestaurantOrdering } from "@/db/schema";
 import { createTable, deleteTable, regenerateTableToken, rotateAllTableTokens, saveOrderingSettings, updateTable } from "@/server/actions/tables";
 
@@ -20,34 +23,47 @@ type Props = {
   settings: RestaurantOrdering;
   canEdit: boolean;
   planIncludesOrdering: boolean;
+  /** Saved QR templates (same list as the menu QR designer). */
+  qrTemplates: { id: string; name: string }[];
+  hasLogo: boolean;
 };
 
-export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, canEdit, planIncludesOrdering }: Props) {
+export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, canEdit, planIncludesOrdering, qrTemplates, hasLogo }: Props) {
   const t = useTranslations("tables");
-  const te = loose(useTranslations("orders"));
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
+  const { ask, confirmDialog } = useConfirm();
+  const { pending: busy, execute: act } = useAction("orders");
   const [editing, setEditing] = useState<string | null>(null);
   const [draft, setDraft] = useState({ label: "", area: "" });
   const [newTable, setNewTable] = useState({ label: "", area: "" });
+  /** Last settings the server accepted; the save bar compares the form against this. */
+  const [saved, setSaved] = useState<RestaurantOrdering>(settings);
   const [form, setForm] = useState<RestaurantOrdering>(settings);
+  const [qrTemplate, setQrTemplate] = useState("");
+  const [qrLogo, setQrLogo] = useState(false);
+  const sheetQuery = new URLSearchParams({ ...(qrTemplate ? { template: qrTemplate } : {}), ...(hasLogo ? { logo: qrLogo ? "1" : "0" } : {}) }).toString();
+  const dirty = JSON.stringify(form) !== JSON.stringify(saved);
+  useUnsavedGuard(dirty && canEdit);
 
-  async function run(fn: () => Promise<{ ok: boolean; error?: string; token?: string }>, okMsg?: string) {
-    setBusy(true);
-    try {
-      const res = await fn();
-      if (!res.ok) toast.error(res.error && te.has(`errors.${res.error}`) ? te(`errors.${res.error}`) : te("errors.generic"));
-      else {
-        if (okMsg) toast.success(okMsg);
-        router.refresh();
-      }
-      return res;
-    } catch {
-      toast.error(te("errors.generic"));
-      return { ok: false as const };
-    } finally {
-      setBusy(false);
+  /** Table actions toast only when a message is given; setting saves toast through `okMsg`. */
+  const run = (fn: () => Promise<{ ok: boolean; error?: string }>, okMsg?: string) => act(fn, okMsg ? { okMessage: okMsg } : { silent: true });
+
+  /** Saves the last-accepted settings plus one change, so unsaved edits elsewhere in the form are not sent. */
+  async function applyNow(patch: Partial<RestaurantOrdering>) {
+    const next = { ...saved, ...patch };
+    setForm((f) => ({ ...f, ...patch }));
+    const res = await run(() => saveOrderingSettings({ restaurantId, ...next }));
+    if (res.ok) {
+      setSaved(next);
+      return;
     }
+    // Revert only the switch that failed, keeping any other unsaved edits.
+    const reverted = Object.fromEntries(Object.keys(patch).map((k) => [k, saved[k as keyof RestaurantOrdering]]));
+    setForm((f) => ({ ...f, ...reverted }));
+  }
+
+  async function saveForm() {
+    const res = await run(() => saveOrderingSettings({ restaurantId, ...form }), t("saveSettings"));
+    if (res.ok) setSaved(form);
   }
 
   const link = (token: string) => `${baseUrl}/m/${slug}?t=${token}`;
@@ -59,14 +75,31 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
       <section className="space-y-3">
         <div className="flex flex-wrap items-center gap-2">
           <h2 className="text-lg font-semibold">{t("title")}</h2>
-          <a
-            href={`/api/restaurants/${restaurantId}/tables/sheet`}
-            target="_blank"
-            rel="noopener"
-            className="ms-auto text-sm text-primary underline-offset-2 hover:underline"
-          >
-            {t("qrSheet")}
-          </a>
+          <div className="ms-auto flex flex-wrap items-center gap-2 text-sm">
+            <label className="flex items-center gap-1.5">
+              {t("qrStyle")}
+              <select value={qrTemplate} onChange={(e) => setQrTemplate(e.target.value)} className="h-8 rounded-md border bg-background px-2">
+                <option value="">{t("qrStyleDefault")}</option>
+                {qrTemplates.map((tpl) => (
+                  <option key={tpl.id} value={tpl.id}>{tpl.name}</option>
+                ))}
+              </select>
+            </label>
+            {hasLogo ? (
+              <label className="flex items-center gap-1.5">
+                <input type="checkbox" checked={qrLogo} onChange={(e) => setQrLogo(e.target.checked)} />
+                {t("qrLogo")}
+              </label>
+            ) : null}
+            <a
+              href={`/api/restaurants/${restaurantId}/tables/sheet${sheetQuery ? `?${sheetQuery}` : ""}`}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex min-h-11 items-center text-primary underline-offset-2 hover:underline"
+            >
+              {t("qrSheet")}
+            </a>
+          </div>
         </div>
 
         {tables.length === 0 ? <p className="text-sm text-muted-foreground">{t("empty")}</p> : null}
@@ -101,16 +134,41 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
                   </div>
                   {canEdit ? (
                     <>
+                      <label className="flex items-center gap-2 text-sm">
+                        <Switch
+                          size="sm"
+                          checked={tb.active}
+                          disabled={busy}
+                          aria-label={`${tb.label}: ${t("active")}`}
+                          onCheckedChange={(v) => run(() => updateTable({ restaurantId, tableId: tb.id, active: v }))}
+                        />
+                        {tb.active ? t("active") : t("inactive")}
+                      </label>
                       <Button size="sm" variant="outline" disabled={busy} onClick={() => { setDraft({ label: tb.label, area: tb.area ?? "" }); setEditing(tb.id); }}>{t("rename")}</Button>
-                      <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => updateTable({ restaurantId, tableId: tb.id, active: !tb.active }))}>
-                        {tb.active ? t("inactive") : t("active")}
-                      </Button>
-                      <Button size="sm" variant="outline" disabled={busy} onClick={() => confirm(t("regenerateConfirm")) && run(() => regenerateTableToken({ restaurantId, tableId: tb.id }), t("save"))}>
-                        {t("regenerate")}
-                      </Button>
-                      <Button size="sm" variant="ghost" disabled={busy} onClick={() => confirm(t("deleteConfirm")) && run(() => deleteTable({ restaurantId, tableId: tb.id }))}>
-                        {t("delete")}
-                      </Button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button size="sm" variant="ghost" disabled={busy} aria-label={`${t("moreActions")}: ${tb.label}`}>⋯</Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onSelect={async () => {
+                              if (await ask({ message: t("regenerateConfirm"), confirmLabel: t("regenerate"), destructive: true }))
+                                void run(() => regenerateTableToken({ restaurantId, tableId: tb.id }), t("save"));
+                            }}
+                          >
+                            {t("regenerate")}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            variant="destructive"
+                            onSelect={async () => {
+                              if (await ask({ message: t("deleteConfirm"), confirmLabel: t("delete"), destructive: true }))
+                                void run(() => deleteTable({ restaurantId, tableId: tb.id }));
+                            }}
+                          >
+                            {t("delete")}
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </>
                   ) : null}
                   <Button
@@ -151,19 +209,42 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
         ) : null}
       </section>
 
-      <section className="space-y-4 rounded-xl border p-4">
+      <section className="space-y-4 rounded-xl border p-4 pb-20">
         <h2 className="text-lg font-semibold">{t("settings")}</h2>
-        <fieldset disabled={!canEdit || busy} className="space-y-3">
-          <Toggle label={t("enabled")} checked={form.enabled} onChange={(v) => setForm({ ...form, enabled: v })} />
-          <Toggle label={t("dineIn")} checked={form.dineIn} onChange={(v) => setForm({ ...form, dineIn: v })} />
-          <Toggle label={t("takeaway")} checked={form.takeaway} onChange={(v) => setForm({ ...form, takeaway: v })} />
-          <Toggle label={t("paused")} checked={form.paused} onChange={(v) => setForm({ ...form, paused: v })} hint={t("pausedHint")} />
-          <Toggle label={t("selfService")} checked={form.selfService} onChange={(v) => setForm({ ...form, selfService: v })} hint={t("selfServiceHint")} />
-          <Toggle label={t("requireAcceptance")} checked={form.requireAcceptance} onChange={(v) => setForm({ ...form, requireAcceptance: v })} />
+        <fieldset disabled={!canEdit || busy} className="space-y-6">
+          <SettingGroup title={t("groupOrders")}>
+          <SettingSwitch
+            label={t("enabled")}
+            checked={form.enabled}
+            onChange={(v) => applyNow({ enabled: v })}
+          />
+          <SettingSwitch
+            label={t("paused")}
+            hint={t("pausedHint")}
+            checked={form.paused}
+            onChange={(v) => applyNow({ paused: v })}
+          />
+          <SettingSwitch label={t("dineIn")} checked={form.dineIn} onChange={(v) => setForm({ ...form, dineIn: v })} />
+          <SettingSwitch label={t("takeaway")} checked={form.takeaway} onChange={(v) => setForm({ ...form, takeaway: v })} />
+          </SettingGroup>
+          <SettingGroup title={t("groupSelfService")}>
+          <SettingSwitch label={t("selfService")} hint={t("selfServiceHint")} checked={form.selfService} onChange={(v) => setForm({ ...form, selfService: v })} />
+          </SettingGroup>
+          <SettingGroup title={t("groupKitchen")}>
+          <SettingSwitch label={t("requireAcceptance")} checked={form.requireAcceptance} onChange={(v) => setForm({ ...form, requireAcceptance: v })} />
           <label className="grid max-w-xs gap-1 text-sm">
             {t("prepMinutes")}
-            <Input type="number" min={0} max={240} value={form.prepMinutes} onChange={(e) => setForm({ ...form, prepMinutes: Number(e.target.value) })} />
+            <Input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              max={240}
+              value={form.prepMinutes}
+              onChange={(e) => setForm({ ...form, prepMinutes: Number(e.target.value) })}
+            />
           </label>
+          </SettingGroup>
+          <SettingGroup title={t("groupQr")}>
           <label className="grid max-w-xs gap-1 text-sm">
             {t("tokenRotation")}
             <select
@@ -177,13 +258,20 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
             </select>
             <span className="text-xs text-muted-foreground">{t("tokenRotationHint")}</span>
           </label>
-          <Button
-            onClick={() => run(() => saveOrderingSettings({ restaurantId, ...form }), t("saveSettings"))}
-            disabled={!canEdit || busy}
-          >
-            {t("saveSettings")}
-          </Button>
+          </SettingGroup>
         </fieldset>
+
+        {dirty && canEdit ? (
+          <div role="region" aria-label={t("unsavedChanges")} className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 px-4 py-3 shadow-lg backdrop-blur">
+            <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3">
+              <p className="text-sm font-medium">{t("unsavedChanges")}</p>
+              <div className="flex gap-2">
+                <Button variant="ghost" disabled={busy} onClick={() => setForm(saved)}>{t("discardChanges")}</Button>
+                <Button disabled={busy} onClick={saveForm}>{t("saveSettings")}</Button>
+              </div>
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section className="space-y-2 rounded-xl border p-4">
@@ -192,23 +280,38 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
         <Button
           variant="outline"
           disabled={!canEdit || busy}
-          onClick={() => confirm(t("rotateAllConfirm")) && run(() => rotateAllTableTokens({ restaurantId }), t("rotateAllDone"))}
+          onClick={async () => {
+            if (await ask({ message: t("rotateAllConfirm"), confirmLabel: t("rotateAllButton"), destructive: true }))
+              void run(() => rotateAllTableTokens({ restaurantId }), t("rotateAllDone"));
+          }}
         >
           {t("rotateAllButton")}
         </Button>
       </section>
+
+      {confirmDialog}
     </div>
   );
 }
 
-function Toggle({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string }) {
+function SettingGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <label className="flex items-start gap-3 text-sm">
-      <input type="checkbox" className="mt-1 size-4" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>
+    <div className="space-y-3">
+      <h3 className="text-sm font-semibold text-muted-foreground">{title}</h3>
+      {children}
+    </div>
+  );
+}
+
+function SettingSwitch({ label, checked, onChange, hint }: { label: string; checked: boolean; onChange: (v: boolean) => void; hint?: string }) {
+  const id = `setting-${label.replace(/\s+/g, "-").toLowerCase()}`;
+  return (
+    <div className="flex items-start gap-3">
+      <Switch id={id} checked={checked} onCheckedChange={onChange} className="mt-0.5" />
+      <label htmlFor={id} className="text-sm">
         {label}
         {hint ? <span className="block text-xs text-muted-foreground">{hint}</span> : null}
-      </span>
-    </label>
+      </label>
+    </div>
   );
 }

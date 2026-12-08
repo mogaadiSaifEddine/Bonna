@@ -10,11 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/client";
-
-/** Only allow same-site relative redirects. */
-function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/compte";
-}
+import { PasswordInput } from "@/components/ui/password-input";
+import { safeNext } from "@/lib/safe-next";
 
 export function SignInForm() {
   const t = useTranslations("auth");
@@ -29,13 +26,17 @@ export function SignInForm() {
     e.preventDefault();
     setError(null);
     start(async () => {
-      const { error } = await authClient.signIn.email({ email, password });
-      if (error) {
-        setError(error.status === 429 ? t("tooMany") : t("invalid"));
-        return;
+      try {
+        const { error } = await authClient.signIn.email({ email, password });
+        if (error) {
+          setError(error.status === 429 ? t("tooMany") : t("invalid"));
+          return;
+        }
+        // `next` may already contain a locale prefix; navigate with a plain URL.
+        window.location.assign(next);
+      } catch {
+        setError(t("networkError"));
       }
-      // `next` may already contain a locale prefix; navigate with a plain URL.
-      window.location.assign(next);
     });
   };
 
@@ -88,13 +89,13 @@ export function SignInForm() {
         <form onSubmit={onPassword} className="space-y-3">
           <div className="space-y-2">
             <Label htmlFor="password">{t("password")}</Label>
-            <Input
+            <PasswordInput
               id="password"
-              type="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              labels={{ show: t("showPassword"), hide: t("hidePassword") }}
             />
           </div>
           <Button type="submit" className="w-full" disabled={pending || !email || !password}>

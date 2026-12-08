@@ -98,7 +98,12 @@
     "haveAccount": "لديك حساب؟",
     "noAccount": "ليس لديك حساب؟",
     "exists": "يوجد حساب بهذا البريد. سجّل الدخول.",
-    "signUpError": "تعذر إنشاء الحساب. تحقق من الحقول."
+    "signUpError": "تعذر إنشاء الحساب. تحقق من الحقول.",
+    "passwordShort": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    "invalidEmail": "أدخل بريدًا إلكترونيًا صالحًا.",
+    "networkError": "مشكلة في الاتصال. تحقّق من الإنترنت ثم حاول مجددًا.",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور"
   },
   "account": {
     "title": "حسابي",
@@ -647,7 +652,15 @@
     "viewPublic": "عرض القائمة العمومية",
     "tabProfile": "الملف",
     "tabMenu": "القائمة",
-    "tabLinks": "الروابط و QR",
+    "tabLinks": "QR والروابط",
+    "notPublishedTitle": "قائمتك غير منشورة",
+    "notPublishedText": "لا يستطيع الزبائن رؤيتها بعد. فعّل «منشورة» في الإعدادات أدناه.",
+    "goToSettings": "الذهاب إلى الإعدادات",
+    "checklistTitle": "ضع قائمتك على الإنترنت",
+    "checkDetails": "أضف عنوانك أو هاتفك",
+    "checkDishes": "أضف طبقًا واحدًا على الأقل",
+    "checkPublished": "انشر القائمة",
+    "upgradeAsk": "اسأل عن الترقية",
     "readOnly": {
       "basic": "صيغة Basic لا تسمح بالتعديل عبر الإنترنت: فريقنا يحدّث قائمتك عند الطلب.",
       "expired": "انتهى اشتراكك: القائمة العمومية غير متاحة مؤقتًا.",
@@ -737,7 +750,10 @@
     "previewLanguage": "لغة المعاينة",
     "previewRefresh": "تحديث المعاينة",
     "noPhoto": "بدون صورة",
-    "photoHint": "JPG أو PNG أو WebP. يُعاد تحجيمها تلقائيًا."
+    "photoHint": "JPG أو PNG أو WebP. يُعاد تحجيمها تلقائيًا.",
+    "copyFromDefault": "نسخ من اللغة الافتراضية",
+    "saveAndAdd": "حفظ وإضافة طبق آخر",
+    "itemSaved": "تم حفظ الطبق. أضف التالي."
   },
   "subscriptions": {
     "title": "اشتراك القائمة الرقمية",
@@ -845,6 +861,7 @@
       "contentWifi": "اتصال واي فاي مباشر (دون تتبّع)",
       "size": "المقاس (مم)",
       "bleed": "هامش القص (مم)",
+      "advanced": "الحجم والهامش وعلامات القص",
       "marks": "علامات القص",
       "pdf": "PDF للطباعة",
       "wifiNote": "رمز الواي فاي المباشر يربط الهاتف دون المرور بالرابط القصير: لن يُحتسب في الإحصائيات ويجب إعادة طباعته إذا تغيّرت كلمة السر."
@@ -1152,7 +1169,7 @@
     "title": "الطلبات",
     "board": "اللوحة",
     "tabs": "الفواتير (الطاولات)",
-    "newOrders": "{count} طلب(ات) جديدة",
+    "newOrders": "{count} جديد",
     "enableSound": "تفعيل الصوت",
     "soundOn": "الصوت مفعّل",
     "live": "مباشر",
@@ -1216,7 +1233,20 @@
     "orderNumber": "#{seq}",
     "notifyReady": "إعلام (واتساب)",
     "readyMessage": "مرحباً، طلبك رقم {seq} جاهز. يمكنك استلامه من الكاونتر.",
-    "commentsTitle": "ملاحظات الزبون"
+    "commentsTitle": "ملاحظات الزبون",
+    "connectionLost": "انقطع الاتصال. آخر تحديث: {time}. تحقق من الواي فاي.",
+    "soundOff": "الصوت متوقف: اضغط لسماع الطلبات الجديدة",
+    "needsAttention": "يحتاج انتباهك الآن",
+    "newOrderAnnounce": "طلب جديد رقم {seq}",
+    "offline": "غير متصل",
+    "newBadge": "جديد",
+    "reasonOutOfStock": "نفد المخزون",
+    "reasonClosed": "المطبخ مغلق",
+    "reasonBusy": "طلبات كثيرة",
+    "reasonFreeText": "سبب آخر",
+    "dismiss": "إغلاق",
+    "closeSummary": "{table} · {amount} · {method}",
+    "paymentMethod": "طريقة الدفع"
   },
   "tables": {
     "title": "الطاولات",
@@ -1257,8 +1287,18 @@
     "tokenRotationHint": "تتوقف رموز QR القديمة عند كل تجديد: أعد طباعة ورقة الرموز بعد ذلك.",
     "rotateAllTitle": "تجديد رموز QR",
     "rotateAllHint": "يلغي كل رموز QR الحالية (مفيد إذا تم تصوير أحدها). أعد طباعة ورقة الرموز بعد ذلك. الطاولات المفتوحة لا تتأثر.",
+    "moreActions": "إجراءات أخرى للطاولة",
+    "unsavedChanges": "لديك تغييرات غير محفوظة",
+    "discardChanges": "تجاهل",
+    "groupOrders": "الطلبات",
+    "groupSelfService": "الخدمة الذاتية",
+    "groupKitchen": "المطبخ",
+    "groupQr": "رموز QR",
     "rotateAllButton": "تجديد كل رموز QR",
     "rotateAllConfirm": "ستتوقف رموز QR الحالية عن العمل. متابعة؟",
-    "rotateAllDone": "تم تجديد رموز QR"
+    "rotateAllDone": "تم تجديد رموز QR",
+    "qrStyle": "نمط رمز QR",
+    "qrStyleDefault": "لون المطعم (مثل رمز القائمة)",
+    "qrLogo": "الشعار في الوسط"
   }
 }

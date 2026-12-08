@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { TemplateGallery } from "@/components/templates/template-gallery";
-import { useAction } from "@/components/restaurants/use-action";
+import { useAction } from "@/components/ui/use-action";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import type { TemplateView } from "@/components/templates/template-types";
 import { QR_STYLES, qrColorsOk, type QrStyle } from "@/lib/links";
 import type { QrTemplateData } from "@/lib/templates";
@@ -19,6 +20,7 @@ export function QrDesigner({ linkId, hasLogo, hasWifi, defaultFg, templates = []
   const t = useTranslations("links");
   const tt = useTranslations("templates");
   const { run, pending } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   const [tplId, setTplId] = useState("");
   const [tplName, setTplName] = useState("");
   const [predefined, setPredefined] = useState(false);
@@ -65,7 +67,10 @@ export function QrDesigner({ linkId, hasLogo, hasWifi, defaultFg, templates = []
           {current?.manage ? (
             <>
               <Button type="button" size="sm" variant="outline" disabled={pending || !ok} onClick={() => run(() => saveQrTemplate({ data: snapshot(), replaceId: current.id }))}>{tt("overwrite")}</Button>
-              <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => { if (window.confirm(tt("deleteConfirm", { name: current.name }))) run(() => deleteTemplate(current.id), { onOk: () => setTplId("") }); }}>{tt("delete")}</Button>
+              <>
+                <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={async () => { if (await ask({ message: tt("deleteConfirm", { name: current.name }), destructive: true })) run(() => deleteTemplate(current.id), { onOk: () => setTplId("") }); }}>{tt("delete")}</Button>
+                {confirmDialog}
+              </>
             </>
           ) : null}
         </div>
@@ -110,15 +115,21 @@ export function QrDesigner({ linkId, hasLogo, hasWifi, defaultFg, templates = []
               </select>
             </div>
           ) : null}
-          <div className="space-y-1">
-            <Label htmlFor="size">{t("qr.size")}</Label>
-            <Input id="size" type="number" min={15} max={300} value={size} onChange={(e) => setSize(Number(e.target.value) || 50)} />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="bleed">{t("qr.bleed")}</Label>
-            <Input id="bleed" type="number" min={0} max={10} step={0.5} value={bleed} onChange={(e) => setBleed(Number(e.target.value) || 0)} />
-          </div>
-          <label className="col-span-2 flex items-center gap-2 text-sm"><input type="checkbox" checked={marks} onChange={(e) => setMarks(e.target.checked)} /> {t("qr.marks")}</label>
+          {/* Print settings are for the PDF only: hidden by default to keep the simple view short. */}
+          <details className="col-span-2 rounded-md border p-2 text-sm">
+            <summary className="min-h-11 cursor-pointer content-center font-medium">{t("qr.advanced")}</summary>
+            <div className="mt-2 grid grid-cols-2 gap-3">
+              <div className="space-y-1">
+                <Label htmlFor="size">{t("qr.size")}</Label>
+                <Input id="size" type="number" inputMode="numeric" min={15} max={300} value={size} onChange={(e) => setSize(Number(e.target.value) || 50)} />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="bleed">{t("qr.bleed")}</Label>
+                <Input id="bleed" type="number" inputMode="decimal" min={0} max={10} step={0.5} value={bleed} onChange={(e) => setBleed(Number(e.target.value) || 0)} />
+              </div>
+              <label className="col-span-2 flex items-center gap-2"><input type="checkbox" checked={marks} onChange={(e) => setMarks(e.target.checked)} /> {t("qr.marks")}</label>
+            </div>
+          </details>
         </div>
       </div>
       {ok ? (

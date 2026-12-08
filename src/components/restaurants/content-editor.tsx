@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, ImagePlus, Pencil, Plus, Trash2 } from "lucide-r
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,7 +13,7 @@ import { MENU_DICT } from "@/lib/menu-i18n";
 import { formatTND, money } from "@/lib/money";
 import type { MenuLocale } from "@/i18n/routing";
 import { addGalleryImages, deleteGalleryImage, deleteSpecial, reorderGallery, saveAbout, saveSpecial, setSpecialActive } from "@/server/actions/menu-content";
-import { useAction } from "./use-action";
+import { useAction } from "@/components/ui/use-action";
 
 export type SpecialView = {
   id: string;
@@ -34,6 +35,7 @@ const nameOf = (m: Record<string, string>, langs: string[]) => m[langs[0]] || Ob
 export function SpecialsEditor({ restaurantId, specials, languages, photos, canEdit }: { restaurantId: string; specials: SpecialView[]; languages: MenuLocale[]; photos: boolean; canEdit: boolean }) {
   const t = useTranslations("content");
   const { run, pending } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   const [editing, setEditing] = useState<SpecialView | "new" | null>(null);
   const days = MENU_DICT[languages[0]].days;
   return (
@@ -61,7 +63,7 @@ export function SpecialsEditor({ restaurantId, specials, languages, photos, canE
                 <>
                   <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={s.active} disabled={pending} onChange={(e) => run(() => setSpecialActive(restaurantId, s.id, e.target.checked), { silent: true })} /> {t("specials.active")}</label>
                   <Button size="icon" variant="ghost" aria-label={t("edit")} onClick={() => setEditing(s)}><Pencil className="size-4" /></Button>
-                  <Button size="icon" variant="ghost" aria-label={t("delete")} disabled={pending} onClick={() => window.confirm(t("specials.confirmDelete")) && run(() => deleteSpecial(restaurantId, s.id))}><Trash2 className="size-4 text-destructive" /></Button>
+                  <Button size="icon" variant="ghost" aria-label={t("delete")} disabled={pending} onClick={async () => { if (await ask({ message: t("specials.confirmDelete"), destructive: true })) run(() => deleteSpecial(restaurantId, s.id)); }}><Trash2 className="size-4 text-destructive" /></Button>
                 </>
               ) : null}
             </li>
@@ -69,6 +71,7 @@ export function SpecialsEditor({ restaurantId, specials, languages, photos, canE
         </ul>
       )}
       {editing ? <SpecialDialog key={editing === "new" ? "new" : editing.id} restaurantId={restaurantId} special={editing === "new" ? null : editing} languages={languages} photos={photos} onClose={() => setEditing(null)} /> : null}
+      {confirmDialog}
     </section>
   );
 }
@@ -181,7 +184,8 @@ export function AboutEditor({ restaurantId, text, imageUrl, languages, canEdit }
 export function GalleryEditor({ restaurantId, images, canEdit }: { restaurantId: string; images: GalleryView[]; canEdit: boolean }) {
   const t = useTranslations("content");
   const { run, pending } = useAction();
-  const move = (i: number, d: -1 | 1) => {
+  const { ask, confirmDialog } = useConfirm();
+  const move =(i: number, d: -1 | 1) => {
     const ids = images.map((x) => x.id);
     const j = i + d;
     if (j < 0 || j >= ids.length) return;
@@ -205,13 +209,14 @@ export function GalleryEditor({ restaurantId, images, canEdit }: { restaurantId:
                     <Button size="icon" variant="ghost" className="size-7" aria-label={t("gallery.earlier")} disabled={pending || i === 0} onClick={() => move(i, -1)}><ArrowLeft className="size-4 rtl:rotate-180" /></Button>
                     <Button size="icon" variant="ghost" className="size-7" aria-label={t("gallery.later")} disabled={pending || i === images.length - 1} onClick={() => move(i, 1)}><ArrowRight className="size-4 rtl:rotate-180" /></Button>
                   </span>
-                  <Button size="icon" variant="ghost" className="size-7" aria-label={t("delete")} disabled={pending} onClick={() => window.confirm(t("gallery.confirmDelete")) && run(() => deleteGalleryImage(restaurantId, g.id))}><Trash2 className="size-4 text-destructive" /></Button>
+                  <Button size="icon" variant="ghost" className="size-7" aria-label={t("delete")} disabled={pending} onClick={async () => { if (await ask({ message: t("gallery.confirmDelete"), destructive: true })) run(() => deleteGalleryImage(restaurantId, g.id)); }}><Trash2 className="size-4 text-destructive" /></Button>
                 </div>
               ) : null}
             </li>
           ))}
         </ul>
       ) : <p className="rounded-xl border border-dashed p-4 text-sm text-muted-foreground">{t("gallery.empty")}</p>}
+      {confirmDialog}
       {canEdit ? (
         <form
           className="flex flex-wrap items-center gap-2"

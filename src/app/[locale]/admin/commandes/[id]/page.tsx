@@ -1,3 +1,4 @@
+import { BackLink } from "@/components/ui/back-link";
 import { asc, desc, eq, inArray, ne } from "drizzle-orm";
 import { ExternalLink, FileDown, MessageCircle, Paperclip, Phone } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -87,7 +88,7 @@ export default async function AdminOrderPage({ params }: PageProps<"/[locale]/ad
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link href="/admin/commandes" className="text-sm text-muted-foreground hover:underline">← {t("adminOrders.title")}</Link>
+          <BackLink href="/admin/commandes" label={t("adminOrders.title")} />
           <h1 className="mt-1 flex items-center gap-3 text-2xl font-semibold">
             {order.number} <StatusBadge status={order.status} />
           </h1>

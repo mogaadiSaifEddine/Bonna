@@ -1,7 +1,7 @@
+import { BackLink } from "@/components/ui/back-link";
 import { getLocale, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { ProductEditor } from "@/components/admin/catalogue/product-editor";
-import { Link } from "@/i18n/navigation";
 import { requireRole } from "@/lib/auth/session";
 import { lt } from "@/lib/i18n-text";
 import { publicFileUrl } from "@/lib/storage";
@@ -18,7 +18,7 @@ export default async function EditProductPage({ params }: PageProps<"/[locale]/a
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/admin/produits" className="text-sm text-muted-foreground hover:underline">← {t("products")}</Link>
+        <BackLink href="/admin/produits" label={t("products")} />
         <h1 className="text-2xl font-semibold">{lt(p.name, await getLocale())}</h1>
       </div>
       <ProductEditor

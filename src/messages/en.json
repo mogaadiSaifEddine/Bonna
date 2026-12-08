@@ -98,7 +98,12 @@
     "haveAccount": "Already have an account?",
     "noAccount": "No account yet?",
     "exists": "An account already exists for this email. Sign in instead.",
-    "signUpError": "Could not create the account. Check the fields."
+    "signUpError": "Could not create the account. Check the fields.",
+    "passwordShort": "Password must be at least 8 characters.",
+    "invalidEmail": "Enter a valid email address.",
+    "networkError": "Connection problem. Check your internet and try again.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
   },
   "account": {
     "title": "My account",
@@ -647,7 +652,15 @@
     "viewPublic": "View public menu",
     "tabProfile": "Profile",
     "tabMenu": "Menu",
-    "tabLinks": "Links & QR",
+    "tabLinks": "QR and links",
+    "notPublishedTitle": "Your menu is not published",
+    "notPublishedText": "Customers can't see it yet. Turn on Published in the settings below.",
+    "goToSettings": "Go to settings",
+    "checklistTitle": "Get your menu online",
+    "checkDetails": "Add your address or phone",
+    "checkDishes": "Add at least one dish",
+    "checkPublished": "Publish the menu",
+    "upgradeAsk": "Ask about upgrading",
     "readOnly": {
       "basic": "The Basic plan doesn't include online editing: our team updates your menu on request.",
       "expired": "Your subscription has expired: the public menu is temporarily unavailable.",
@@ -737,7 +750,10 @@
     "previewLanguage": "Preview language",
     "previewRefresh": "Refresh preview",
     "noPhoto": "No photo",
-    "photoHint": "JPG, PNG or WebP. Resized automatically."
+    "photoHint": "JPG, PNG or WebP. Resized automatically.",
+    "copyFromDefault": "Copy from the default language",
+    "saveAndAdd": "Save and add another",
+    "itemSaved": "Dish saved. Add the next one."
   },
   "subscriptions": {
     "title": "Digital menu subscription",
@@ -845,6 +861,7 @@
       "contentWifi": "Direct Wi-Fi join (no tracking)",
       "size": "Size (mm)",
       "bleed": "Bleed (mm)",
+      "advanced": "Size, bleed and crop marks",
       "marks": "Crop marks",
       "pdf": "Print PDF",
       "wifiNote": "The direct Wi-Fi QR joins the network without the short link: it is not counted in statistics and must be reprinted if the password changes."
@@ -1152,7 +1169,7 @@
     "title": "Orders",
     "board": "Board",
     "tabs": "Tabs (tables)",
-    "newOrders": "{count} new order(s)",
+    "newOrders": "{count} new",
     "enableSound": "Enable sound",
     "soundOn": "Sound on",
     "live": "Live",
@@ -1216,7 +1233,20 @@
     "orderNumber": "#{seq}",
     "notifyReady": "Notify (WhatsApp)",
     "readyMessage": "Hello, your order #{seq} is ready. You can come and pick it up at the counter.",
-    "commentsTitle": "Customer comments"
+    "commentsTitle": "Customer comments",
+    "connectionLost": "Connection lost. Last update: {time}. Check the Wi-Fi.",
+    "soundOff": "Sound off: tap to hear new orders",
+    "needsAttention": "Needs attention now",
+    "newOrderAnnounce": "New order #{seq}",
+    "offline": "Offline",
+    "newBadge": "NEW",
+    "reasonOutOfStock": "Out of stock",
+    "reasonClosed": "Kitchen closed",
+    "reasonBusy": "Too many orders",
+    "reasonFreeText": "Other reason",
+    "dismiss": "Close",
+    "closeSummary": "{table} · {amount} · {method}",
+    "paymentMethod": "Payment method"
   },
   "tables": {
     "title": "Tables",
@@ -1257,8 +1287,18 @@
     "tokenRotationHint": "Old QR codes stop working at each rotation: reprint the QR sheet afterwards.",
     "rotateAllTitle": "Renew QR codes",
     "rotateAllHint": "Invalidates every current QR code (useful if one was photographed). Reprint the QR sheet afterwards. Open tabs are not affected.",
+    "moreActions": "More actions for table",
+    "unsavedChanges": "You have unsaved changes",
+    "discardChanges": "Discard",
+    "groupOrders": "Ordering",
+    "groupSelfService": "Self-service",
+    "groupKitchen": "Kitchen",
+    "groupQr": "QR codes",
     "rotateAllButton": "Renew all QR codes",
     "rotateAllConfirm": "Current QR codes will stop working. Continue?",
-    "rotateAllDone": "QR codes renewed"
+    "rotateAllDone": "QR codes renewed",
+    "qrStyle": "QR style",
+    "qrStyleDefault": "Restaurant colour (like the menu QR)",
+    "qrLogo": "Logo in the centre"
   }
 }

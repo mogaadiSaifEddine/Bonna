@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { useAction } from "@/components/restaurants/use-action";
+import { useAction } from "@/components/ui/use-action";
 import { LINK_KINDS, type LinkKind } from "@/lib/links";
 import { NFC_CHIPS, NFC_FORMS, type LinkTemplateData, type NfcTemplateData } from "@/lib/templates";
 import { renameTemplate, saveLinkTemplate, saveNfcTemplate } from "@/server/actions/templates";

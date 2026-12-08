@@ -98,7 +98,12 @@
     "haveAccount": "Déjà un compte ?",
     "noAccount": "Pas encore de compte ?",
     "exists": "Un compte existe déjà avec cet e-mail. Connectez-vous.",
-    "signUpError": "Création du compte impossible. Vérifiez les champs."
+    "signUpError": "Création du compte impossible. Vérifiez les champs.",
+    "passwordShort": "Le mot de passe doit comporter au moins 8 caractères.",
+    "invalidEmail": "Saisissez une adresse e-mail valide.",
+    "networkError": "Problème de connexion. Vérifiez votre internet et réessayez.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe"
   },
   "account": {
     "title": "Mon compte",
@@ -647,7 +652,15 @@
     "viewPublic": "Voir le menu public",
     "tabProfile": "Profil",
     "tabMenu": "Menu",
-    "tabLinks": "Liens & QR",
+    "tabLinks": "QR et liens",
+    "notPublishedTitle": "Votre menu n'est pas publié",
+    "notPublishedText": "Vos clients ne peuvent pas encore le voir. Activez « Publié » dans les réglages ci-dessous.",
+    "goToSettings": "Aller aux réglages",
+    "checklistTitle": "Mettez votre menu en ligne",
+    "checkDetails": "Ajoutez votre adresse ou votre téléphone",
+    "checkDishes": "Ajoutez au moins un plat",
+    "checkPublished": "Publiez le menu",
+    "upgradeAsk": "Demander une mise à niveau",
     "readOnly": {
       "basic": "Votre formule Basic ne permet pas la modification en ligne : notre équipe met à jour votre menu sur demande.",
       "expired": "Votre abonnement a expiré : le menu public est temporairement indisponible.",
@@ -737,7 +750,10 @@
     "previewLanguage": "Langue de l'aperçu",
     "previewRefresh": "Actualiser l'aperçu",
     "noPhoto": "Pas de photo",
-    "photoHint": "JPG, PNG ou WebP. Redimensionnée automatiquement."
+    "photoHint": "JPG, PNG ou WebP. Redimensionnée automatiquement.",
+    "copyFromDefault": "Copier depuis la langue par défaut",
+    "saveAndAdd": "Enregistrer et ajouter un autre",
+    "itemSaved": "Plat enregistré. Ajoutez le suivant."
   },
   "subscriptions": {
     "title": "Abonnement menu digital",
@@ -845,6 +861,7 @@
       "contentWifi": "Connexion Wi-Fi directe (sans suivi)",
       "size": "Taille (mm)",
       "bleed": "Fond perdu (mm)",
+      "advanced": "Taille, fond perdu et traits de coupe",
       "marks": "Traits de coupe",
       "pdf": "PDF impression",
       "wifiNote": "Le QR Wi-Fi direct connecte le téléphone sans passer par le lien court : il ne sera pas comptabilisé dans les statistiques et doit être réimprimé si le mot de passe change."
@@ -1152,7 +1169,7 @@
     "title": "Commandes",
     "board": "Tableau",
     "tabs": "Notes (tables)",
-    "newOrders": "{count} nouvelle(s) commande(s)",
+    "newOrders": "{count} nouvelle(s)",
     "enableSound": "Activer le son",
     "soundOn": "Son activé",
     "live": "En direct",
@@ -1216,7 +1233,20 @@
     "orderNumber": "#{seq}",
     "notifyReady": "Prévenir (WhatsApp)",
     "readyMessage": "Bonjour, votre commande #{seq} est prête. Vous pouvez venir la récupérer au comptoir.",
-    "commentsTitle": "Commentaires client"
+    "commentsTitle": "Commentaires client",
+    "connectionLost": "Connexion perdue. Dernière mise à jour : {time}. Vérifiez le Wi-Fi.",
+    "soundOff": "Son désactivé : touchez pour entendre les nouvelles commandes",
+    "needsAttention": "À traiter maintenant",
+    "newOrderAnnounce": "Nouvelle commande #{seq}",
+    "offline": "Hors ligne",
+    "newBadge": "NOUVEAU",
+    "reasonOutOfStock": "Rupture de stock",
+    "reasonClosed": "Cuisine fermée",
+    "reasonBusy": "Trop de commandes",
+    "reasonFreeText": "Autre motif",
+    "dismiss": "Fermer",
+    "closeSummary": "{table} · {amount} · {method}",
+    "paymentMethod": "Mode de paiement"
   },
   "tables": {
     "title": "Tables",
@@ -1257,8 +1287,18 @@
     "tokenRotationHint": "Les anciens QR codes cessent de fonctionner à chaque rotation : réimprimez la feuille de QR après.",
     "rotateAllTitle": "Renouveler les QR codes",
     "rotateAllHint": "Invalide tous les QR codes actuels (utile si un QR a été photographié). Réimprimez ensuite la feuille de QR. Les tables déjà ouvertes ne sont pas affectées.",
+    "moreActions": "Autres actions pour la table",
+    "unsavedChanges": "Modifications non enregistrées",
+    "discardChanges": "Annuler",
+    "groupOrders": "Commandes",
+    "groupSelfService": "Libre-service",
+    "groupKitchen": "Cuisine",
+    "groupQr": "Codes QR",
     "rotateAllButton": "Renouveler tous les QR codes",
     "rotateAllConfirm": "Les QR codes actuels cesseront de fonctionner. Continuer ?",
-    "rotateAllDone": "QR codes renouvelés"
+    "rotateAllDone": "QR codes renouvelés",
+    "qrStyle": "Style du QR",
+    "qrStyleDefault": "Couleur du restaurant (comme le QR du menu)",
+    "qrLogo": "Logo au centre"
   }
 }

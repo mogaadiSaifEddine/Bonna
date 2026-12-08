@@ -1,6 +1,7 @@
 "use client";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { PriceInput } from "@/components/ui/price-input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatTND, parseTND } from "@/lib/money";
 
@@ -45,17 +46,9 @@ export const toMillimes = (s: string): number | null => {
 };
 export const fromMillimes = (m: number) => formatTND(m).replace(/\s?DT$/, "");
 
+/** Admin price input: the shared PriceInput, marked invalid when the text is not a valid amount. */
 export function DtInput({ id, label, value, onChange, className }: { id: string; label?: string; value: string; onChange: (v: string) => void; className?: string }) {
-  const bad = toMillimes(value) === null;
-  return (
-    <div className={`space-y-1 ${className ?? ""}`}>
-      {label ? <Label htmlFor={id}>{label}</Label> : null}
-      <div className="relative" dir="ltr">
-        <Input id={id} inputMode="decimal" value={value} aria-invalid={bad} onChange={(e) => onChange(e.target.value)} className="pe-9" />
-        <span className="pointer-events-none absolute inset-y-0 end-2 flex items-center text-xs text-muted-foreground">DT</span>
-      </div>
-    </div>
-  );
+  return <PriceInput id={id} label={label} value={value} onChange={onChange} invalid={toMillimes(value) === null} className={className} />;
 }
 
 export function NumberField({ id, label, value, onChange, min, max, step }: {

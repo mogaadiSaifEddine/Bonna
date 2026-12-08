@@ -7,9 +7,11 @@ import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, v
 import { CSS } from "@dnd-kit/utilities";
 import { Eye, EyeOff, GripVertical, ImagePlus, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { PriceInput } from "@/components/ui/price-input";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +24,7 @@ import {
   deleteCategory, deleteItem, reorderCategories, reorderItems, saveCategory, saveItem, setCategoryActive, setItemAvailable, uploadItemPhoto,
 } from "@/server/actions/menu";
 import type { EditorCategory, EditorItem, Translations } from "@/server/menus";
-import { useAction } from "./use-action";
+import { useAction } from "@/components/ui/use-action";
 
 type Props = {
   restaurantId: string;
@@ -63,6 +65,7 @@ function Sortable({ id, disabled, children }: { id: string; disabled: boolean; c
 export function MenuEditor(props: Props) {
   const t = useTranslations("menuEditor");
   const { pending, run } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   const sensors = useDnd();
   // Local copy for optimistic reordering; reset whenever the server sends new data.
   const [source, setSource] = useState(props.categories);
@@ -117,7 +120,7 @@ export function MenuEditor(props: Props) {
                           variant="ghost"
                           aria-label={t("deleteCategory")}
                           disabled={pending}
-                          onClick={() => confirm(t("confirmDeleteCategory")) && run(() => deleteCategory(props.restaurantId, c.id))}
+                          onClick={async () => { if (await ask({ message: t("confirmDeleteCategory"), destructive: true })) run(() => deleteCategory(props.restaurantId, c.id)); }}
                         >
                           <Trash2 className="size-4" />
                         </Button>
@@ -215,6 +218,7 @@ export function MenuEditor(props: Props) {
           onClose={() => setItemDialog(null)}
         />
       ) : null}
+      {confirmDialog}
     </div>
   );
 }
@@ -255,6 +259,11 @@ function TranslationFields({ languages, defaultLanguage, value, onChange, withDe
           <Textarea id={`desc-${tab}`} rows={2} maxLength={500} value={cur.description ?? ""} onChange={(e) => set({ description: e.target.value })} />
         </div>
       ) : null}
+      {tab !== defaultLanguage && value[defaultLanguage]?.name ? (
+        <Button type="button" variant="ghost" size="sm" onClick={() => set({ name: value[defaultLanguage]!.name, description: value[defaultLanguage]!.description ?? null })}>
+          {t("copyFromDefault")}
+        </Button>
+      ) : null}
     </div>
   );
 }
@@ -289,17 +298,6 @@ function CategoryDialog({ restaurantId, languages, defaultLanguage, category, on
   );
 }
 
-function PriceInput({ id, label, value, onChange }: { id: string; label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <div className="relative" dir="ltr">
-        <Input id={id} inputMode="decimal" placeholder="0,000" value={value} onChange={(e) => onChange(e.target.value)} className="pe-10" />
-        <span className="pointer-events-none absolute inset-y-0 end-3 flex items-center text-xs text-muted-foreground">DT</span>
-      </div>
-    </div>
-  );
-}
 
 const fmt = (m: number | null) => (m == null ? "" : formatTND(m).replace(/\s?DT$/, ""));
 
@@ -309,6 +307,7 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
   const t = useTranslations("menuEditor");
   const tc = useTranslations("common");
   const { pending, run } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   const [value, setValue] = useState<Translations>(item?.t ?? {});
   const [cat, setCat] = useState(categoryId);
   const [price, setPrice] = useState(fmt(item?.priceMillimes ?? null));
@@ -330,13 +329,27 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
     }
   };
 
+  const addAnother = useRef(false);
+  const priceError = (s: string) => (parse(s) === "bad" ? t("errors.price") : undefined);
+
+  const resetForNext = () => {
+    setValue({});
+    setPrice("");
+    setLunch("");
+    setDinner("");
+    setTags([]);
+    setAvailable(true);
+    setNewPhoto(null);
+    setPreview(null);
+    toast.success(t("itemSaved"));
+  };
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    const again = addAnother.current;
+    addAnother.current = false;
     const p = parse(price), l = parse(lunch), d = parse(dinner);
-    if (p === "bad" || l === "bad" || d === "bad") {
-      toast.error(t("errors.price"));
-      return;
-    }
+    if (p === "bad" || l === "bad" || d === "bad") return; // shown inline next to each price
     run(
       () => saveItem({
         restaurantId,
@@ -354,7 +367,8 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
             const up = await uploadItemPhoto(fd);
             if (!up.ok) toast.error(t(up.error === "too_large" ? "errors.too_large" : up.error === "bad_type" ? "errors.bad_type" : "errors.generic"));
           }
-          onClose();
+          if (again) resetForNext();
+          else onClose();
         },
       },
     );
@@ -403,11 +417,11 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
             </div>
           ) : null}
           <div className="grid gap-3 sm:grid-cols-3">
-            <PriceInput id="price" label={t("price")} value={price} onChange={setPrice} />
+            <PriceInput id="price" label={t("price")} value={price} onChange={setPrice} error={priceError(price)} />
             {timePrices ? (
               <>
-                <PriceInput id="lunch" label={t("priceLunch")} value={lunch} onChange={setLunch} />
-                <PriceInput id="dinner" label={t("priceDinner")} value={dinner} onChange={setDinner} />
+                <PriceInput id="lunch" label={t("priceLunch")} value={lunch} onChange={setLunch} error={priceError(lunch)} />
+                <PriceInput id="dinner" label={t("priceDinner")} value={dinner} onChange={setDinner} error={priceError(dinner)} />
               </>
             ) : null}
           </div>
@@ -435,18 +449,24 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
           </label>
           <DialogFooter className="gap-2 sm:justify-between">
             {item ? (
-              <Button
-                type="button"
-                variant="ghost"
-                className="text-destructive"
-                disabled={pending}
-                onClick={() => confirm(t("confirmDeleteItem")) && run(() => deleteItem(restaurantId, item.id), { onOk: onClose })}
-              >
-                <Trash2 className="size-4" /> {tc("delete")}
-              </Button>
+              <>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="text-destructive"
+                  disabled={pending}
+                  onClick={async () => { if (await ask({ message: t("confirmDeleteItem"), destructive: true })) run(() => deleteItem(restaurantId, item.id), { onOk: onClose }); }}
+                >
+                  <Trash2 className="size-4" /> {tc("delete")}
+                </Button>
+                {confirmDialog}
+              </>
             ) : <span />}
             <div className="flex gap-2">
               <Button type="button" variant="ghost" onClick={onClose}>{tc("cancel")}</Button>
+              {!item ? (
+                <Button type="submit" variant="outline" disabled={pending} onClick={() => { addAnother.current = true; }}>{t("saveAndAdd")}</Button>
+              ) : null}
               <Button type="submit" disabled={pending}>{tc("save")}</Button>
             </div>
           </DialogFooter>

@@ -9,5 +9,5 @@ export default async function AccountTablesPage({ params }: PageProps<"/[locale]
   const { locale, id } = await params;
   setRequestLocale(locale as "fr");
   const user = await requireUser(`/compte/restaurants/${id}/tables`);
-  return <TablesPanel data={await loadRestaurantPage(user, id)} />;
+  return <TablesPanel data={await loadRestaurantPage(user, id)} user={user} />;
 }

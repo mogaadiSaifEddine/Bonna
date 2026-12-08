@@ -9,9 +9,20 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/client";
+import { PasswordInput } from "@/components/ui/password-input";
+import { safeNext } from "@/lib/safe-next";
 
-function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/compte";
+/** Maps an auth error to a message the person can act on. */
+export function signUpErrorMessage(
+  error: { status: number; code?: string },
+  m: { tooMany: string; exists: string; passwordShort: string; invalidEmail: string; signUpError: string },
+) {
+  const code = error.code ?? "";
+  if (error.status === 429) return m.tooMany;
+  if (code === "USER_ALREADY_EXISTS" || error.status === 422) return m.exists;
+  if (code.includes("PASSWORD")) return m.passwordShort;
+  if (code.includes("EMAIL")) return m.invalidEmail;
+  return m.signUpError;
 }
 
 export function SignUpForm() {
@@ -28,18 +39,30 @@ export function SignUpForm() {
     e.preventDefault();
     setError(null);
     start(async () => {
-      const { error } = await authClient.signUp.email({
-        name: f.name.trim(),
-        email: f.email.trim(),
-        password: f.password,
-        phone: f.phone.trim() || undefined,
-        locale,
-      } as Parameters<typeof authClient.signUp.email>[0]);
-      if (error) {
-        setError(error.status === 429 ? t("tooMany") : error.code === "USER_ALREADY_EXISTS" || error.status === 422 ? t("exists") : t("signUpError"));
-        return;
+      try {
+        const { error } = await authClient.signUp.email({
+          name: f.name.trim(),
+          email: f.email.trim(),
+          password: f.password,
+          phone: f.phone.trim() || undefined,
+          locale,
+        } as Parameters<typeof authClient.signUp.email>[0]);
+        if (error) {
+          setError(
+            signUpErrorMessage(error, {
+              tooMany: t("tooMany"),
+              exists: t("exists"),
+              passwordShort: t("passwordShort"),
+              invalidEmail: t("invalidEmail"),
+              signUpError: t("signUpError"),
+            }),
+          );
+          return;
+        }
+        window.location.assign(next);
+      } catch {
+        setError(t("networkError"));
       }
-      window.location.assign(next);
     });
   };
 
@@ -70,7 +93,7 @@ export function SignUpForm() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="password">{t("password")}</Label>
-            <Input id="password" type="password" autoComplete="new-password" minLength={8} required value={f.password} onChange={set("password")} />
+            <PasswordInput id="password" autoComplete="new-password" minLength={8} required value={f.password} onChange={set("password")} labels={{ show: t("showPassword"), hide: t("hidePassword") }} />
             <p className="text-xs text-muted-foreground">{t("passwordHint")}</p>
           </div>
           <Button type="submit" className="w-full" disabled={pending || !f.name || !f.email || f.password.length < 8}>

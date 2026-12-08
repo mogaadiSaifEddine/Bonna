@@ -6,8 +6,9 @@ import { useState } from "react";
 import type { TemplateView } from "@/components/templates/template-types";
 import type { LinkKind } from "@/lib/links";
 import type { LinkTemplateData } from "@/lib/templates";
-import { useAction } from "@/components/restaurants/use-action";
+import { useAction } from "@/components/ui/use-action";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -105,6 +106,7 @@ export function EditLinkForm({ link }: { link: { id: string; targetUrl: string; 
   const tc = useTranslations("common");
   const router = useRouter();
   const { pending, run } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   return (
     <form
       className="space-y-3 rounded-xl border p-4"
@@ -128,10 +130,11 @@ export function EditLinkForm({ link }: { link: { id: string; targetUrl: string; 
           variant="ghost"
           className="text-destructive"
           disabled={pending}
-          onClick={() => confirm(t("confirmDelete")) && run(() => deleteLink(link.id), { onOk: () => router.push("/admin/liens") })}
+          onClick={async () => { if (await ask({ message: t("confirmDelete"), destructive: true })) run(() => deleteLink(link.id), { onOk: () => router.push("/admin/liens") }); }}
         >
           {tc("delete")}
         </Button>
+        {confirmDialog}
       </div>
     </form>
   );

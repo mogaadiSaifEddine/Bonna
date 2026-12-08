@@ -2,12 +2,13 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { MENU_PLANS, type BillingCycle, type MenuPlan } from "@/lib/menu-plans";
 import { formatTND, money, parseTND } from "@/lib/money";
 import { cancelSubscription, renewSubscription } from "@/server/actions/subscriptions";
-import { useAction } from "./use-action";
+import { useAction } from "@/components/ui/use-action";
 
 export function RenewForm({ restaurantId, current, prices, compact }: {
   restaurantId: string;
@@ -83,9 +84,13 @@ export function RenewForm({ restaurantId, current, prices, compact }: {
 export function CancelSubscriptionButton({ subscriptionId }: { subscriptionId: string }) {
   const t = useTranslations("subscriptions");
   const { pending, run } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   return (
-    <Button size="sm" variant="ghost" className="text-destructive" disabled={pending} onClick={() => confirm(t("confirmCancel")) && run(() => cancelSubscription(subscriptionId))}>
-      {t("cancel")}
-    </Button>
+    <>
+      <Button size="sm" variant="ghost" className="text-destructive" disabled={pending} onClick={async () => { if (await ask({ message: t("confirmCancel"), destructive: true })) run(() => cancelSubscription(subscriptionId)); }}>
+        {t("cancel")}
+      </Button>
+      {confirmDialog}
+    </>
   );
 }

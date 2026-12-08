@@ -246,13 +246,14 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
       <JsonLd data={ld} />
       {withOrdering(<>
       {header}
+      {orderingOn ? <MyOrders slug={r.slug} labels={t.ordering} /> : null}
       <p role="note" hidden={!announcement} className="m-announce px-4 py-2 text-center text-sm font-medium">{announcement}</p>
       {visible.length > 1 && !fileMenu ? (
         <nav aria-label={t.categories} className="m-nav sticky top-0 z-10 backdrop-blur">
           <ul className="mx-auto flex max-w-2xl gap-2 overflow-x-auto px-4 py-2">
             {visible.map((c) => (
               <li key={c.id} className="shrink-0">
-                <a href={`#c-${c.id}`} data-catnav={`c-${c.id}`} className="m-cat block px-3 py-1.5 text-sm font-medium">
+                <a href={`#c-${c.id}`} data-catnav={`c-${c.id}`} className="m-cat flex min-h-11 items-center px-3 py-2 text-sm font-medium">
                   {tr(c.t, locale, fallback).name}
                 </a>
               </li>
@@ -337,7 +338,6 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
         <a href={appUrl()} className="underline-offset-2 hover:underline">{t.poweredBy}</a>
       </footer>
       {orderingOn ? <OrderBar labels={t.ordering} locale={locale} /> : null}
-      {orderingOn ? <MyOrders slug={r.slug} labels={t.ordering} /> : null}
       </>)}
     </Root>
   );

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { TemplateGallery } from "@/components/templates/template-gallery";
 import type { TemplateView } from "@/components/templates/template-types";
 import { Button } from "@/components/ui/button";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loose } from "@/lib/i18n-dynamic";
@@ -15,7 +16,7 @@ import {
 import type { ThemeTemplateData } from "@/lib/templates";
 import { saveMenuDesign } from "@/server/actions/menu-design";
 import { copyTemplate, deleteTemplate, saveThemeTemplate } from "@/server/actions/templates";
-import { useAction } from "./use-action";
+import { useAction } from "@/components/ui/use-action";
 
 export type ThemeTemplateView = TemplateView & { data: ThemeTemplateData };
 
@@ -71,6 +72,7 @@ export function DesignStudio({
   const tt = useTranslations("templates");
   const lt = loose(t);
   const { run, pending } = useAction();
+  const { ask, confirmDialog } = useConfirm();
   const [primary, setPrimary] = useState(p0);
   const [accent, setAccent] = useState(a0);
   const [theme, setTheme] = useState<MenuTheme>(th0);
@@ -207,7 +209,10 @@ export function DesignStudio({
                 {current.manage ? (
                   <>
                     <Button type="button" size="sm" variant="ghost" disabled={pending || issues.length > 0} onClick={() => run(() => saveThemeTemplate({ data: { primary, accent, theme }, replaceId: current.id }))}>{tt("overwrite")}</Button>
-                    <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => { if (window.confirm(tt("deleteConfirm", { name: current.name }))) run(() => deleteTemplate(current.id), { onOk: () => setTpl("") }); }}>{tt("delete")}</Button>
+                    <>
+                      <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={async () => { if (await ask({ message: tt("deleteConfirm", { name: current.name }), destructive: true })) run(() => deleteTemplate(current.id), { onOk: () => setTpl("") }); }}>{tt("delete")}</Button>
+                      {confirmDialog}
+                    </>
                   </>
                 ) : null}
               </div>

@@ -9,6 +9,7 @@ import { isStaff, requireUser } from "@/lib/auth/session";
 import { money } from "@/lib/money";
 import { getClientForUser } from "@/server/clients";
 import { listRestaurantsForClientUser } from "@/server/menus";
+import { listMembershipsForUser } from "@/server/team";
 
 export const metadata = { robots: { index: false } };
 
@@ -28,7 +29,12 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
         .orderBy(desc(orders.createdAt))
     : [];
 
-  const myRestaurants = await listRestaurantsForClientUser(user.id);
+  const [myRestaurants, memberships] = await Promise.all([listRestaurantsForClientUser(user.id), listMembershipsForUser(user.id)]);
+  // Team-only accounts (waiters, managers) land on their restaurant's orders board.
+  if (memberships.length > 0 && myRestaurants.length === 0 && rows.length === 0) {
+    redirect({ href: `/compte/service/${memberships[0].restaurantId}`, locale: locale as "fr" });
+  }
+  const tt = await getTranslations("team");
 
   return (
     <div className="space-y-6">
@@ -45,6 +51,21 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
                 <Link href={`/compte/restaurants/${r.id}`} className="flex items-center justify-between gap-3 p-4 hover:bg-muted/50">
                   <span className="font-medium">{r.name}</span>
                   <span className="text-sm text-primary">{t("manageMenu")}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      {memberships.length > 0 ? (
+        <section>
+          <h2 className="mb-3 font-medium">{tt("myTeams")}</h2>
+          <ul className="divide-y rounded-xl border">
+            {memberships.map((m) => (
+              <li key={m.restaurantId}>
+                <Link href={`/compte/service/${m.restaurantId}`} className="flex items-center justify-between gap-3 p-4 hover:bg-muted/50">
+                  <span className="font-medium">{m.name}</span>
+                  <span className="text-sm text-primary">{tt(`roles.${m.role}`)} · {tt("openBoard")}</span>
                 </Link>
               </li>
             ))}

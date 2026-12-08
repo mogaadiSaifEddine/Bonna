@@ -103,7 +103,8 @@
     "invalidEmail": "Enter a valid email address.",
     "networkError": "Connection problem. Check your internet and try again.",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "emailOrPhone": "Email or phone"
   },
   "account": {
     "title": "My account",
@@ -675,7 +676,8 @@
     "tabDesign": "Design",
     "tabContent": "Content",
     "tabOrders": "Orders",
-    "tabTables": "Tables & QR"
+    "tabTables": "Tables & QR",
+    "tabTeam": "Team"
   },
   "menuEditor": {
     "saved": "Saved",
@@ -1300,5 +1302,150 @@
     "qrStyle": "QR style",
     "qrStyleDefault": "Restaurant colour (like the menu QR)",
     "qrLogo": "Logo in the centre"
+  },
+  "team": {
+    "title": "Restaurant team",
+    "intro": "Create a login for each waiter or manager: they see the orders board, never the subscription, design or links.",
+    "empty": "No team members yet.",
+    "inactive": "Deactivated",
+    "role": "Role",
+    "roles": {
+      "platform": "Bonna team",
+      "owner": "Owner",
+      "waiter": "Waiter",
+      "manager": "Manager"
+    },
+    "roleHints": {
+      "waiter": "Orders board, table tabs, service calls, entering orders.",
+      "manager": "Same as a waiter, plus dish availability and statistics."
+    },
+    "deactivate": "Deactivate",
+    "activate": "Reactivate",
+    "deactivated": "Access deactivated.",
+    "activated": "Access reactivated.",
+    "resetPassword": "New password",
+    "newPassword": "New password",
+    "passwordChanged": "Password changed. The signed-in device was signed out.",
+    "remove": "Remove",
+    "removeConfirm": "Remove {name}'s access? Their account will be deleted (order history is kept).",
+    "removed": "Member removed.",
+    "save": "Save",
+    "saved": "Saved.",
+    "addTitle": "Add a member",
+    "addHint": "Enter an email or a phone number: it is their sign-in. Choose a password and give it to them.",
+    "name": "Name",
+    "emailOptional": "Email (optional)",
+    "phoneOptional": "Phone (optional)",
+    "initialPassword": "Password",
+    "passwordHint": "At least 8 characters. You can change it at any time.",
+    "add": "Create login",
+    "added": "Login created for {name}.",
+    "fieldErrors": {
+      "required": "Required.",
+      "invalid_email": "Invalid email address.",
+      "invalid_phone": "Invalid phone number.",
+      "email_or_phone": "Enter an email or a phone number.",
+      "password_short": "The password must be at least 8 characters.",
+      "account_exists": "A Bonna account already uses this sign-in."
+    },
+    "activityTitle": "Recent activity",
+    "activityEmpty": "No activity recorded.",
+    "deletedUser": "Deleted account",
+    "activity": {
+      "order": {
+        "created": "entered order",
+        "accepted": "accepted order",
+        "rejected": "rejected order",
+        "preparing": "started preparing order",
+        "ready": "marked ready order",
+        "served": "served order",
+        "cancelled": "cancelled order"
+      },
+      "tab": {
+        "closed_cash": "closed (cash) the tab of table",
+        "closed_card": "closed (card) the tab of table",
+        "closed_other": "closed (other) the tab of table",
+        "moved": "moved the tab of table"
+      },
+      "menu": {
+        "item_available": "put back on sale",
+        "item_unavailable": "marked sold out"
+      },
+      "team": {
+        "added_waiter": "added waiter",
+        "added_manager": "added manager",
+        "role_waiter": "made a waiter:",
+        "role_manager": "made a manager:",
+        "activated": "reactivated",
+        "deactivated": "deactivated",
+        "password_reset": "changed the password of",
+        "removed": "removed"
+      }
+    },
+    "myTeams": "My teams",
+    "openBoard": "Open the board →",
+    "navBoard": "Orders",
+    "navAvailability": "Availability",
+    "navStats": "Statistics",
+    "newOrder": "New order",
+    "newOrderHint": "For a customer ordering through a waiter. The order goes straight to the kitchen (accepted).",
+    "channel": "Order type",
+    "dineIn": "Dine-in",
+    "takeaway": "Takeaway",
+    "pickTable": "Table",
+    "pickTableFirst": "Choose a table",
+    "customerName": "Customer name",
+    "customerPhoneOptional": "Phone (optional)",
+    "searchDishes": "Search dishes",
+    "allCategories": "All",
+    "noDishes": "No dishes found.",
+    "unavailable": "Sold out",
+    "orderSummary": "Order",
+    "itemCount": "{count, plural, =0 {empty} one {# item} other {# items}}",
+    "emptyOrder": "Tap a dish to add it.",
+    "decrease": "Remove one",
+    "increase": "Add one",
+    "addLineNote": "+ Note",
+    "lineNote": "Note for this dish",
+    "lineNotePlaceholder": "E.g. no onions, well done",
+    "orderNote": "Order note",
+    "total": "Total",
+    "sendOrder": "Send order",
+    "orderSent": "Order #{seq} sent.",
+    "availabilityHint": "Mark a dish sold out during service: it disappears from online orders and the menu.",
+    "hiddenCategory": "hidden category",
+    "availableLabel": "{name} available",
+    "nowAvailable": "{name} is available again.",
+    "nowUnavailable": "{name} is marked sold out.",
+    "stats": {
+      "today": "Today",
+      "week": "Last 7 days",
+      "orders": "Orders",
+      "revenue": "Revenue",
+      "average": "Average ticket",
+      "staffEntered": "Entered by the team",
+      "topItems": "Most ordered dishes (7 days)",
+      "empty": "No orders yet.",
+      "note": "Rejected and cancelled orders excluded. Indicative amounts, not actual payments."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "validation": "Check the fields.",
+      "unauthenticated": "Session expired. Please sign in again.",
+      "forbidden": "Not allowed.",
+      "not_found": "Not found (maybe already removed).",
+      "ordering_unavailable": "Ordering is not included in the current subscription.",
+      "invalid_table": "Table not found or disabled.",
+      "empty_cart": "Add at least one dish.",
+      "too_many_lines": "Too many lines in the order.",
+      "quantity_out_of_range": "Invalid quantity.",
+      "amount_too_large": "Amount too large.",
+      "item_unavailable": "This dish is no longer available.",
+      "invalid_phone": "Invalid phone number.",
+      "plan_limit": "Team logins need a subscription that includes online ordering.",
+      "account_exists": "A Bonna account already uses this sign-in.",
+      "team_full": "Maximum number of members reached.",
+      "shared_account": "This account is also used elsewhere: its password cannot be changed here."
+    }
   }
 }

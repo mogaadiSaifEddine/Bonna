@@ -12,6 +12,7 @@ import { Link } from "@/i18n/navigation";
 import { authClient } from "@/lib/auth/client";
 import { PasswordInput } from "@/components/ui/password-input";
 import { safeNext } from "@/lib/safe-next";
+import { signInEmailFor } from "@/lib/team";
 
 export function SignInForm() {
   const t = useTranslations("auth");
@@ -27,7 +28,13 @@ export function SignInForm() {
     setError(null);
     start(async () => {
       try {
-        const { error } = await authClient.signIn.email({ email, password });
+        // Team members without an e-mail sign in with their phone number (see src/lib/team.ts).
+        const login = signInEmailFor(email);
+        if (!login) {
+          setError(t("invalid"));
+          return;
+        }
+        const { error } = await authClient.signIn.email({ email: login, password });
         if (error) {
           setError(error.status === 429 ? t("tooMany") : t("invalid"));
           return;
@@ -67,18 +74,19 @@ export function SignInForm() {
           </Alert>
         )}
         <div className="space-y-2">
-          <Label htmlFor="email">{t("email")}</Label>
+          <Label htmlFor="email">{t("emailOrPhone")}</Label>
           <Input
             id="email"
-            type="email"
-            autoComplete="email"
+            type="text"
+            autoComplete="username"
             inputMode="email"
+            dir="ltr"
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
           />
         </div>
-        <Button type="button" variant="outline" className="w-full" disabled={pending || !email} onClick={onMagic}>
+        <Button type="button" variant="outline" className="w-full" disabled={pending || !email.includes("@")} onClick={onMagic}>
           {t("magicLink")}
         </Button>
         <div className="flex items-center gap-2 text-xs text-muted-foreground">

@@ -2,7 +2,7 @@ import { ExternalLink } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Link } from "@/i18n/navigation";
+import { Link, redirect } from "@/i18n/navigation";
 import type { MenuLocale } from "@/i18n/routing";
 import { isStaff, type SessionUser } from "@/lib/auth/session";
 import { canSelfEdit, PLAN_FEATURES, type MenuPlan } from "@/lib/menu-plans";
@@ -25,12 +25,17 @@ import { MenuSettingsForm } from "./menu-settings-form";
 import { ProfileForm } from "./profile-form";
 import { CancelSubscriptionButton, RenewForm } from "./subscription-panel";
 import { SubscriptionStateBadge } from "./state-badge";
+import { restaurantOpsRole } from "@/server/team";
 import { TabsNav } from "./tabs-nav";
 
 export async function loadRestaurantPage(user: SessionUser, id: string) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const restaurant = await restaurantViewAccess(user, id);
-  if (!restaurant) notFound();
+  if (!restaurant) {
+    // Team members (waiters, managers) never see the owner pages: send them to their board.
+    if (await restaurantOpsRole(user, id)) redirect({ href: `/compte/service/${id}`, locale: await getLocale() });
+    notFound();
+  }
   const subscription = await currentSubscription(id);
   const plan: MenuPlan = subscription?.plan ?? "basic";
   const state = subState(subscription);
@@ -68,6 +73,7 @@ export async function RestaurantHeader({ data, base }: { data: PageData; base: s
           { href: `${base}/liens`, label: t("tabLinks") },
           { href: `${base}/commandes`, label: t("tabOrders") },
           { href: `${base}/tables`, label: t("tabTables") },
+          { href: `${base}/equipe`, label: t("tabTeam") },
         ]}
       />
     </div>

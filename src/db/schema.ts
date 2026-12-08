@@ -322,6 +322,39 @@ export const restaurants = pgTable(
 );
 
 /* -------------------------------------------------------------------------- */
+/* Restaurant team (per-restaurant staff accounts: waiters, managers)          */
+/* -------------------------------------------------------------------------- */
+
+/** Role of a team member inside one restaurant (not a global user role). */
+export const restaurantMemberRole = pgEnum("restaurant_member_role", ["waiter", "manager"]);
+
+/**
+ * A user's membership in a restaurant's team. Grants the orders board (waiter) and
+ * menu availability + stats (manager); never billing, design, links or other restaurants.
+ */
+export const restaurantMembers = pgTable(
+  "restaurant_members",
+  {
+    id: id(),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: restaurantMemberRole().notNull().default("waiter"),
+    active: boolean().notNull().default(true),
+    createdByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("restaurant_members_uq").on(t.restaurantId, t.userId),
+    index("restaurant_members_user_idx").on(t.userId),
+  ],
+);
+
+/* -------------------------------------------------------------------------- */
 /* Catalogue                                                                   */
 /* -------------------------------------------------------------------------- */
 
@@ -866,9 +899,11 @@ export const auditLog = pgTable(
     actorId: uuid().references(() => users.id, { onDelete: "set null" }),
     action: text().notNull(),
     entityId: text(),
+    /** Set for restaurant-scoped actions (orders, tabs, team); those stay out of the back-office journal. */
+    restaurantId: uuid().references(() => restaurants.id, { onDelete: "cascade" }),
     createdAt: createdAt(),
   },
-  (t) => [index("audit_log_created_idx").on(t.createdAt)],
+  (t) => [index("audit_log_created_idx").on(t.createdAt), index("audit_log_restaurant_idx").on(t.restaurantId, t.createdAt)],
 );
 
 /* -------------------------------------------------------------------------- */
@@ -1043,6 +1078,8 @@ export const menuOrders = pgTable(
     cancelReason: text(),
     /** Client-generated per submit; a repeated submit returns the same order. */
     idempotencyKey: text().notNull(),
+    /** Team member (or owner) who entered the order on the board; null for diner orders. */
+    createdByUserId: uuid().references(() => users.id, { onDelete: "set null" }),
     acceptedAt: timestamp({ withTimezone: true }),
     readyAt: timestamp({ withTimezone: true }),
     servedAt: timestamp({ withTimezone: true }),

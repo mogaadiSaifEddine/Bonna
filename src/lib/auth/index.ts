@@ -7,6 +7,7 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { emailLayout, sendEmail } from "@/lib/email";
 import { appUrl, env } from "@/lib/env";
+import { isPhoneLoginEmail } from "@/lib/team";
 
 /** Origins allowed to call the auth API: the configured URL plus Vercel's own deployment hosts. */
 const trustedOrigins = [
@@ -44,6 +45,11 @@ export const auth = betterAuth({
   databaseHooks: {
     user: {
       create: {
+        // Phone logins of team members are created by their restaurant owner only (direct insert in
+        // src/server/actions/team.ts), never through sign-up: nobody can squat a waiter's phone number.
+        before: async (user) => {
+          if (isPhoneLoginEmail(user.email)) return false;
+        },
         // Every account gets a client record, so staff can attach restaurants and orders to it.
         after: async (user) => {
           await db.insert(schema.clients).values({ userId: user.id, phone: (user as { phone?: string | null }).phone ?? null }).onConflictDoNothing({ target: schema.clients.userId });

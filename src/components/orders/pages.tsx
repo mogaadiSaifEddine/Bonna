@@ -7,6 +7,8 @@ import { appUrl } from "@/lib/env";
 import { isOnline } from "@/lib/subscription";
 import { getBoard, listTables, orderingSettings } from "@/server/menu-orders";
 import { listTemplates, templateView } from "@/server/templates";
+import { NewStaffOrder } from "@/components/team/new-order";
+import { staffOrderPicker } from "@/components/team/pages";
 import { StaffOrders } from "./staff-orders";
 import { TablesManager } from "./tables-manager";
 
@@ -19,19 +21,28 @@ const planNotice = async () => {
   );
 };
 
-/** Live orders board and tabs. Staff always; the owner only with a plan that includes ordering. */
-export async function OrdersPanel({ data }: { data: PageData }) {
+/** What the board needs: the owner pages pass PageData, the team area passes its own access data. */
+export type OrdersPanelData = Pick<PageData, "restaurant" | "staff" | "features" | "state" | "plan" | "menu">;
+
+/** Live orders board and tabs. Staff always; the owner and team members only with a plan that includes ordering. */
+export async function OrdersPanel({ data }: { data: OrdersPanelData }) {
   const canAct = data.staff || (data.features.ordering && isOnline(data.state));
   if (!canAct) return planNotice();
-  const [board, tables] = await Promise.all([getBoard(data.restaurant.id), listTables(data.restaurant.id)]);
+  const [board, tables, picker] = await Promise.all([getBoard(data.restaurant.id), listTables(data.restaurant.id), staffOrderPicker(data)]);
+  const activeTables = tables.filter((t) => t.active);
   return (
-    <StaffOrders
-      restaurantId={data.restaurant.id}
-      initial={board}
-      tables={tables.map((t) => ({ id: t.id, label: t.label, area: t.area }))}
-      canAct={canAct}
-      selfService={orderingSettings(data.restaurant).selfService}
-    />
+    <div className="space-y-4">
+      <div className="flex justify-end">
+        <NewStaffOrder restaurantId={data.restaurant.id} tables={activeTables.map((t) => ({ id: t.id, label: t.label, area: t.area }))} {...picker} />
+      </div>
+      <StaffOrders
+        restaurantId={data.restaurant.id}
+        initial={board}
+        tables={tables.map((t) => ({ id: t.id, label: t.label, area: t.area }))}
+        canAct={canAct}
+        selfService={orderingSettings(data.restaurant).selfService}
+      />
+    </div>
   );
 }
 

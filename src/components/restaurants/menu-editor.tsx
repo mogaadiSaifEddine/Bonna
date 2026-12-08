@@ -26,6 +26,7 @@ import {
 import type { EditorCategory, EditorItem, Translations } from "@/server/menus";
 import { useAction } from "@/components/ui/use-action";
 import { AutoBadge, ItemTranslateButton } from "./menu-translate";
+import { AllergensField, OptionGroupsEditor, SuggestionsField, toEditableGroups, toGroupsPayload, type EditableGroup } from "./item-extras-editor";
 
 type Props = {
   restaurantId: string;
@@ -151,6 +152,7 @@ export function MenuEditor(props: Props) {
                                   <div className="truncate text-sm font-medium">{nameOf(it.t, lang)}<AutoBadge t={it.t} /></div>
                                   <div className="text-xs text-muted-foreground tabular-nums">
                                     {it.priceMillimes != null ? money(it.priceMillimes) : "—"}
+                                    {it.optionGroups.length ? ` · ${t("options.count", { count: it.optionGroups.length })}` : ""}
                                     {props.languages.some((l) => !it.t[l]?.name) ? ` · ${t("missingTranslations")}` : ""}
                                   </div>
                                 </div>
@@ -279,6 +281,7 @@ function CategoryDialog({ restaurantId, languages, defaultLanguage, category, on
   const tc = useTranslations("common");
   const { pending, run } = useAction();
   const [value, setValue] = useState<Translations>(category?.t ?? {});
+  const [suggestDefault, setSuggestDefault] = useState(category?.suggestDefault ?? false);
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
@@ -286,11 +289,18 @@ function CategoryDialog({ restaurantId, languages, defaultLanguage, category, on
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            run(() => saveCategory({ restaurantId, id: category?.id, t: toPayload(value) }), { onOk: onClose });
+            run(() => saveCategory({ restaurantId, id: category?.id, t: toPayload(value), suggestDefault }), { onOk: onClose });
           }}
           className="space-y-4"
         >
           <TranslationFields languages={languages} defaultLanguage={defaultLanguage} value={value} onChange={setValue} withDescription />
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" className="mt-1" checked={suggestDefault} onChange={(e) => setSuggestDefault(e.target.checked)} />
+            <span>
+              {t("suggestions.categoryDefault")}
+              <span className="block text-xs text-muted-foreground">{t("suggestions.categoryDefaultHint")}</span>
+            </span>
+          </label>
           <DialogFooter>
             <Button type="button" variant="ghost" onClick={onClose}>{tc("cancel")}</Button>
             <Button type="submit" disabled={pending}>{tc("save")}</Button>
@@ -320,6 +330,9 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
   const [dinner, setDinner] = useState(fmt(item?.priceDinnerMillimes ?? null));
   const [tags, setTags] = useState<string[]>(item?.tags ?? []);
   const [available, setAvailable] = useState(item?.available ?? true);
+  const [groups, setGroups] = useState<EditableGroup[]>(() => toEditableGroups(item?.optionGroups ?? []));
+  const [allergens, setAllergens] = useState<string[]>(item?.allergens ?? []);
+  const [suggested, setSuggested] = useState<string[]>(item?.suggestedItemIds ?? []);
   const [newPhoto, setNewPhoto] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const tagNames = MENU_DICT[defaultLanguage === "ar" ? "ar" : defaultLanguage].tags;
@@ -345,6 +358,9 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
     setDinner("");
     setTags([]);
     setAvailable(true);
+    setGroups([]);
+    setAllergens([]);
+    setSuggested([]);
     setNewPhoto(null);
     setPreview(null);
     toast.success(t("itemSaved"));
@@ -359,11 +375,14 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
     const autoLocales = Object.keys(aiFilled).filter(
       (k) => value[k]?.name === aiFilled[k].name && (value[k]?.description ?? "") === (aiFilled[k].description ?? ""),
     );
+    const optionGroups = toGroupsPayload(groups);
+    if (!optionGroups) return; // invalid supplement, shown inline
     run(
       () => saveItem({
         restaurantId,
         id: item?.id,
         data: { categoryId: cat, t: toPayload(value), priceMillimes: p, priceLunchMillimes: l, priceDinnerMillimes: d, tags, available, autoLocales },
+        extras: { optionGroups, allergens, suggestedItemIds: suggested },
       }),
       {
         onOk: async (r) => {
@@ -465,6 +484,13 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
               ))}
             </div>
           </fieldset>
+          <AllergensField value={allergens} onChange={setAllergens} language={defaultLanguage} />
+          <OptionGroupsEditor value={groups} onChange={setGroups} languages={languages} defaultLanguage={defaultLanguage} />
+          <SuggestionsField
+            value={suggested}
+            onChange={setSuggested}
+            candidates={categories.flatMap((c) => c.items.filter((i) => i.id !== item?.id).map((i) => ({ id: i.id, name: nameOf(i.t, defaultLanguage), category: nameOf(c.t, defaultLanguage) })))}
+          />
           <label className="flex items-center gap-2 text-sm">
             <input type="checkbox" checked={available} onChange={(e) => setAvailable(e.target.checked)} /> {t("available")}
           </label>

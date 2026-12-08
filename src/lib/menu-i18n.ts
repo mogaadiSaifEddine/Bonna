@@ -1,5 +1,6 @@
 import type { MenuLocale } from "@/i18n/routing";
 import type { MENU_TAGS } from "@/lib/menu-tags";
+import type { MenuAllergen } from "@/lib/menu-allergens";
 
 export type OrderingDict = {
   addToCart: string; cartButton: string; cartTitle: string; cartEmpty: string; qty: string; remove: string; itemNote: string; orderNote: string;
@@ -143,3 +144,92 @@ export function readableOn(hex: string): "#ffffff" | "#111827" {
   const lum = 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2];
   return (1.05 / (lum + 0.05)) >= ((lum + 0.05) / 0.05) ? "#ffffff" : "#111827";
 }
+
+/* -------------------------------------------------------------------------- */
+/* Item options, allergens and suggested add-ons (public menu)                 */
+/* -------------------------------------------------------------------------- */
+
+export type OptionsDict = {
+  /** "{price}" placeholder: lowest price when options change it. */
+  from: string;
+  allergens: string;
+  allergenLegend: string;
+  allergenNote: string;
+  allergenNames: Record<MenuAllergen, string>;
+  choose: string;
+  required: string;
+  optional: string;
+  /** {n} */
+  chooseExactly: string;
+  /** {max} */
+  chooseUpTo: string;
+  /** {min} {max} */
+  chooseBetween: string;
+  soldOut: string;
+  /** {total} */
+  addWithTotal: string;
+  /** {count} */
+  inCart: string;
+  optionsChanged: string;
+  suggestTitle: string;
+  /** {name} */
+  suggestAdd: string;
+  dismiss: string;
+};
+
+export const MENU_OPTIONS_DICT: Record<MenuLocale, OptionsDict> = {
+  fr: {
+    from: "dès {price}", allergens: "Allergènes", allergenLegend: "Allergènes (règlement UE 14)",
+    allergenNote: "En cas d'allergie ou d'intolérance, demandez conseil à notre équipe.",
+    allergenNames: { gluten: "Gluten", crustaceans: "Crustacés", eggs: "Œufs", fish: "Poisson", peanuts: "Arachides", soy: "Soja", milk: "Lait", nuts: "Fruits à coque", celery: "Céleri", mustard: "Moutarde", sesame: "Sésame", sulphites: "Sulfites", lupin: "Lupin", molluscs: "Mollusques" },
+    choose: "Choisir", required: "Obligatoire", optional: "Facultatif", chooseExactly: "Choisissez {n}", chooseUpTo: "Jusqu'à {max}", chooseBetween: "Choisissez de {min} à {max}",
+    soldOut: "Épuisé", addWithTotal: "Ajouter · {total}", inCart: "{count} dans le panier",
+    optionsChanged: "Certaines options ont changé : choisissez-les à nouveau.",
+    suggestTitle: "Souvent commandé avec", suggestAdd: "Ajouter {name}", dismiss: "Non merci",
+  },
+  ar: {
+    from: "ابتداءً من {price}", allergens: "مسببات الحساسية", allergenLegend: "مسببات الحساسية (القائمة الأوروبية 14)",
+    allergenNote: "في حال وجود حساسية أو عدم تحمّل، اطلب النصيحة من فريقنا.",
+    allergenNames: { gluten: "غلوتين", crustaceans: "قشريات", eggs: "بيض", fish: "سمك", peanuts: "فول سوداني", soy: "صويا", milk: "حليب", nuts: "مكسرات", celery: "كرفس", mustard: "خردل", sesame: "سمسم", sulphites: "كبريتيت", lupin: "ترمس", molluscs: "رخويات" },
+    choose: "اختر", required: "إجباري", optional: "اختياري", chooseExactly: "اختر {n}", chooseUpTo: "حتى {max}", chooseBetween: "اختر من {min} إلى {max}",
+    soldOut: "نفد", addWithTotal: "أضف · {total}", inCart: "{count} في السلة",
+    optionsChanged: "تغيّرت بعض الاختيارات: يرجى اختيارها من جديد.",
+    suggestTitle: "يُطلب غالبًا مع", suggestAdd: "أضف {name}", dismiss: "لا، شكرًا",
+  },
+  en: {
+    from: "from {price}", allergens: "Allergens", allergenLegend: "Allergens (EU 14)",
+    allergenNote: "If you have an allergy or intolerance, please ask our team.",
+    allergenNames: { gluten: "Gluten", crustaceans: "Crustaceans", eggs: "Eggs", fish: "Fish", peanuts: "Peanuts", soy: "Soy", milk: "Milk", nuts: "Tree nuts", celery: "Celery", mustard: "Mustard", sesame: "Sesame", sulphites: "Sulphites", lupin: "Lupin", molluscs: "Molluscs" },
+    choose: "Choose", required: "Required", optional: "Optional", chooseExactly: "Choose {n}", chooseUpTo: "Up to {max}", chooseBetween: "Choose {min} to {max}",
+    soldOut: "Sold out", addWithTotal: "Add · {total}", inCart: "{count} in cart",
+    optionsChanged: "Some options changed: please choose them again.",
+    suggestTitle: "Often ordered with", suggestAdd: "Add {name}", dismiss: "No thanks",
+  },
+  de: {
+    from: "ab {price}", allergens: "Allergene", allergenLegend: "Allergene (EU 14)",
+    allergenNote: "Bei Allergien oder Unverträglichkeiten fragen Sie bitte unser Team.",
+    allergenNames: { gluten: "Gluten", crustaceans: "Krebstiere", eggs: "Eier", fish: "Fisch", peanuts: "Erdnüsse", soy: "Soja", milk: "Milch", nuts: "Schalenfrüchte", celery: "Sellerie", mustard: "Senf", sesame: "Sesam", sulphites: "Sulfite", lupin: "Lupinen", molluscs: "Weichtiere" },
+    choose: "Auswählen", required: "Pflicht", optional: "Optional", chooseExactly: "Wählen Sie {n}", chooseUpTo: "Bis zu {max}", chooseBetween: "Wählen Sie {min} bis {max}",
+    soldOut: "Ausverkauft", addWithTotal: "Hinzufügen · {total}", inCart: "{count} im Warenkorb",
+    optionsChanged: "Einige Optionen haben sich geändert: Bitte erneut auswählen.",
+    suggestTitle: "Oft zusammen bestellt", suggestAdd: "{name} hinzufügen", dismiss: "Nein danke",
+  },
+  it: {
+    from: "da {price}", allergens: "Allergeni", allergenLegend: "Allergeni (UE 14)",
+    allergenNote: "In caso di allergie o intolleranze, chieda al nostro staff.",
+    allergenNames: { gluten: "Glutine", crustaceans: "Crostacei", eggs: "Uova", fish: "Pesce", peanuts: "Arachidi", soy: "Soia", milk: "Latte", nuts: "Frutta a guscio", celery: "Sedano", mustard: "Senape", sesame: "Sesamo", sulphites: "Solfiti", lupin: "Lupini", molluscs: "Molluschi" },
+    choose: "Scegli", required: "Obbligatorio", optional: "Facoltativo", chooseExactly: "Scegli {n}", chooseUpTo: "Fino a {max}", chooseBetween: "Scegli da {min} a {max}",
+    soldOut: "Esaurito", addWithTotal: "Aggiungi · {total}", inCart: "{count} nel carrello",
+    optionsChanged: "Alcune opzioni sono cambiate: sceglile di nuovo.",
+    suggestTitle: "Spesso ordinato con", suggestAdd: "Aggiungi {name}", dismiss: "No, grazie",
+  },
+  ru: {
+    from: "от {price}", allergens: "Аллергены", allergenLegend: "Аллергены (14 по нормам ЕС)",
+    allergenNote: "При аллергии или непереносимости обратитесь к нашему персоналу.",
+    allergenNames: { gluten: "Глютен", crustaceans: "Ракообразные", eggs: "Яйца", fish: "Рыба", peanuts: "Арахис", soy: "Соя", milk: "Молоко", nuts: "Орехи", celery: "Сельдерей", mustard: "Горчица", sesame: "Кунжут", sulphites: "Сульфиты", lupin: "Люпин", molluscs: "Моллюски" },
+    choose: "Выбрать", required: "Обязательно", optional: "По желанию", chooseExactly: "Выберите {n}", chooseUpTo: "До {max}", chooseBetween: "Выберите от {min} до {max}",
+    soldOut: "Нет в наличии", addWithTotal: "Добавить · {total}", inCart: "{count} в корзине",
+    optionsChanged: "Некоторые опции изменились: выберите их снова.",
+    suggestTitle: "Часто заказывают вместе", suggestAdd: "Добавить {name}", dismiss: "Нет, спасибо",
+  },
+};

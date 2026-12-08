@@ -5,6 +5,7 @@ import { StatusToast } from "./status-toast";
 import type { MenuLocale } from "@/i18n/routing";
 import type { OrderingDict } from "@/lib/menu-i18n";
 import { money } from "@/lib/money";
+import { optionsSummary } from "@/lib/menu-options";
 import { addOrderComment, requestService } from "@/server/actions/menu-orders";
 
 type Tracked = Awaited<ReturnType<typeof import("@/server/menu-orders").getOrderForDiner>> & object;
@@ -238,6 +239,7 @@ export function OrderTracker({
             <li key={idx} className="flex justify-between gap-3 py-2">
               <span>
                 {i.quantity} × {i.name}
+                {i.options?.length ? <span className="block text-sm opacity-80">+ {optionsSummary(i.options)}</span> : null}
                 {i.note ? <span className="block text-sm font-medium opacity-80">{i.note}</span> : null}
               </span>
               <span className="tabular-nums"><bdi dir="ltr">{money(i.priceMillimes * i.quantity)}</bdi></span>

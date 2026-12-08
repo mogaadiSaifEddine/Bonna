@@ -11,6 +11,7 @@ import { BoardAlerts } from "./board-alerts";
 import { closeTab, moveTab, resolveService, setOrderStatus } from "@/server/actions/menu-orders";
 import type { Board, BoardOrder, BoardTab } from "@/server/menu-orders";
 import { OrderPrintMenu, TabPrintButton, useTicketPrint } from "./print-tickets";
+import { optionsSummary } from "@/lib/menu-options";
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 type Props = {
@@ -279,6 +280,7 @@ export function StaffOrders({ restaurantId, initial, tables, canAct, selfService
                       {o.items.map((i, idx) => (
                         <li key={idx}>
                           <span className="font-bold">{i.quantity} ×</span> {i.name}
+                          {i.options?.length ? <span className="block text-sm font-semibold">+ {optionsSummary(i.options)}</span> : null}
                           {i.note ? <span className="block text-sm font-bold text-amber-800">↳ {i.note}</span> : null}
                         </li>
                       ))}

@@ -38,6 +38,8 @@ import { isOnline } from "@/lib/subscription";
 import { restaurantViewAccess, currentSubscription, subState } from "@/server/menus";
 import { itemNames, orderingSettings, tableByToken } from "@/server/menu-orders";
 import { notifyAfterResponse, pushNewOrder, pushServiceRequest } from "@/server/order-alerts";
+import { OPTION_LIMITS, priceWithOptions } from "@/lib/menu-options";
+import { loadOptionGroups } from "@/server/menu-options";
 
 export type PlaceResult =
   | { ok: true; orderId: string; seq: number }
@@ -53,6 +55,8 @@ const lineSchema = z.object({
   menuItemId: z.uuid(),
   quantity: z.number().int().min(1).max(ORDER_LIMITS.maxQuantityPerLine),
   note: cleanText(200).optional(),
+  /** Chosen option ids; validated against the item's groups below. */
+  optionIds: z.array(z.uuid()).max(OPTION_LIMITS.maxGroups * OPTION_LIMITS.maxOptionsPerGroup).optional().default([]),
 });
 
 const placeSchema = z.object({
@@ -151,7 +155,9 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
   const now = new Date();
   const nowMin = tunisMinutes(now);
   const byId = new Map(rows.map((r) => [r.item.id, r]));
+  const groupsByItem = await loadOptionGroups(rows.map((r) => r.item.id));
   const unavailableIds: string[] = [];
+  const optionErrorIds: string[] = [];
   const priced = data.lines.map((l) => {
     const row = byId.get(l.menuItemId);
     const it = row?.item;
@@ -166,10 +172,16 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
           { timePrices: PLAN_FEATURES[plan].timePrices, nowMin },
         )
       : null;
-    if (price == null) unavailableIds.push(l.menuItemId);
-    return { ...l, priceMillimes: price ?? 0 };
+    // Unit price = item price (time pricing as above) + deltas of the chosen options.
+    const line = priceWithOptions(price, groupsByItem.get(l.menuItemId) ?? [], l.optionIds, data.locale);
+    if (!line.ok) {
+      (line.error === "item_unavailable" ? unavailableIds : optionErrorIds).push(l.menuItemId);
+      return { ...l, priceMillimes: 0, options: [] };
+    }
+    return { ...l, priceMillimes: line.unitMillimes, options: line.options };
   });
   if (unavailableIds.length) return { ok: false, error: "item_unavailable", unavailableIds: [...new Set(unavailableIds)] };
+  if (optionErrorIds.length) return { ok: false, error: "options_changed", unavailableIds: [...new Set(optionErrorIds)] };
 
   const total = sumTotal(priced);
   if (!total.ok) return { ok: false, error: "amount_too_large" };
@@ -245,6 +257,7 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
           priceMillimes: l.priceMillimes,
           quantity: l.quantity,
           note: l.note || null,
+          options: l.options,
         })),
       );
       return { id: order.id, seq: order.seq };

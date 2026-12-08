@@ -264,7 +264,7 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
   const photoUrls = Object.fromEntries(
     categories.flatMap((c) => c.items).filter((i) => i.photoUploadId).map((i) => [i.photoUploadId!, publicFileUrl(i.photoUploadId!)]),
   );
-  const version = JSON.stringify([menu, categories.map((c) => [c.id, c.t, c.active, c.items.map((i) => [i.id, i.t, i.priceMillimes, i.available, i.tags])])]);
+  const version = JSON.stringify([menu, categories.map((c) => [c.id, c.t, c.active, c.items.map((i) => [i.id, i.t, i.priceMillimes, i.available, i.tags, i.allergens, i.optionGroups])])]);
   // AI translation: only for editors, only into languages the menu publishes (plan-limited for owners).
   const aiTranslate = data.canEdit && aiTranslateEnabled();
   const translateLanguages = data.staff ? languages : publishedLanguages(data.plan, menu.languages, menu.defaultLanguage);

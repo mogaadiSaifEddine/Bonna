@@ -4,42 +4,79 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
-import type { OrderingDict } from "@/lib/menu-i18n";
+import type { OptionsDict, OrderingDict } from "@/lib/menu-i18n";
+import type { PublicOptionGroup } from "@/lib/menu-options";
 import { money } from "@/lib/money";
 import type { ItemPrices } from "@/lib/order-rules";
 import { readMyOrderIds, rememberOrder } from "@/lib/my-orders";
 import { placeOrder } from "@/server/actions/menu-orders";
 import { useOrdering, type CartLine } from "./ordering-context";
 import { StatusToast } from "./status-toast";
+import { menuThemeVars, OptionsSheet } from "./options-sheet";
+import { SuggestionPrompt } from "./suggestion-prompt";
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
 const vibrate = (ms: number) => {
   if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(ms);
 };
 
-/** "Add" button shown on each dish while ordering is open. */
+/** "Add" button shown on each dish while ordering is open. Items with options open a selection sheet. */
 export function AddDishButton({
   menuItemId,
   name,
   prices,
   available,
   labels,
+  optionGroups = [],
+  optLabels,
 }: {
   menuItemId: string;
   name: string;
   prices: ItemPrices;
   available: boolean;
   labels: OrderingDict;
+  optionGroups?: PublicOptionGroup[];
+  optLabels?: OptionsDict;
 }) {
-  const { state, lines, add, setQuantity } = useOrdering();
-  const line = lines.find((l) => l.menuItemId === menuItemId);
+  const { state, lines, add, setQuantity, announceAdded } = useOrdering();
+  const [choosing, setChoosing] = useState(false);
+  // Plain items have one line keyed by the item id; items with options may have several.
+  const line = lines.find((l) => l.key === menuItemId);
   if (!state?.open || !available) return null;
+  if (optionGroups.length > 0 && optLabels) {
+    const inCart = lines.filter((l) => l.menuItemId === menuItemId).reduce((n, l) => n + l.quantity, 0);
+    return (
+      <div className="flex shrink-0 items-center gap-2">
+        {inCart > 0 ? <span className="text-sm font-semibold tabular-nums">{fill(optLabels.inCart, { count: inCart })}</span> : null}
+        <button
+          type="button"
+          onClick={() => setChoosing(true)}
+          aria-haspopup="dialog"
+          className="m-btn min-h-11 shrink-0 px-4 py-2.5 text-base font-medium"
+          style={{ backgroundColor: "var(--m-primary)", color: "var(--m-on-primary)" }}
+        >
+          + {labels.addToCart}
+        </button>
+        {choosing ? (
+          <OptionsSheet
+            item={{ menuItemId, name, prices, optionGroups }}
+            open
+            onOpenChange={setChoosing}
+            labels={labels}
+            optLabels={optLabels}
+            onAdded={() => announceAdded(menuItemId)}
+          />
+        ) : null}
+      </div>
+    );
+  }
   if (!line) {
     return (
       <button
         type="button"
         onClick={() => {
           add({ menuItemId, name, prices });
+          announceAdded(menuItemId);
           vibrate(10);
         }}
         className="m-btn min-h-11 shrink-0 px-4 py-2.5 text-base font-medium"
@@ -63,7 +100,7 @@ export function AddDishButton({
 }
 
 /** Sticky bar with the running total; opens the cart. Shows why ordering is off when the cart is empty. */
-export function OrderBar({ labels, locale }: { labels: OrderingDict; locale: string }) {
+export function OrderBar({ labels, locale, optLabels }: { labels: OrderingDict; locale: string; optLabels?: OptionsDict }) {
   const { state, count, total, slug } = useOrdering();
   const [open, setOpen] = useState(false);
   if (!state) return null;
@@ -79,6 +116,7 @@ export function OrderBar({ labels, locale }: { labels: OrderingDict; locale: str
   return (
     <>
       <div className="fixed inset-x-0 bottom-0 z-20 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {optLabels ? <SuggestionPrompt labels={labels} optLabels={optLabels} /> : null}
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -93,8 +131,8 @@ export function OrderBar({ labels, locale }: { labels: OrderingDict; locale: str
         </button>
       </div>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-2xl" data-slug={slug} lang={locale}>
-          <CartForm labels={labels} locale={locale} onDone={() => setOpen(false)} />
+        <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-2xl" data-slug={slug} lang={locale} style={open ? menuThemeVars() : undefined}>
+          <CartForm labels={labels} locale={locale} optLabels={optLabels} onDone={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
     </>
@@ -123,9 +161,9 @@ function toLocalInput(d: Date): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-function CartForm({ labels, locale, onDone }: { labels: OrderingDict; locale: string; onDone: () => void }) {
+function CartForm({ labels, locale, optLabels, onDone }: { labels: OrderingDict; locale: string; optLabels?: OptionsDict; onDone: () => void }) {
   const router = useRouter();
-  const { slug, token, state, lines, total, unitPrice, setQuantity, setNote, remove, removeMany, clear, add } = useOrdering();
+  const { slug, token, state, lines, total, lineUnit, setQuantity, setNote, remove, removeMany, clear, add } = useOrdering();
   const dineAvailable = !!state?.dineIn && !!token;
   const [kind, setKind] = useState<"dine_in" | "takeaway">(dineAvailable ? "dine_in" : "takeaway");
   const [name, setName] = useState("");
@@ -152,14 +190,13 @@ function CartForm({ labels, locale, onDone }: { labels: OrderingDict; locale: st
 
   function removeLine(l: CartLine) {
     setRemoved(l);
-    remove(l.menuItemId);
+    remove(l.key);
   }
 
   function undoRemove() {
     if (!removed) return;
-    add({ menuItemId: removed.menuItemId, name: removed.name, prices: removed.prices });
-    setQuantity(removed.menuItemId, removed.quantity);
-    if (removed.note) setNote(removed.menuItemId, removed.note);
+    add({ menuItemId: removed.menuItemId, name: removed.name, prices: removed.prices, options: removed.options }, removed.quantity);
+    if (removed.note) setNote(removed.key, removed.note);
     setRemoved(null);
   }
 
@@ -177,7 +214,7 @@ function CartForm({ labels, locale, onDone }: { labels: OrderingDict; locale: st
         slug,
         kind: effectiveKind,
         token: effectiveKind === "dine_in" ? token : null,
-        lines: lines.map((l) => ({ menuItemId: l.menuItemId, quantity: l.quantity, note: l.note || undefined })),
+        lines: lines.map((l) => ({ menuItemId: l.menuItemId, quantity: l.quantity, note: l.note || undefined, optionIds: l.options.map((o) => o.id) })),
         customerName: effectiveKind === "takeaway" ? name : undefined,
         customerPhone: effectiveKind === "takeaway" ? phone : undefined,
         pickupAt: effectiveKind === "takeaway" && pickup ? new Date(pickup).toISOString() : undefined,
@@ -194,6 +231,10 @@ function CartForm({ labels, locale, onDone }: { labels: OrderingDict; locale: st
         } else if (res.error === "item_unavailable" && res.unavailableIds) {
           removeMany(res.unavailableIds);
           setError(labels.errors.unavailable);
+        } else if (res.error === "options_changed" && res.unavailableIds) {
+          // The menu's options changed since the cart was built: drop those lines, the diner picks again.
+          removeMany(res.unavailableIds);
+          setError(optLabels?.optionsChanged ?? labels.errors.unavailable);
         } else {
           setError(labels.errors[ERROR_KEYS[res.error] ?? "generic"]);
         }
@@ -235,20 +276,21 @@ function CartForm({ labels, locale, onDone }: { labels: OrderingDict; locale: st
       {lines.length === 0 ? <p className="m-muted text-base">{labels.cartEmpty}</p> : null}
       <ul className="space-y-3">
         {lines.map((l) => {
-          const unit = unitPrice(l.prices);
+          const unit = lineUnit(l);
           return (
-            <li key={l.menuItemId} className="space-y-2 border-b pb-3">
+            <li key={l.key} className="space-y-2 border-b pb-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-base font-medium">{l.name}</p>
+                  {l.options.length ? <p className="text-sm opacity-80">{l.options.map((o) => o.name).join(", ")}</p> : null}
                   <p className="text-sm tabular-nums">{unit != null ? <bdi dir="ltr">{money(unit * l.quantity)}</bdi> : labels.noPrice}</p>
                 </div>
                 <div className="flex items-center gap-1">
-                  <button type="button" aria-label={labels.decrease} onClick={() => setQuantity(l.menuItemId, l.quantity - 1)} className="m-btn grid size-11 place-items-center">
+                  <button type="button" aria-label={labels.decrease} onClick={() => setQuantity(l.key, l.quantity - 1)} className="m-btn grid size-11 place-items-center">
                     <Minus className="size-5" />
                   </button>
                   <span className="min-w-6 text-center text-base font-semibold tabular-nums" aria-label={labels.qty}>{l.quantity}</span>
-                  <button type="button" aria-label={labels.increase} onClick={() => setQuantity(l.menuItemId, l.quantity + 1)} className="m-btn grid size-11 place-items-center">
+                  <button type="button" aria-label={labels.increase} onClick={() => setQuantity(l.key, l.quantity + 1)} className="m-btn grid size-11 place-items-center">
                     <Plus className="size-5" />
                   </button>
                   <button type="button" aria-label={labels.remove} onClick={() => removeLine(l)} className="m-btn grid size-11 place-items-center">
@@ -258,7 +300,7 @@ function CartForm({ labels, locale, onDone }: { labels: OrderingDict; locale: st
               </div>
               <input
                 value={l.note}
-                onChange={(e) => setNote(l.menuItemId, e.target.value)}
+                onChange={(e) => setNote(l.key, e.target.value)}
                 placeholder={labels.itemNote}
                 aria-label={`${l.name} — ${labels.itemNote}`}
                 maxLength={200}

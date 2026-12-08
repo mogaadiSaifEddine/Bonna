@@ -745,7 +745,8 @@
       "empty_menu": "The menu is empty: add some dishes first.",
       "contrast": "Not enough contrast: colours are hard to read.",
       "gallery_full": "Gallery full (12 photos maximum).",
-      "specials_full": "Maximum 10 daily specials."
+      "specials_full": "Maximum 10 daily specials.",
+      "option_name_required": "Every group and option needs a name in the default language."
     },
     "preview": "Preview",
     "previewLanguage": "Preview language",
@@ -754,7 +755,40 @@
     "photoHint": "JPG, PNG or WebP. Resized automatically.",
     "copyFromDefault": "Copy from the default language",
     "saveAndAdd": "Save and add another",
-    "itemSaved": "Dish saved. Add the next one."
+    "itemSaved": "Dish saved. Add the next one.",
+    "options": {
+      "title": "Options",
+      "hint": "Size, extras, cooking, \"no sugar\"… The supplement is added to the dish price (0 if free).",
+      "count": "{count, plural, one {# option group} other {# option groups}}",
+      "addGroup": "Add an option group",
+      "groupName": "Group name",
+      "groupPlaceholder": "e.g. Size, Extras, Cooking",
+      "optionName": "Option",
+      "single": "Single choice",
+      "multiple": "Multiple choice",
+      "required": "Required",
+      "min": "Min.",
+      "max": "Max.",
+      "noLimit": "no limit",
+      "addOption": "Add an option",
+      "removeGroup": "Remove group",
+      "removeOption": "Remove option",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "translations": "Translations"
+    },
+    "allergens": {
+      "title": "Allergens",
+      "hint": "The 14 regulated (EU) allergens, shown on the public menu with a legend."
+    },
+    "suggestions": {
+      "title": "Often ordered with",
+      "hint": "Up to 3 dishes suggested to the guest right after this one is added to the cart.",
+      "pick": "Add a suggestion…",
+      "remove": "Remove suggestion",
+      "categoryDefault": "Suggest this category by default",
+      "categoryDefaultHint": "Its dishes are suggested after adding a dish that has no suggestions of its own (e.g. drinks)."
+    }
   },
   "subscriptions": {
     "title": "Digital menu subscription",

@@ -37,6 +37,9 @@ const deletedAt = () => timestamp({ withTimezone: true });
 /** Localized string map, e.g. { fr: "Menu", ar: "قائمة", en: "Menu" } */
 export type LocalizedText = Partial<Record<string, string>>;
 
+/** Option chosen on an ordered item, snapshot at order time (names in the order locale). */
+export type MenuOrderItemOption = { group: string; name: string; priceDeltaMillimes: number };
+
 /* -------------------------------------------------------------------------- */
 /* Enums                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -672,6 +675,8 @@ export const menuCategories = pgTable(
       .references(() => menus.id, { onDelete: "cascade" }),
     position: integer().notNull().default(0),
     active: boolean().notNull().default(true),
+    /** Items of this category are suggested as add-ons ("often ordered with") when an item has none of its own. */
+    suggestDefault: boolean().notNull().default(false),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -708,6 +713,10 @@ export const menuItems = pgTable(
     priceDinnerMillimes: integer(),
     photoUploadId: uuid().references(() => uploads.id, { onDelete: "set null" }),
     tags: text().array().notNull().default(sql`ARRAY[]::text[]`),
+    /** EU 14 allergens (see lib/menu-allergens.ts), separate from tags. */
+    allergens: text().array().notNull().default(sql`ARRAY[]::text[]`),
+    /** Up to 3 items of the same menu suggested after this one is added to the cart. */
+    suggestedItemIds: uuid().array().notNull().default(sql`ARRAY[]::uuid[]`),
     available: boolean().notNull().default(true),
     unavailableUntil: timestamp({ withTimezone: true }),
     createdAt: createdAt(),
@@ -715,6 +724,44 @@ export const menuItems = pgTable(
     deletedAt: deletedAt(),
   },
   (t) => [index("menu_items_category_idx").on(t.categoryId, t.position)],
+);
+
+/** Option group of a menu item (size, extras, cooking…). Bounds: see lib/menu-options.ts `groupBounds`. */
+export const menuItemOptionGroups = pgTable(
+  "menu_item_option_groups",
+  {
+    id: id(),
+    itemId: uuid()
+      .notNull()
+      .references(() => menuItems.id, { onDelete: "cascade" }),
+    name: jsonb().$type<LocalizedText>().notNull(),
+    /** false = single choice (radio), true = multiple choice (checkboxes). */
+    multiple: boolean().notNull().default(false),
+    required: boolean().notNull().default(false),
+    minSelect: integer().notNull().default(0),
+    /** null = no limit (multiple choice only). */
+    maxSelect: integer(),
+    position: integer().notNull().default(0),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("menu_item_option_groups_item_idx").on(t.itemId, t.position)],
+);
+
+export const menuItemOptions = pgTable(
+  "menu_item_options",
+  {
+    id: id(),
+    groupId: uuid()
+      .notNull()
+      .references(() => menuItemOptionGroups.id, { onDelete: "cascade" }),
+    name: jsonb().$type<LocalizedText>().notNull(),
+    /** Added to the item price when chosen (0 or positive). */
+    priceDeltaMillimes: integer().notNull().default(0),
+    available: boolean().notNull().default(true),
+    position: integer().notNull().default(0),
+  },
+  (t) => [index("menu_item_options_group_idx").on(t.groupId, t.position)],
 );
 
 export const menuItemTranslations = pgTable(
@@ -1108,10 +1155,12 @@ export const menuOrderItems = pgTable(
     menuItemId: uuid().references(() => menuItems.id, { onDelete: "set null" }),
     /** Snapshot in the order's locale. */
     name: text().notNull(),
-    /** Snapshot of the price at order time. */
+    /** Snapshot of the unit price at order time (item price + option deltas). */
     priceMillimes: integer().notNull(),
     quantity: integer().notNull(),
     note: text(),
+    /** Chosen options, snapshot in the order's locale. */
+    options: jsonb().$type<MenuOrderItemOption[]>().notNull().default([]),
   },
   (t) => [index("menu_order_items_order_idx").on(t.orderId)],
 );

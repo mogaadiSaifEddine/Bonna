@@ -11,6 +11,7 @@ import {
   restaurants,
   serviceRequests,
   tableSessions,
+  type MenuOrderItemOption,
   type RestaurantOrdering,
 } from "@/db/schema";
 import { isStaleTab } from "@/lib/menu-orders";
@@ -55,7 +56,7 @@ export type BoardOrder = {
   note: string | null;
   totalMillimes: number;
   createdAt: string;
-  items: { name: string; quantity: number; note: string | null }[];
+  items: { name: string; quantity: number; note: string | null; options: MenuOrderItemOption[] }[];
   comments: OrderComment[];
 };
 
@@ -131,7 +132,7 @@ export async function getBoard(restaurantId: string, now = new Date()): Promise<
     note: o.note,
     totalMillimes: o.totalMillimes,
     createdAt: o.createdAt.toISOString(),
-    items: itemRows.filter((i) => i.orderId === o.id).map((i) => ({ name: i.name, quantity: i.quantity, note: i.note })),
+    items: itemRows.filter((i) => i.orderId === o.id).map((i) => ({ name: i.name, quantity: i.quantity, note: i.note, options: i.options ?? [] })),
     comments: commentRows.filter((c) => c.orderId === o.id).map(toComment),
   }));
 
@@ -195,7 +196,7 @@ export async function getOrderForDiner(orderId: string) {
     .limit(1);
   if (!row) return null;
   const items = await db
-    .select({ name: menuOrderItems.name, quantity: menuOrderItems.quantity, priceMillimes: menuOrderItems.priceMillimes, note: menuOrderItems.note })
+    .select({ name: menuOrderItems.name, quantity: menuOrderItems.quantity, priceMillimes: menuOrderItems.priceMillimes, note: menuOrderItems.note, options: menuOrderItems.options })
     .from(menuOrderItems)
     .where(eq(menuOrderItems.orderId, orderId))
     .orderBy(asc(menuOrderItems.id));

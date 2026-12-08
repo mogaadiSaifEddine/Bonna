@@ -4,9 +4,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import type { PageData } from "@/components/restaurants/pages";
 import type { SessionUser } from "@/lib/auth/session";
 import { appUrl } from "@/lib/env";
-import { isOnline } from "@/lib/subscription";
+import { isOnline, todayInTunis } from "@/lib/subscription";
 import { getBoard, listTables, orderingSettings } from "@/server/menu-orders";
 import { listTemplates, templateView } from "@/server/templates";
+import { OrdersExport, TicketPrintProvider } from "./print-tickets";
 import { StaffOrders } from "./staff-orders";
 import { TablesManager } from "./tables-manager";
 
@@ -24,14 +25,20 @@ export async function OrdersPanel({ data }: { data: PageData }) {
   const canAct = data.staff || (data.features.ordering && isOnline(data.state));
   if (!canAct) return planNotice();
   const [board, tables] = await Promise.all([getBoard(data.restaurant.id), listTables(data.restaurant.id)]);
+  const settings = orderingSettings(data.restaurant);
   return (
-    <StaffOrders
-      restaurantId={data.restaurant.id}
-      initial={board}
-      tables={tables.map((t) => ({ id: t.id, label: t.label, area: t.area }))}
-      canAct={canAct}
-      selfService={orderingSettings(data.restaurant).selfService}
-    />
+    <TicketPrintProvider restaurantId={data.restaurant.id} autoPrintKitchen={settings.autoPrintKitchen}>
+      <div className="space-y-8">
+        <StaffOrders
+          restaurantId={data.restaurant.id}
+          initial={board}
+          tables={tables.map((t) => ({ id: t.id, label: t.label, area: t.area }))}
+          canAct={canAct}
+          selfService={settings.selfService}
+        />
+        <OrdersExport restaurantId={data.restaurant.id} today={todayInTunis()} />
+      </div>
+    </TicketPrintProvider>
   );
 }
 

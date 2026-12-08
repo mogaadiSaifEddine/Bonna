@@ -30,6 +30,7 @@ type Props = {
 
 export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, canEdit, planIncludesOrdering, qrTemplates, hasLogo }: Props) {
   const t = useTranslations("tables");
+  const tp = useTranslations("tickets");
   const { ask, confirmDialog } = useConfirm();
   const { pending: busy, execute: act } = useAction("orders");
   const [editing, setEditing] = useState<string | null>(null);
@@ -243,6 +244,23 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
               onChange={(e) => setForm({ ...form, prepMinutes: Number(e.target.value) })}
             />
           </label>
+          </SettingGroup>
+          <SettingGroup title={tp("groupPrinting")}>
+          <label className="grid max-w-xs gap-1 text-sm">
+            {tp("paper")}
+            <select
+              value={form.printPaper}
+              onChange={(e) => setForm({ ...form, printPaper: e.target.value as RestaurantOrdering["printPaper"] })}
+              className="rounded-md border bg-background px-3 py-2"
+            >
+              <option value="80">{tp("paper80")}</option>
+              <option value="58">{tp("paper58")}</option>
+              <option value="a4">{tp("paperA4")}</option>
+            </select>
+          </label>
+          <SettingSwitch label={tp("autoPrintKitchen")} hint={tp("autoPrintKitchenHint")} checked={form.autoPrintKitchen} onChange={(v) => setForm({ ...form, autoPrintKitchen: v })} />
+          <SettingSwitch label={tp("kitchenTicketPrices")} checked={form.kitchenTicketPrices} onChange={(v) => setForm({ ...form, kitchenTicketPrices: v })} />
+          <p className="text-xs text-muted-foreground">{tp("nonFiscalNotice")}</p>
           </SettingGroup>
           <SettingGroup title={t("groupQr")}>
           <label className="grid max-w-xs gap-1 text-sm">

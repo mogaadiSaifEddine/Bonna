@@ -25,6 +25,9 @@ export const DEFAULT_ORDERING: RestaurantOrdering = {
   selfService: false,
   tokenRotation: "off",
   tokenRotatedAt: null,
+  printPaper: "80",
+  autoPrintKitchen: false,
+  kitchenTicketPrices: false,
 };
 
 /** Stored settings merged over the defaults. */

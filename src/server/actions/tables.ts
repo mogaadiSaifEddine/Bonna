@@ -144,6 +144,10 @@ const settingsSchema = z.object({
   selfService: z.boolean(),
   tokenRotation: z.enum(["off", "daily", "weekly"]),
   prepMinutes: z.number().int().min(0).max(240),
+  // Ticket printing (optional so older clients that do not send them keep the stored values).
+  printPaper: z.enum(["58", "80", "a4"]).optional(),
+  autoPrintKitchen: z.boolean().optional(),
+  kitchenTicketPrices: z.boolean().optional(),
 });
 
 export async function saveOrderingSettings(input: { restaurantId: string } & RestaurantOrdering): Promise<TableResult> {

@@ -956,6 +956,12 @@ export type RestaurantOrdering = {
   tokenRotation: "off" | "daily" | "weekly";
   /** When the QR tokens were last rotated (manually or by the schedule), ISO string. */
   tokenRotatedAt: string | null;
+  /** Staff ticket printer paper: 58 mm / 80 mm thermal roll, or A4. */
+  printPaper: "58" | "80" | "a4";
+  /** Open the kitchen ticket print dialog when an order is accepted. */
+  autoPrintKitchen: boolean;
+  /** Show unit prices and the total on kitchen tickets (cashier tickets always show them). */
+  kitchenTicketPrices: boolean;
 };
 
 export const menuOrderKind = pgEnum("menu_order_kind", ["dine_in", "takeaway"]);

@@ -9,6 +9,7 @@ import { money } from "@/lib/money";
 import { waLink } from "@/lib/whatsapp";
 import { closeTab, moveTab, resolveService, setOrderStatus } from "@/server/actions/menu-orders";
 import type { Board, BoardOrder, BoardTab } from "@/server/menu-orders";
+import { OrderPrintMenu, TabPrintButton, useTicketPrint } from "./print-tickets";
 
 type ActionResult = { ok: true } | { ok: false; error: string };
 type Props = {
@@ -32,6 +33,7 @@ const ageClass = (mins: number) => (mins >= 10 ? "font-bold text-red-600" : mins
 export function StaffOrders({ restaurantId, initial, tables, canAct, selfService }: Props) {
   const t = useTranslations("orders");
   const te = loose(useTranslations("orders"));
+  const printer = useTicketPrint();
   const locale = useLocale();
   const timeLocale = DATE_LOCALE[locale] ?? "fr-TN";
   const [board, setBoard] = useState<Board>(initial);
@@ -296,7 +298,7 @@ export function StaffOrders({ restaurantId, initial, tables, canAct, selfService
                       <div className="flex flex-wrap gap-2 pt-1">
                         {o.status === "pending" ? (
                           <>
-                            <Button size="lg" className="flex-1" disabled={busy} onClick={() => setStatus(o.id, "accepted")}>{t("actions.accept")}</Button>
+                            <Button size="lg" className="flex-1" disabled={busy} onClick={() => { printer?.onAccepted(o.id); setStatus(o.id, "accepted"); }}>{t("actions.accept")}</Button>
                             <Button size="lg" variant="destructive" disabled={busy} onClick={() => setReasonFor({ orderId: o.id, to: "rejected" })}>{t("actions.reject")}</Button>
                           </>
                         ) : null}
@@ -314,6 +316,8 @@ export function StaffOrders({ restaurantId, initial, tables, canAct, selfService
                         ) : null}
                       </div>
                     ) : null}
+
+                    <OrderPrintMenu orderId={o.id} seq={o.seq} />
 
                     {selfService && o.kind === "takeaway" && o.status === "ready" && o.customerPhone ? (
                       <a
@@ -477,6 +481,8 @@ function TabCard({
           <span>{r.kind === "waiter" ? t("waiterCalled") : t("billRequested")}</span>
         </div>
       ))}
+
+      <TabPrintButton sessionId={tab.id} tableLabel={tab.tableLabel} />
 
       {canAct && mode === "close" ? (
         <div className="space-y-3">

@@ -5,7 +5,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Link } from "@/i18n/navigation";
 import type { MenuLocale } from "@/i18n/routing";
 import { isStaff, type SessionUser } from "@/lib/auth/session";
-import { canSelfEdit, PLAN_FEATURES, type MenuPlan } from "@/lib/menu-plans";
+import { canSelfEdit, MENU_PLANS, PLAN_FEATURES, type MenuPlan } from "@/lib/menu-plans";
+import { money } from "@/lib/money";
 import { publicFileUrl } from "@/lib/storage";
 import { daysLeft, isOnline, todayInTunis } from "@/lib/subscription";
 import { waLink } from "@/lib/whatsapp";
@@ -53,7 +54,7 @@ export async function RestaurantHeader({ data, base }: { data: PageData; base: s
         <h1 className="text-2xl font-semibold">{r.name}</h1>
         <SubscriptionStateBadge state={state} />
         <span className="text-sm text-muted-foreground">
-          {ts(`plans.${plan}`)}{subscription ? ` · ${ts("until", { date: subscription.endsOn })}` : ""}
+          {ts(`plans.${plan}`)}{subscription?.trial ? ` · ${ts("trial")}` : ""}{subscription ? ` · ${ts("until", { date: subscription.endsOn })}` : ""}
         </span>
         <a href={`/m/${r.slug}`} target="_blank" rel="noopener" className="ms-auto inline-flex items-center gap-1 text-sm text-primary underline-offset-2 hover:underline">
           {t("viewPublic")} <ExternalLink className="size-3.5" />
@@ -137,6 +138,53 @@ async function EditNotice({ data }: { data: PageData }) {
   );
 }
 
+/**
+ * Owner view: trial days left and how to subscribe (prices from settings, WhatsApp to order a plan;
+ * Bonna records the payment — cash, transfer or D17 — and starts the subscription from the admin).
+ * Hidden while a paid subscription is comfortably running.
+ */
+async function SubscribePanel({ data }: { data: PageData }) {
+  const { subscription, state, restaurant: r } = data;
+  const trial = !!subscription?.trial;
+  if (subscription && !trial && state === "active") return null;
+  const t = await getTranslations("selfServe");
+  const ts = await getTranslations("subscriptions");
+  const [prices, whatsapp] = await Promise.all([getSetting("menu_plans"), getSetting("whatsapp_number")]);
+  const left = subscription ? daysLeft(subscription.endsOn, todayInTunis()) : null;
+  const running = left != null && isOnline(state);
+  const heading = trial
+    ? running ? t("trialLeft", { count: left! + 1 /* today included */ }) : t("trialEnded")
+    : !subscription || state === "cancelled" ? t("noSubscription")
+    : running ? t("subscriptionEnds", { date: subscription.endsOn }) : t("subscriptionEnded");
+  const message = (plan: MenuPlan) => t("subscribeMessage", { plan: ts(`plans.${plan}`), name: r.name, slug: r.slug });
+  return (
+    <section aria-labelledby="subscribe" className={`space-y-4 rounded-xl border p-4 ${running ? "" : "border-destructive/50"}`}>
+      <div className="space-y-1">
+        <h2 id="subscribe" className="text-lg font-semibold">{heading}</h2>
+        <p className="text-sm text-muted-foreground">{trial && running ? t("trialHint", { date: subscription!.endsOn }) : t("subscribeHint")}</p>
+      </div>
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {MENU_PLANS.map((p) => (
+          <li key={p} className="flex flex-col gap-2 rounded-lg border p-3">
+            <span className="font-medium">{ts(`plans.${p}`)}</span>
+            <span className="text-sm tabular-nums">
+              {money(prices[p].monthly)} / {t("perMonth")}
+              <span className="block text-xs text-muted-foreground">{money(prices[p].yearly)} / {t("perYear")}</span>
+            </span>
+            <a className="mt-auto inline-flex min-h-11 items-center justify-center rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90" href={waLink(message(p), whatsapp)} target="_blank" rel="noopener">
+              {t("choosePlan", { plan: ts(`plans.${p}`) })}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="text-xs text-muted-foreground">
+        {t("paymentNote")}{" "}
+        <Link href="/tarifs" className="underline">{t("comparePlans")}</Link>
+      </p>
+    </section>
+  );
+}
+
 export async function RestaurantProfileView({ data, adminSubscription, base }: { data: PageData; adminSubscription: boolean; base: string }) {
   const locale = await getLocale();
   const ts = await getTranslations("subscriptions");
@@ -146,6 +194,7 @@ export async function RestaurantProfileView({ data, adminSubscription, base }: {
   return (
     <div className="space-y-8">
       <EditNotice data={data} />
+      {!adminSubscription ? <SubscribePanel data={data} /> : null}
       <FirstRunChecklist data={data} base={base} />
       {adminSubscription && prices ? (
         <section className="space-y-3 rounded-xl border p-4">
@@ -231,7 +280,7 @@ export async function RestaurantMenuView({ data }: { data: PageData }) {
         <MenuSettingsForm
           restaurantId={restaurant.id}
           canEdit={data.canEdit}
-          structured={features.structured}
+          fileUpload={!features.structured || data.plan === "basic" || !!menu.menuFileUploadId}
           timePrices={features.timePrices}
           allowedLanguages={data.staff ? (["fr", "ar", "en", "de", "it", "ru"] as const) : features.languages}
           menuFileUrl={menu.menuFileUploadId ? publicFileUrl(menu.menuFileUploadId) : null}

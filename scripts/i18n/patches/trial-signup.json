@@ -1,0 +1,272 @@
+{
+  "fr": {
+    "nav": {
+      "pricing": "Tarifs"
+    },
+    "subscriptions": {
+      "trial": "Essai gratuit"
+    },
+    "menuEditor": {
+      "menuFileHint": "Ce fichier est affiché sur le menu public tant que le menu détaillé est vide.",
+      "errors": {
+        "restaurant_limit": "Vous avez déjà un restaurant. Contactez-nous pour en ajouter d'autres."
+      }
+    },
+    "selfServe": {
+      "title": "Créer mon restaurant",
+      "trialText": "Créez votre menu digital en une minute : {days} jours d'essai gratuit avec toutes les fonctions Premium (commandes à table comprises), sans engagement.",
+      "noTrialText": "Créez votre restaurant puis choisissez une formule pour mettre votre menu en ligne.",
+      "submitTrial": "Démarrer l'essai gratuit",
+      "submit": "Créer le restaurant",
+      "createdTrial": "Restaurant créé : votre essai gratuit de {days} jours commence aujourd'hui.",
+      "created": "Restaurant créé.",
+      "moreRestaurants": "Besoin d'ajouter un autre restaurant ?",
+      "moreRestaurantsMessage": "Bonjour Bonna, je souhaite ajouter un autre restaurant à mon compte.",
+      "contactUs": "Contactez-nous",
+      "trialLeft": "{count, plural, =1 {Essai gratuit Premium : dernier jour} other {Essai gratuit Premium : # jours restants}}",
+      "trialEnded": "Votre essai gratuit est terminé",
+      "noSubscription": "Aucun abonnement actif",
+      "subscriptionEnds": "Votre abonnement se termine le {date}",
+      "subscriptionEnded": "Votre abonnement a expiré",
+      "trialHint": "Votre menu reste en ligne jusqu'au {date}. Choisissez une formule pour continuer sans interruption : les jours d'essai restants ne sont pas perdus.",
+      "subscribeHint": "Choisissez une formule pour remettre ou garder votre menu en ligne.",
+      "subscribeMessage": "Bonjour Bonna, je souhaite m'abonner à la formule {plan} pour le menu digital de {name} (/m/{slug}).",
+      "perMonth": "mois",
+      "perYear": "an",
+      "choosePlan": "Choisir {plan}",
+      "paymentNote": "Paiement en espèces, par virement ou D17 : votre abonnement est activé dès réception.",
+      "comparePlans": "Comparer les formules"
+    },
+    "pricing": {
+      "home": "Accueil",
+      "metaTitle": "Tarifs du menu digital QR",
+      "metaDescription": "Menu digital QR pour restaurants et cafés en Tunisie : formules Basic, Standard et Premium, mensuelles ou annuelles. {days} jours d'essai gratuit.",
+      "title": "Tarifs du menu digital",
+      "lead": "Un menu QR multilingue pour votre restaurant ou café, à partir de quelques dinars par mois. Essayez toutes les fonctions gratuitement pendant {days} jours.",
+      "cta": "Essai gratuit de {days} jours",
+      "whatsapp": "Une question ? WhatsApp",
+      "whatsappMessage": "Bonjour Bonna, j'ai une question sur les tarifs du menu digital.",
+      "noCard": "Sans carte bancaire, sans engagement.",
+      "plansTitle": "Formules",
+      "popular": "Le plus choisi",
+      "tagline": {
+        "basic": "Votre menu en ligne, mis à jour par notre équipe.",
+        "standard": "Modifiez votre menu vous-même, avec photos.",
+        "premium": "Tout Standard, plus 6 langues, prix midi/soir et commandes."
+      },
+      "perMonth": "mois",
+      "perYear": "an",
+      "orYearly": "ou {price} par an",
+      "save": "{amount} d'économie",
+      "trialNote": "L'essai gratuit de {days} jours inclut toutes les fonctions Premium. Vous choisissez ensuite la formule qui vous convient.",
+      "compareTitle": "Comparer les formules",
+      "feature": "Fonction",
+      "features": {
+        "structured": "Menu détaillé (catégories, plats, prix)",
+        "qr": "QR code et lien court",
+        "languages": "Langues du menu",
+        "selfEdit": "Modification du menu",
+        "design": "Personnalisation du design",
+        "photos": "Photos des plats",
+        "timePrices": "Prix midi / soir",
+        "ordering": "Commandes à table et à emporter",
+        "price": "Prix"
+      },
+      "languagesCount": "{count, plural, one {# langue} other {# langues}}",
+      "editedByBonna": "Par l'équipe Bonna",
+      "included": "Inclus",
+      "notIncluded": "Non inclus",
+      "faqTitle": "Questions fréquentes",
+      "faq1q": "Comment fonctionne l'essai gratuit ?",
+      "faq1a": "Créez votre compte puis votre restaurant : vous profitez de toutes les fonctions Premium pendant {days} jours, sans carte bancaire. Un essai par client.",
+      "faq2q": "Que se passe-t-il à la fin de l'essai ?",
+      "faq2a": "Nous vous prévenons par e-mail avant la fin. Si vous ne choisissez pas de formule, votre menu public est simplement mis hors ligne ; vos données sont conservées.",
+      "faq3q": "Comment payer ?",
+      "faq3a": "En espèces, par virement bancaire ou par D17. Votre abonnement est activé dès réception du paiement.",
+      "faq4q": "Puis-je changer de formule ?",
+      "faq4a": "Oui, à tout moment : contactez-nous sur WhatsApp et nous ajustons votre formule.",
+      "bottomText": "Prêt à passer au menu digital ? Lancez votre essai gratuit de {days} jours dès maintenant.",
+      "packsLink": "Besoin aussi de supports imprimés ? Voir nos packs menu + impression"
+    }
+  },
+  "en": {
+    "nav": {
+      "pricing": "Pricing"
+    },
+    "subscriptions": {
+      "trial": "Free trial"
+    },
+    "menuEditor": {
+      "menuFileHint": "This file is shown on the public menu while the detailed menu is empty.",
+      "errors": {
+        "restaurant_limit": "You already have a restaurant. Contact us to add more."
+      }
+    },
+    "selfServe": {
+      "title": "Create my restaurant",
+      "trialText": "Set up your digital menu in a minute: {days}-day free trial with every Premium feature (table ordering included), no commitment.",
+      "noTrialText": "Create your restaurant, then choose a plan to put your menu online.",
+      "submitTrial": "Start the free trial",
+      "submit": "Create the restaurant",
+      "createdTrial": "Restaurant created: your {days}-day free trial starts today.",
+      "created": "Restaurant created.",
+      "moreRestaurants": "Need to add another restaurant?",
+      "moreRestaurantsMessage": "Hello Bonna, I would like to add another restaurant to my account.",
+      "contactUs": "Contact us",
+      "trialLeft": "{count, plural, =1 {Premium free trial: last day} other {Premium free trial: # days left}}",
+      "trialEnded": "Your free trial has ended",
+      "noSubscription": "No active subscription",
+      "subscriptionEnds": "Your subscription ends on {date}",
+      "subscriptionEnded": "Your subscription has expired",
+      "trialHint": "Your menu stays online until {date}. Choose a plan to continue without interruption: remaining trial days are not lost.",
+      "subscribeHint": "Choose a plan to put or keep your menu online.",
+      "subscribeMessage": "Hello Bonna, I would like to subscribe to the {plan} plan for the digital menu of {name} (/m/{slug}).",
+      "perMonth": "month",
+      "perYear": "year",
+      "choosePlan": "Choose {plan}",
+      "paymentNote": "Pay in cash, by bank transfer or D17: your subscription starts as soon as we receive it.",
+      "comparePlans": "Compare plans"
+    },
+    "pricing": {
+      "home": "Home",
+      "metaTitle": "QR digital menu pricing",
+      "metaDescription": "QR digital menu for restaurants and cafés in Tunisia: Basic, Standard and Premium plans, monthly or yearly. {days}-day free trial.",
+      "title": "Digital menu pricing",
+      "lead": "A multilingual QR menu for your restaurant or café, from a few dinars a month. Try every feature free for {days} days.",
+      "cta": "{days}-day free trial",
+      "whatsapp": "Questions? WhatsApp",
+      "whatsappMessage": "Hello Bonna, I have a question about digital menu pricing.",
+      "noCard": "No credit card, no commitment.",
+      "plansTitle": "Plans",
+      "popular": "Most popular",
+      "tagline": {
+        "basic": "Your menu online, updated by our team.",
+        "standard": "Edit your menu yourself, with photos.",
+        "premium": "Everything in Standard, plus 6 languages, lunch/dinner prices and ordering."
+      },
+      "perMonth": "month",
+      "perYear": "year",
+      "orYearly": "or {price} per year",
+      "save": "save {amount}",
+      "trialNote": "The {days}-day free trial includes every Premium feature. Then you pick the plan that suits you.",
+      "compareTitle": "Compare plans",
+      "feature": "Feature",
+      "features": {
+        "structured": "Detailed menu (categories, dishes, prices)",
+        "qr": "QR code and short link",
+        "languages": "Menu languages",
+        "selfEdit": "Menu editing",
+        "design": "Design customisation",
+        "photos": "Dish photos",
+        "timePrices": "Lunch / dinner prices",
+        "ordering": "Table and takeaway ordering",
+        "price": "Price"
+      },
+      "languagesCount": "{count, plural, one {# language} other {# languages}}",
+      "editedByBonna": "By the Bonna team",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "faqTitle": "Frequently asked questions",
+      "faq1q": "How does the free trial work?",
+      "faq1a": "Create your account, then your restaurant: you get every Premium feature for {days} days, no credit card needed. One trial per customer.",
+      "faq2q": "What happens when the trial ends?",
+      "faq2a": "We email you before it ends. If you don't pick a plan, your public menu simply goes offline; your data is kept.",
+      "faq3q": "How do I pay?",
+      "faq3a": "In cash, by bank transfer or with D17. Your subscription starts as soon as we receive the payment.",
+      "faq4q": "Can I change plans?",
+      "faq4a": "Yes, at any time: message us on WhatsApp and we adjust your plan.",
+      "bottomText": "Ready to go digital? Start your {days}-day free trial now.",
+      "packsLink": "Need printed items too? See our menu + print packs"
+    }
+  },
+  "ar": {
+    "nav": {
+      "pricing": "الأسعار"
+    },
+    "subscriptions": {
+      "trial": "تجربة مجانية"
+    },
+    "menuEditor": {
+      "menuFileHint": "يُعرض هذا الملف في القائمة العمومية ما دامت القائمة المفصّلة فارغة.",
+      "errors": {
+        "restaurant_limit": "لديك مطعم بالفعل. اتصل بنا لإضافة مطاعم أخرى."
+      }
+    },
+    "selfServe": {
+      "title": "إنشاء مطعمي",
+      "trialText": "أنشئ قائمتك الرقمية في دقيقة: تجربة مجانية لمدة {days} يومًا بجميع ميزات Premium (بما فيها الطلب من الطاولة)، دون أي التزام.",
+      "noTrialText": "أنشئ مطعمك ثم اختر باقة لنشر قائمتك على الإنترنت.",
+      "submitTrial": "ابدأ التجربة المجانية",
+      "submit": "إنشاء المطعم",
+      "createdTrial": "تم إنشاء المطعم: تبدأ تجربتك المجانية لمدة {days} يومًا اليوم.",
+      "created": "تم إنشاء المطعم.",
+      "moreRestaurants": "هل تحتاج إلى إضافة مطعم آخر؟",
+      "moreRestaurantsMessage": "مرحبًا Bonna، أرغب في إضافة مطعم آخر إلى حسابي.",
+      "contactUs": "اتصل بنا",
+      "trialLeft": "{count, plural, =1 {تجربة Premium المجانية: آخر يوم} two {تجربة Premium المجانية: بقي يومان} few {تجربة Premium المجانية: بقيت # أيام} other {تجربة Premium المجانية: بقي # يومًا}}",
+      "trialEnded": "انتهت تجربتك المجانية",
+      "noSubscription": "لا يوجد اشتراك نشط",
+      "subscriptionEnds": "ينتهي اشتراكك بتاريخ {date}",
+      "subscriptionEnded": "انتهى اشتراكك",
+      "trialHint": "تبقى قائمتك متاحة حتى {date}. اختر باقة لتواصل دون انقطاع: لن تخسر أيام التجربة المتبقية.",
+      "subscribeHint": "اختر باقة لنشر قائمتك أو إبقائها على الإنترنت.",
+      "subscribeMessage": "مرحبًا Bonna، أرغب في الاشتراك في باقة {plan} للقائمة الرقمية لـ {name} (/m/{slug}).",
+      "perMonth": "شهر",
+      "perYear": "سنة",
+      "choosePlan": "اختيار {plan}",
+      "paymentNote": "الدفع نقدًا أو بتحويل بنكي أو عبر D17: يُفعَّل اشتراكك فور استلام الدفع.",
+      "comparePlans": "مقارنة الباقات"
+    },
+    "pricing": {
+      "home": "الرئيسية",
+      "metaTitle": "أسعار القائمة الرقمية QR",
+      "metaDescription": "قائمة رقمية QR للمطاعم والمقاهي في تونس: باقات Basic وStandard وPremium، شهرية أو سنوية. تجربة مجانية لمدة {days} يومًا.",
+      "title": "أسعار القائمة الرقمية",
+      "lead": "قائمة QR متعددة اللغات لمطعمك أو مقهاك، ابتداءً من بضعة دنانير في الشهر. جرّب جميع الميزات مجانًا لمدة {days} يومًا.",
+      "cta": "تجربة مجانية لمدة {days} يومًا",
+      "whatsapp": "لديك سؤال؟ واتساب",
+      "whatsappMessage": "مرحبًا Bonna، لدي سؤال حول أسعار القائمة الرقمية.",
+      "noCard": "دون بطاقة بنكية ودون التزام.",
+      "plansTitle": "الباقات",
+      "popular": "الأكثر اختيارًا",
+      "tagline": {
+        "basic": "قائمتك على الإنترنت، يحدّثها فريقنا.",
+        "standard": "عدّل قائمتك بنفسك، مع الصور.",
+        "premium": "كل ميزات Standard، مع 6 لغات وأسعار الغداء/العشاء والطلبات."
+      },
+      "perMonth": "شهر",
+      "perYear": "سنة",
+      "orYearly": "أو {price} في السنة",
+      "save": "توفير {amount}",
+      "trialNote": "تشمل التجربة المجانية لمدة {days} يومًا جميع ميزات Premium. بعدها تختار الباقة التي تناسبك.",
+      "compareTitle": "مقارنة الباقات",
+      "feature": "الميزة",
+      "features": {
+        "structured": "قائمة مفصّلة (أصناف، أطباق، أسعار)",
+        "qr": "رمز QR ورابط قصير",
+        "languages": "لغات القائمة",
+        "selfEdit": "تعديل القائمة",
+        "design": "تخصيص التصميم",
+        "photos": "صور الأطباق",
+        "timePrices": "أسعار الغداء / العشاء",
+        "ordering": "الطلب من الطاولة وللأخذ",
+        "price": "السعر"
+      },
+      "languagesCount": "{count, plural, one {لغة واحدة} two {لغتان} few {# لغات} other {# لغة}}",
+      "editedByBonna": "من طرف فريق Bonna",
+      "included": "مشمول",
+      "notIncluded": "غير مشمول",
+      "faqTitle": "أسئلة متكررة",
+      "faq1q": "كيف تعمل التجربة المجانية؟",
+      "faq1a": "أنشئ حسابك ثم مطعمك: تستفيد من جميع ميزات Premium لمدة {days} يومًا دون بطاقة بنكية. تجربة واحدة لكل حريف.",
+      "faq2q": "ماذا يحدث عند انتهاء التجربة؟",
+      "faq2a": "نُعلمك بالبريد الإلكتروني قبل انتهائها. إن لم تختر باقة، تُوقَف قائمتك العمومية فقط وتبقى بياناتك محفوظة.",
+      "faq3q": "كيف أدفع؟",
+      "faq3a": "نقدًا أو بتحويل بنكي أو عبر D17. يُفعَّل اشتراكك فور استلام الدفع.",
+      "faq4q": "هل يمكنني تغيير الباقة؟",
+      "faq4a": "نعم، في أي وقت: راسلنا على واتساب ونعدّل باقتك.",
+      "bottomText": "جاهز للانتقال إلى القائمة الرقمية؟ ابدأ تجربتك المجانية لمدة {days} يومًا الآن.",
+      "packsLink": "تحتاج أيضًا إلى مطبوعات؟ اطّلع على باقات القائمة + الطباعة"
+    }
+  }
+}

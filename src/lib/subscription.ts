@@ -35,12 +35,20 @@ export function addMonths(d: string, months: number): string {
 /** Whole days from today to `endsOn` (0 = last day today, negative = past). */
 export const daysLeft = (endsOn: string, today: string) => Math.round((toUtc(endsOn) - toUtc(today)) / DAY);
 
+/** A free trial is "expiring" in its last days only (it is always shorter than EXPIRING_DAYS). */
+export const TRIAL_EXPIRING_DAYS = 3;
+
 export function subscriptionState(
-  sub: { endsOn: string; status: "active" | "cancelled" },
+  sub: { endsOn: string; status: "active" | "cancelled"; trial?: boolean },
   today: string,
 ): SubscriptionState {
   if (sub.status === "cancelled") return "cancelled";
   const left = daysLeft(sub.endsOn, today);
+  if (sub.trial) {
+    // Trials have no grace period: the menu goes offline the day after the trial ends.
+    if (left > TRIAL_EXPIRING_DAYS) return "active";
+    return left >= 0 ? "expiring" : "expired";
+  }
   if (left > EXPIRING_DAYS) return "active";
   if (left >= 0) return "expiring";
   if (left >= -GRACE_DAYS) return "grace";

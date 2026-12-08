@@ -91,7 +91,15 @@ Admins see everything; designers only see the order queues.
 
 ## Scheduled jobs
 
-`vercel.json` runs `/api/cron/renewal-reminders` daily (07:00 UTC). It emails restaurant owners 14, 7 and 1 days before their menu subscription ends (once per threshold, logged in `notification_log`). Set `CRON_SECRET` in Vercel; without it the route returns 404.
+`vercel.json` runs `/api/cron/renewal-reminders` daily (07:00 UTC). It emails restaurant owners 14, 7 and 1 days before their menu subscription ends (once per threshold, logged in `notification_log`). Free trials get their own e-mail 3 and 1 days before they end. Set `CRON_SECRET` in Vercel; without it the route returns 404.
+
+## Self-serve sign-up and free trial
+
+A signed-up client can create one restaurant from `/compte` (`MAX_SELF_SERVE_RESTAURANTS` in `src/lib/trial.ts`; more need staff).
+The first one starts a 14-day **premium** trial (`subscriptions.trial = true`, no grace period), once per client
+(`clients.trial_used_at`). The owner page shows the days left and plan prices with a WhatsApp link to subscribe;
+staff record the payment with the usual renew form, which turns the trial row into a paid subscription that
+continues after the trial end. Public prices: `/tarifs` (live from the `menu_plans` setting).
 
 ## Admin accounts
 

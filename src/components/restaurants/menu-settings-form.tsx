@@ -9,11 +9,12 @@ import { LANGUAGE_NAMES } from "@/lib/menu-i18n";
 import { updateMenuSettings } from "@/server/actions/menu";
 import { useAction } from "@/components/ui/use-action";
 
-export function MenuSettingsForm({ restaurantId, settings, allowedLanguages, structured, timePrices, canEdit, menuFileUrl }: {
+export function MenuSettingsForm({ restaurantId, settings, allowedLanguages, fileUpload, timePrices, canEdit, menuFileUrl }: {
   restaurantId: string;
   settings: { languages: string[]; defaultLanguage: string; lunchStart: string | null; lunchEnd: string | null; dinnerStart: string | null; dinnerEnd: string | null; published: boolean };
   allowedLanguages: readonly MenuLocale[];
-  structured: boolean;
+  /** Show the PDF / image menu upload (basic plans, or a file is already there). */
+  fileUpload: boolean;
   timePrices: boolean;
   canEdit: boolean;
   menuFileUrl: string | null;
@@ -70,7 +71,7 @@ export function MenuSettingsForm({ restaurantId, settings, allowedLanguages, str
             ))}
           </div>
         ) : null}
-        {!structured ? (
+        {fileUpload ? (
           <div className="space-y-1.5">
             <Label htmlFor="menuFile">{t("menuFile")}</Label>
             <p className="text-xs text-muted-foreground">{t("menuFileHint")}</p>

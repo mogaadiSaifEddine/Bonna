@@ -8,7 +8,12 @@ import { Link, redirect } from "@/i18n/navigation";
 import { isStaff, requireUser } from "@/lib/auth/session";
 import { money } from "@/lib/money";
 import { getClientForUser } from "@/server/clients";
+import { TRIAL_DAYS } from "@/lib/trial";
+import { waLink } from "@/lib/whatsapp";
+import { contactWhatsapp } from "@/server/contact";
 import { listRestaurantsForClientUser } from "@/server/menus";
+import { selfServeStatus } from "@/server/trial";
+import { CreateRestaurantCard } from "./create-restaurant-card";
 
 export const metadata = { robots: { index: false } };
 
@@ -28,7 +33,9 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
         .orderBy(desc(orders.createdAt))
     : [];
 
-  const myRestaurants = await listRestaurantsForClientUser(user.id);
+  const [myRestaurants, selfServe] = await Promise.all([listRestaurantsForClientUser(user.id), selfServeStatus(user.id)]);
+  const ts = await getTranslations("selfServe");
+  const wa = selfServe.canCreate ? null : await contactWhatsapp();
 
   return (
     <div className="space-y-6">
@@ -50,6 +57,14 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
             ))}
           </ul>
         </section>
+      ) : null}
+      {selfServe.canCreate ? (
+        <CreateRestaurantCard trialAvailable={selfServe.trialAvailable} trialDays={TRIAL_DAYS} />
+      ) : wa ? (
+        <p className="text-sm text-muted-foreground">
+          {ts("moreRestaurants")}{" "}
+          <a className="font-medium text-primary underline" href={waLink(ts("moreRestaurantsMessage"), wa)} target="_blank" rel="noopener">{ts("contactUs")}</a>
+        </p>
       ) : null}
       <section>
         <h2 className="mb-3 font-medium">{t("orders")}</h2>

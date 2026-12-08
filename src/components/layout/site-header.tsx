@@ -10,6 +10,7 @@ export function SiteHeader() {
   const links = [
     { href: "/produits", label: t("nav.catalogue") },
     { href: "/packs", label: t("nav.packs") },
+    { href: "/tarifs", label: t("nav.pricing") },
   ] as const;
   return (
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">

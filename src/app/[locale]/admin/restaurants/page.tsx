@@ -54,7 +54,7 @@ export default async function AdminRestaurantsPage({ params }: PageProps<"/[loca
                   <div className="text-xs text-muted-foreground">/m/{r.slug}</div>
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">{ownerName}</TableCell>
-                <TableCell>{subscription ? ts(`plans.${subscription.plan}`) : "—"}</TableCell>
+                <TableCell>{subscription ? `${ts(`plans.${subscription.plan}`)}${subscription.trial ? ` · ${ts("trial")}` : ""}` : "—"}</TableCell>
                 <TableCell><SubscriptionStateBadge state={state} /></TableCell>
                 <TableCell className="hidden md:table-cell tabular-nums">{subscription?.endsOn ?? "—"}</TableCell>
               </TableRow>

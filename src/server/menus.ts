@@ -103,7 +103,7 @@ export async function listRestaurantsAdmin() {
 
 /* ------------------------------ menu tree ------------------------------- */
 
-export type Translations = Record<string, { name: string; description: string | null }>;
+export type Translations = Record<string, { name: string; description: string | null; /** machine-translated, not yet edited */ auto?: boolean }>;
 export type EditorItem = {
   id: string;
   categoryId: string;
@@ -138,8 +138,8 @@ export async function getMenuTree(menuId: string, opts: { publicOnly?: boolean }
   const itemT = items.length
     ? await db.select().from(menuItemTranslations).where(inArray(menuItemTranslations.itemId, items.map((i) => i.id)))
     : [];
-  const tr = <T extends { locale: string; name: string; description: string | null }>(rows: T[]): Translations =>
-    Object.fromEntries(rows.map((r) => [r.locale, { name: r.name, description: r.description }]));
+  const tr = <T extends { locale: string; name: string; description: string | null; machineTranslated: boolean }>(rows: T[]): Translations =>
+    Object.fromEntries(rows.map((r) => [r.locale, r.machineTranslated ? { name: r.name, description: r.description, auto: true } : { name: r.name, description: r.description }]));
 
   return cats.map((c) => ({
     id: c.id,

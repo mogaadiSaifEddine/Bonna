@@ -685,6 +685,8 @@ export const menuCategoryTranslations = pgTable(
     locale: text().notNull(),
     name: text().notNull(),
     description: text(),
+    /** Filled by AI translation and not edited by a human since (editor shows an "auto" badge). */
+    machineTranslated: boolean().notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.categoryId, t.locale] })],
 );
@@ -722,6 +724,8 @@ export const menuItemTranslations = pgTable(
     locale: text().notNull(),
     name: text().notNull(),
     description: text(),
+    /** Filled by AI translation and not edited by a human since (editor shows an "auto" badge). */
+    machineTranslated: boolean().notNull().default(false),
   },
   (t) => [primaryKey({ columns: [t.itemId, t.locale] })],
 );
@@ -869,6 +873,29 @@ export const auditLog = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("audit_log_created_idx").on(t.createdAt)],
+);
+
+/* -------------------------------------------------------------------------- */
+/* AI usage (token accounting, so model costs can be watched)                  */
+/* -------------------------------------------------------------------------- */
+
+export const aiUsage = pgTable(
+  "ai_usage",
+  {
+    id: id(),
+    restaurantId: uuid().references(() => restaurants.id, { onDelete: "set null" }),
+    userId: uuid().references(() => users.id, { onDelete: "set null" }),
+    /** What ran, e.g. "menu_translate" or "item_translate". */
+    feature: text().notNull(),
+    model: text().notNull(),
+    requests: integer().notNull().default(0),
+    inputTokens: integer().notNull().default(0),
+    outputTokens: integer().notNull().default(0),
+    /** Short outcome: "ok", "partial", "error:<code>". */
+    status: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("ai_usage_restaurant_idx").on(t.restaurantId, t.createdAt), index("ai_usage_created_idx").on(t.createdAt)],
 );
 
 /* -------------------------------------------------------------------------- */

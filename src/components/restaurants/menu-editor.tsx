@@ -25,6 +25,7 @@ import {
 } from "@/server/actions/menu";
 import type { EditorCategory, EditorItem, Translations } from "@/server/menus";
 import { useAction } from "@/components/ui/use-action";
+import { AutoBadge, ItemTranslateButton } from "./menu-translate";
 
 type Props = {
   restaurantId: string;
@@ -35,6 +36,8 @@ type Props = {
   timePrices: boolean;
   canEdit: boolean;
   photoUrls: Record<string, string>;
+  /** AI translation available (API key configured): shows the item dialog "Translate" button. */
+  aiTranslate?: boolean;
 };
 
 const nameOf = (t: Translations, lang: string) => t[lang]?.name || Object.values(t)[0]?.name || "—";
@@ -105,7 +108,7 @@ export function MenuEditor(props: Props) {
                 <section className={`rounded-xl border bg-card ${c.active ? "" : "opacity-60"}`}>
                   <header className="flex items-center gap-2 border-b p-3">
                     {handle}
-                    <h3 className="min-w-0 flex-1 truncate font-semibold">{nameOf(c.t, lang)}</h3>
+                    <h3 className="min-w-0 flex-1 truncate font-semibold">{nameOf(c.t, lang)}<AutoBadge t={c.t} /></h3>
                     <span className="text-xs text-muted-foreground">{t("itemsCount", { count: c.items.length })}</span>
                     {props.canEdit ? (
                       <>
@@ -145,7 +148,7 @@ export function MenuEditor(props: Props) {
                                   )
                                 ) : null}
                                 <div className="min-w-0 flex-1">
-                                  <div className="truncate text-sm font-medium">{nameOf(it.t, lang)}</div>
+                                  <div className="truncate text-sm font-medium">{nameOf(it.t, lang)}<AutoBadge t={it.t} /></div>
                                   <div className="text-xs text-muted-foreground tabular-nums">
                                     {it.priceMillimes != null ? money(it.priceMillimes) : "—"}
                                     {props.languages.some((l) => !it.t[l]?.name) ? ` · ${t("missingTranslations")}` : ""}
@@ -301,7 +304,7 @@ function CategoryDialog({ restaurantId, languages, defaultLanguage, category, on
 
 const fmt = (m: number | null) => (m == null ? "" : formatTND(m).replace(/\s?DT$/, ""));
 
-function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item, categoryId, photos, timePrices, photoUrls, onClose }: Props & {
+function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item, categoryId, photos, timePrices, photoUrls, aiTranslate, onClose }: Props & {
   item: EditorItem | null; categoryId: string; onClose: () => void;
 }) {
   const t = useTranslations("menuEditor");
@@ -309,6 +312,8 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
   const { pending, run } = useAction();
   const { ask, confirmDialog } = useConfirm();
   const [value, setValue] = useState<Translations>(item?.t ?? {});
+  // Languages filled by the AI "Translate" button: saved as machine-translated while left unchanged.
+  const [aiFilled, setAiFilled] = useState<Translations>({});
   const [cat, setCat] = useState(categoryId);
   const [price, setPrice] = useState(fmt(item?.priceMillimes ?? null));
   const [lunch, setLunch] = useState(fmt(item?.priceLunchMillimes ?? null));
@@ -334,6 +339,7 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
 
   const resetForNext = () => {
     setValue({});
+    setAiFilled({});
     setPrice("");
     setLunch("");
     setDinner("");
@@ -350,11 +356,14 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
     addAnother.current = false;
     const p = parse(price), l = parse(lunch), d = parse(dinner);
     if (p === "bad" || l === "bad" || d === "bad") return; // shown inline next to each price
+    const autoLocales = Object.keys(aiFilled).filter(
+      (k) => value[k]?.name === aiFilled[k].name && (value[k]?.description ?? "") === (aiFilled[k].description ?? ""),
+    );
     run(
       () => saveItem({
         restaurantId,
         id: item?.id,
-        data: { categoryId: cat, t: toPayload(value), priceMillimes: p, priceLunchMillimes: l, priceDinnerMillimes: d, tags, available },
+        data: { categoryId: cat, t: toPayload(value), priceMillimes: p, priceLunchMillimes: l, priceDinnerMillimes: d, tags, available, autoLocales },
       }),
       {
         onOk: async (r) => {
@@ -402,6 +411,18 @@ function ItemDialog({ restaurantId, languages, defaultLanguage, categories, item
         <DialogHeader><DialogTitle>{item ? t("editItem") : t("addItem")}</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-4">
           <TranslationFields languages={languages} defaultLanguage={defaultLanguage} value={value} onChange={setValue} withDescription />
+          {aiTranslate && languages.length > 1 ? (
+            <ItemTranslateButton
+              restaurantId={restaurantId}
+              defaultLanguage={defaultLanguage}
+              value={value}
+              categoryName={nameOf(categories.find((c) => c.id === cat)?.t ?? {}, defaultLanguage)}
+              onFill={(next, filled) => {
+                setValue(next);
+                setAiFilled((cur) => ({ ...cur, ...Object.fromEntries(filled.map((l) => [l, next[l]])) }));
+              }}
+            />
+          ) : null}
           {photos ? (
             <div className="flex items-center gap-3 rounded-lg border border-dashed p-3">
               {shownPhoto ? (

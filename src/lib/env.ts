@@ -20,6 +20,9 @@ const schema = z.object({
   STORAGE_DRIVER: z.preprocess((v) => blankAsUnset(v) ?? "db", z.enum(["db"])),
   UPLOAD_MAX_BYTES: z.preprocess((v) => blankAsUnset(v) ?? 4 * 1024 * 1024, z.coerce.number().int().positive()),
   FILE_URL_SECRET: optionalString(z.string().min(16)),
+  /** Claude API key for AI menu translation; unset = the feature is hidden. */
+  ANTHROPIC_API_KEY: optionalString(z.string()),
+  MENU_TRANSLATE_MODEL: z.preprocess((v) => blankAsUnset(v) ?? "claude-haiku-5-5", z.string()),
 });
 
 export type Env = z.infer<typeof schema>;

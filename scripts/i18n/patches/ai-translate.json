@@ -1,0 +1,167 @@
+{
+  "fr": {
+    "menuTranslate": {
+      "button": "Traduire le menu (IA)",
+      "title": "Traduire le menu automatiquement",
+      "intro": "L'IA propose les traductions, vous les vérifiez avant d'enregistrer.",
+      "source": "Langue source",
+      "targets": "Traduire vers",
+      "mode": "Que traduire ?",
+      "modeMissing": "Seulement les traductions manquantes (recommandé)",
+      "modeOverwrite": "Tout retraduire (remplace les traductions existantes)",
+      "note": "Catégories, plats, slogan, texte « À propos » et plats du jour. Rien n'est enregistré avant votre validation. Cela peut prendre jusqu'à une minute.",
+      "translate": "Traduire",
+      "translating": "Traduction en cours…",
+      "nothing": "Rien à traduire : tout est déjà traduit.",
+      "partial": "Une partie du menu n'a pas pu être traduite. Relancez plus tard pour le reste.",
+      "reviewTitle": "Vérifier les traductions",
+      "reviewHint": "Cochez les lignes à garder, corrigez si besoin, puis appliquez.",
+      "selectAll": "Tout cocher",
+      "selectNone": "Tout décocher",
+      "apply": "Appliquer",
+      "applyCount": "{count, plural, =0 {Appliquer} one {Appliquer # traduction} other {Appliquer # traductions}}",
+      "applied": "{count, plural, one {# traduction enregistrée} other {# traductions enregistrées}}",
+      "back": "Retour",
+      "colElement": "Élément",
+      "colSource": "Source",
+      "colCurrent": "Actuel",
+      "colProposed": "Proposition",
+      "empty": "vide",
+      "kinds": {
+        "category_name": "Catégorie",
+        "category_description": "Description de la catégorie",
+        "item_name": "Plat",
+        "item_description": "Description du plat",
+        "special_name": "Plat du jour",
+        "special_description": "Description du plat du jour",
+        "tagline": "Slogan",
+        "about": "À propos"
+      },
+      "auto": "auto",
+      "autoTitle": "Traduit automatiquement, pas encore relu : {languages}",
+      "itemButton": "Traduire les langues manquantes",
+      "itemFilled": "Traductions ajoutées au formulaire. Vérifiez puis enregistrez.",
+      "itemComplete": "Toutes les langues sont déjà remplies."
+    },
+    "menuEditor": {
+      "errors": {
+        "ai_disabled": "La traduction automatique n'est pas disponible.",
+        "ai_rate_limited": "Limite de traductions automatiques atteinte pour aujourd'hui. Réessayez demain.",
+        "ai_failed": "La traduction automatique a échoué. Réessayez dans quelques minutes.",
+        "ai_refused": "Le service de traduction a refusé ce contenu. Traduisez ces textes à la main.",
+        "translate_too_large": "Menu trop grand pour une seule traduction : choisissez moins de langues.",
+        "translate_languages": "Langues non disponibles pour ce menu."
+      }
+    }
+  },
+  "ar": {
+    "menuTranslate": {
+      "button": "ترجمة القائمة (ذكاء اصطناعي)",
+      "title": "ترجمة القائمة تلقائيًا",
+      "intro": "يقترح الذكاء الاصطناعي الترجمات، وتراجعها أنت قبل الحفظ.",
+      "source": "لغة المصدر",
+      "targets": "الترجمة إلى",
+      "mode": "ماذا نترجم؟",
+      "modeMissing": "الترجمات الناقصة فقط (موصى به)",
+      "modeOverwrite": "إعادة ترجمة كل شيء (يستبدل الترجمات الحالية)",
+      "note": "الأصناف والأطباق والشعار ونص «من نحن» وأطباق اليوم. لا يُحفظ أي شيء قبل موافقتك. قد يستغرق ذلك حتى دقيقة.",
+      "translate": "ترجمة",
+      "translating": "جارٍ الترجمة…",
+      "nothing": "لا شيء للترجمة: كل شيء مترجم بالفعل.",
+      "partial": "تعذّرت ترجمة جزء من القائمة. أعد المحاولة لاحقًا للباقي.",
+      "reviewTitle": "مراجعة الترجمات",
+      "reviewHint": "حدّد الأسطر التي تريد الاحتفاظ بها، وصحّحها عند الحاجة، ثم طبّقها.",
+      "selectAll": "تحديد الكل",
+      "selectNone": "إلغاء تحديد الكل",
+      "apply": "تطبيق",
+      "applyCount": "{count, plural, =0 {تطبيق} one {تطبيق ترجمة واحدة} two {تطبيق ترجمتين} few {تطبيق # ترجمات} many {تطبيق # ترجمة} other {تطبيق # ترجمة}}",
+      "applied": "{count, plural, one {تم حفظ ترجمة واحدة} two {تم حفظ ترجمتين} few {تم حفظ # ترجمات} many {تم حفظ # ترجمة} other {تم حفظ # ترجمة}}",
+      "back": "رجوع",
+      "colElement": "العنصر",
+      "colSource": "المصدر",
+      "colCurrent": "الحالي",
+      "colProposed": "المقترح",
+      "empty": "فارغ",
+      "kinds": {
+        "category_name": "الصنف",
+        "category_description": "وصف الصنف",
+        "item_name": "الطبق",
+        "item_description": "وصف الطبق",
+        "special_name": "طبق اليوم",
+        "special_description": "وصف طبق اليوم",
+        "tagline": "الشعار",
+        "about": "من نحن"
+      },
+      "auto": "آلي",
+      "autoTitle": "ترجمة آلية لم تتم مراجعتها بعد: {languages}",
+      "itemButton": "ترجمة اللغات الناقصة",
+      "itemFilled": "أُضيفت الترجمات إلى النموذج. راجعها ثم احفظ.",
+      "itemComplete": "جميع اللغات مملوءة بالفعل."
+    },
+    "menuEditor": {
+      "errors": {
+        "ai_disabled": "الترجمة الآلية غير متاحة.",
+        "ai_rate_limited": "تم بلوغ حدّ الترجمات الآلية لهذا اليوم. أعد المحاولة غدًا.",
+        "ai_failed": "فشلت الترجمة الآلية. أعد المحاولة بعد بضع دقائق.",
+        "ai_refused": "رفضت خدمة الترجمة هذا المحتوى. ترجم هذه النصوص يدويًا.",
+        "translate_too_large": "القائمة كبيرة جدًا لترجمة واحدة: اختر لغات أقل.",
+        "translate_languages": "هذه اللغات غير متاحة لهذه القائمة."
+      }
+    }
+  },
+  "en": {
+    "menuTranslate": {
+      "button": "Translate menu (AI)",
+      "title": "Translate the menu automatically",
+      "intro": "AI suggests the translations; you review them before saving.",
+      "source": "Source language",
+      "targets": "Translate into",
+      "mode": "What to translate?",
+      "modeMissing": "Only missing translations (recommended)",
+      "modeOverwrite": "Retranslate everything (replaces existing translations)",
+      "note": "Categories, dishes, tagline, \"About us\" text and daily specials. Nothing is saved until you confirm. This can take up to a minute.",
+      "translate": "Translate",
+      "translating": "Translating…",
+      "nothing": "Nothing to translate: everything is already translated.",
+      "partial": "Part of the menu could not be translated. Run it again later for the rest.",
+      "reviewTitle": "Review translations",
+      "reviewHint": "Tick the rows to keep, fix them if needed, then apply.",
+      "selectAll": "Select all",
+      "selectNone": "Select none",
+      "apply": "Apply",
+      "applyCount": "{count, plural, =0 {Apply} one {Apply # translation} other {Apply # translations}}",
+      "applied": "{count, plural, one {# translation saved} other {# translations saved}}",
+      "back": "Back",
+      "colElement": "Item",
+      "colSource": "Source",
+      "colCurrent": "Current",
+      "colProposed": "Proposed",
+      "empty": "empty",
+      "kinds": {
+        "category_name": "Category",
+        "category_description": "Category description",
+        "item_name": "Dish",
+        "item_description": "Dish description",
+        "special_name": "Daily special",
+        "special_description": "Daily special description",
+        "tagline": "Tagline",
+        "about": "About us"
+      },
+      "auto": "auto",
+      "autoTitle": "Machine-translated, not reviewed yet: {languages}",
+      "itemButton": "Translate missing languages",
+      "itemFilled": "Translations added to the form. Review, then save.",
+      "itemComplete": "All languages are already filled in."
+    },
+    "menuEditor": {
+      "errors": {
+        "ai_disabled": "Automatic translation is not available.",
+        "ai_rate_limited": "Daily limit for automatic translations reached. Try again tomorrow.",
+        "ai_failed": "Automatic translation failed. Try again in a few minutes.",
+        "ai_refused": "The translation service declined this content. Please translate these texts by hand.",
+        "translate_too_large": "Menu too large for one run: choose fewer languages.",
+        "translate_languages": "These languages are not available for this menu."
+      }
+    }
+  }
+}

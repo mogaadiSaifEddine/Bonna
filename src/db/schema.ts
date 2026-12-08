@@ -1053,6 +1053,8 @@ export const menuOrders = pgTable(
     uniqueIndex("menu_orders_restaurant_seq_uq").on(t.restaurantId, t.seq),
     uniqueIndex("menu_orders_idempotency_uq").on(t.restaurantId, t.idempotencyKey),
     index("menu_orders_board_idx").on(t.restaurantId, t.status, t.createdAt),
+    // Statistics: period range scans across all statuses.
+    index("menu_orders_restaurant_created_idx").on(t.restaurantId, t.createdAt),
     index("menu_orders_session_idx").on(t.sessionId),
   ],
 );

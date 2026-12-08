@@ -1,18 +1,25 @@
 import { z } from "zod";
 
+/** An empty value in .env (e.g. `BETTER_AUTH_URL=`) means "not set": use the default or leave it undefined. */
+const blankAsUnset = (v: unknown) => (typeof v === "string" && v.trim() === "" ? undefined : v);
+const optionalString = <T extends z.ZodType>(s: T) => z.preprocess(blankAsUnset, s.optional());
+
 const schema = z.object({
   DATABASE_URL: z.string().min(1),
-  BETTER_AUTH_SECRET: z.string().min(16).default("dev-secret-change-me-please-32chars"),
-  BETTER_AUTH_URL: z.url().optional(),
-  NEXT_PUBLIC_APP_URL: z.url().default("http://localhost:3000"),
-  NEXT_PUBLIC_SHORT_BASE_URL: z.url().optional(),
-  RESEND_API_KEY: z.string().optional(),
-  EMAIL_FROM: z.string().default("Bonna <no-reply@bonna.tn>"),
-  ADMIN_WHATSAPP: z.string().default("21696554298"),
-  ADMIN_EMAIL: z.string().optional(),
-  STORAGE_DRIVER: z.enum(["db"]).default("db"),
-  UPLOAD_MAX_BYTES: z.coerce.number().int().positive().default(4 * 1024 * 1024),
-  FILE_URL_SECRET: z.string().min(16).optional(),
+  BETTER_AUTH_SECRET: z.preprocess(
+    (v) => blankAsUnset(v) ?? "dev-secret-change-me-please-32chars",
+    z.string().min(16),
+  ),
+  BETTER_AUTH_URL: optionalString(z.url()),
+  NEXT_PUBLIC_APP_URL: z.preprocess((v) => blankAsUnset(v) ?? "http://localhost:3000", z.url()),
+  NEXT_PUBLIC_SHORT_BASE_URL: optionalString(z.url()),
+  RESEND_API_KEY: optionalString(z.string()),
+  EMAIL_FROM: z.preprocess((v) => blankAsUnset(v) ?? "Bonna <no-reply@bonna.tn>", z.string()),
+  ADMIN_WHATSAPP: z.preprocess((v) => blankAsUnset(v) ?? "21696554298", z.string()),
+  ADMIN_EMAIL: optionalString(z.string()),
+  STORAGE_DRIVER: z.preprocess((v) => blankAsUnset(v) ?? "db", z.enum(["db"])),
+  UPLOAD_MAX_BYTES: z.preprocess((v) => blankAsUnset(v) ?? 4 * 1024 * 1024, z.coerce.number().int().positive()),
+  FILE_URL_SECRET: optionalString(z.string().min(16)),
 });
 
 export type Env = z.infer<typeof schema>;

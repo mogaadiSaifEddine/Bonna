@@ -26,6 +26,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/m/[slug]/ord
       takeaway: s.takeaway,
       tableLabel: table?.label ?? null,
       requireAcceptance: s.requireAcceptance,
+      selfService: s.selfService,
       prepMinutes: s.prepMinutes,
     },
     { headers },

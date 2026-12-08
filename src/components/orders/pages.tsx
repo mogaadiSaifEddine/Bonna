@@ -28,6 +28,7 @@ export async function OrdersPanel({ data }: { data: PageData }) {
       initial={board}
       tables={tables.map((t) => ({ id: t.id, label: t.label, area: t.area }))}
       canAct={canAct}
+      selfService={orderingSettings(data.restaurant).selfService}
     />
   );
 }

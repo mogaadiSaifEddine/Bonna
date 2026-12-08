@@ -132,6 +132,7 @@ const settingsSchema = z.object({
   takeaway: z.boolean(),
   paused: z.boolean(),
   requireAcceptance: z.boolean(),
+  selfService: z.boolean(),
   prepMinutes: z.number().int().min(0).max(240),
 });
 

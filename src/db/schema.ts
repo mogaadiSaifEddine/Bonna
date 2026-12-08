@@ -950,6 +950,8 @@ export type RestaurantOrdering = {
   paused: boolean;
   requireAcceptance: boolean;
   prepMinutes: number;
+  /** Self-service shop: customers collect at the counter and get a "ready" alert. */
+  selfService: boolean;
 };
 
 export const menuOrderKind = pgEnum("menu_order_kind", ["dine_in", "takeaway"]);
@@ -1067,6 +1069,23 @@ export const menuOrderItems = pgTable(
     note: text(),
   },
   (t) => [index("menu_order_items_order_idx").on(t.orderId)],
+);
+
+/** Short notes a customer adds to an order while it is active (staff see them on the board). */
+export const menuOrderComments = pgTable(
+  "menu_order_comments",
+  {
+    id: id(),
+    orderId: uuid()
+      .notNull()
+      .references(() => menuOrders.id, { onDelete: "cascade" }),
+    restaurantId: uuid()
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    body: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("menu_order_comments_order_idx").on(t.orderId, t.createdAt)],
 );
 
 export const serviceRequests = pgTable(

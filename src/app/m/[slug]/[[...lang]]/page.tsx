@@ -13,7 +13,7 @@ import { waLink } from "@/lib/whatsapp";
 import type { MenuLocale } from "@/i18n/routing";
 import { JsonLd } from "@/components/seo/json-ld";
 import { MenuFilter } from "./menu-filter";
-import { AddDishButton, OrderBar } from "@/components/ordering/ordering-ui";
+import { AddDishButton, MyOrders, OrderBar } from "@/components/ordering/ordering-ui";
 import { OrderingProvider } from "@/components/ordering/ordering-context";
 import { getPublicMenu, listPublishedSlugs, type Translations } from "@/server/menus";
 
@@ -337,6 +337,7 @@ export default async function PublicMenuPage({ params }: PageProps<"/m/[slug]/[[
         <a href={appUrl()} className="underline-offset-2 hover:underline">{t.poweredBy}</a>
       </footer>
       {orderingOn ? <OrderBar labels={t.ordering} locale={locale} /> : null}
+      {orderingOn ? <MyOrders slug={r.slug} labels={t.ordering} /> : null}
       </>)}
     </Root>
   );

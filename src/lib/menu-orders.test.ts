@@ -130,3 +130,26 @@ describe("prices", () => {
     expect(sumTotal([{ priceMillimes: 100_000_000, quantity: 2 }])).toEqual({ ok: false });
   });
 });
+
+describe("edge cases from the Orders v1 plan", () => {
+  it("rejects carts over the line cap and non-integer quantities", () => {
+    const many = Array.from({ length: 51 }, (_, i) => ({ menuItemId: `m${i}`, quantity: 1 }));
+    expect(checkCartShape(many)).toBe("too_many_lines");
+    expect(checkCartShape(Array.from({ length: 50 }, (_, i) => ({ menuItemId: `m${i}`, quantity: 1 })))).toBeNull();
+    expect(checkCartShape([{ menuItemId: "a", quantity: 1.5 }])).toBe("quantity_out_of_range");
+  });
+
+  it("accepts only well-formed table tokens", () => {
+    expect(isValidTableToken("abcdefghjk")).toBe(true);
+    expect(isValidTableToken("short")).toBe(false);
+    expect(isValidTableToken("ABCDEFGHIJK")).toBe(false);
+    expect(isValidTableToken("abc-def-ghi")).toBe(false);
+    expect(isValidTableToken("a".repeat(65))).toBe(false);
+  });
+
+  it("returns no price for an item without any price", () => {
+    const windows = { lunch: { start: "12:00", end: "15:00" }, dinner: { start: "19:00", end: "23:30" } };
+    expect(resolveItemPrice({ regular: null, lunch: null, dinner: null }, windows, { timePrices: true, nowMin: 13 * 60 })).toBeNull();
+    expect(resolveItemPrice({ regular: null, lunch: null, dinner: null }, windows, { timePrices: false, nowMin: 13 * 60 })).toBeNull();
+  });
+});

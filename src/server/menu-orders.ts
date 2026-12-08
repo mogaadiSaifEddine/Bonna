@@ -3,6 +3,7 @@ import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import {
   menuItemTranslations,
+  menuOrderComments,
   menuOrderItems,
   menuOrders,
   menus,
@@ -21,6 +22,7 @@ export const DEFAULT_ORDERING: RestaurantOrdering = {
   paused: false,
   requireAcceptance: true,
   prepMinutes: 15,
+  selfService: false,
 };
 
 /** Stored settings merged over the defaults. */
@@ -30,6 +32,8 @@ export function orderingSettings(r: { ordering: RestaurantOrdering | null }): Re
 
 /** Active (not final) order statuses shown on the staff board. */
 export const BOARD_STATUSES = ["pending", "accepted", "preparing", "ready"] as const;
+
+export type OrderComment = { id: string; body: string; createdAt: string };
 
 export type BoardOrder = {
   id: string;
@@ -46,6 +50,7 @@ export type BoardOrder = {
   totalMillimes: number;
   createdAt: string;
   items: { name: string; quantity: number; note: string | null }[];
+  comments: OrderComment[];
 };
 
 export type BoardTab = {
@@ -63,6 +68,8 @@ export type BoardTab = {
 export type BoardRequest = { id: string; kind: "waiter" | "bill"; tableId: string; tableLabel: string; createdAt: string };
 
 export type Board = { orders: BoardOrder[]; tabs: BoardTab[]; requests: BoardRequest[]; serverTime: string };
+
+const toComment = (c: { id: string; body: string; createdAt: Date }): OrderComment => ({ id: c.id, body: c.body, createdAt: c.createdAt.toISOString() });
 
 /** Everything the staff board and tabs view need, in one query round. */
 export async function getBoard(restaurantId: string, now = new Date()): Promise<Board> {
@@ -91,6 +98,9 @@ export async function getBoard(restaurantId: string, now = new Date()): Promise<
   const itemRows = orderIds.length
     ? await db.select().from(menuOrderItems).where(inArray(menuOrderItems.orderId, orderIds)).orderBy(asc(menuOrderItems.id))
     : [];
+  const commentRows = orderIds.length
+    ? await db.select().from(menuOrderComments).where(inArray(menuOrderComments.orderId, orderIds)).orderBy(asc(menuOrderComments.createdAt))
+    : [];
 
   // Totals of every non-final order in an open tab (served orders still count toward the bill).
   const sessionIds = sessionRows.map((s) => s.s.id);
@@ -116,6 +126,7 @@ export async function getBoard(restaurantId: string, now = new Date()): Promise<
     totalMillimes: o.totalMillimes,
     createdAt: o.createdAt.toISOString(),
     items: itemRows.filter((i) => i.orderId === o.id).map((i) => ({ name: i.name, quantity: i.quantity, note: i.note })),
+    comments: commentRows.filter((c) => c.orderId === o.id).map(toComment),
   }));
 
   const tabs: BoardTab[] = sessionRows.map(({ s, label, area }) => {
@@ -183,7 +194,13 @@ export async function getOrderForDiner(orderId: string) {
     .where(eq(menuOrderItems.orderId, orderId))
     .orderBy(asc(menuOrderItems.id));
   const o = row.o;
+  const comments = await db
+    .select({ id: menuOrderComments.id, body: menuOrderComments.body, createdAt: menuOrderComments.createdAt })
+    .from(menuOrderComments)
+    .where(eq(menuOrderComments.orderId, orderId))
+    .orderBy(asc(menuOrderComments.createdAt));
   return {
+    comments: comments.map(toComment),
     id: o.id,
     slug: row.slug,
     seq: o.seq,

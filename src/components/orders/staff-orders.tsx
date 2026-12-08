@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { money } from "@/lib/money";
+import { waLink } from "@/lib/whatsapp";
 import { closeTab, moveTab, resolveService, setOrderStatus } from "@/server/actions/menu-orders";
 import type { Board, BoardOrder, BoardTab } from "@/server/menu-orders";
 
@@ -15,12 +16,14 @@ type Props = {
   initial: Board;
   tables: { id: string; label: string; area: string | null }[];
   canAct: boolean;
+  /** Self-service shop: show the WhatsApp "ready for pickup" prompt on takeaway orders. */
+  selfService: boolean;
 };
 
 const minutesAgo = (iso: string, nowIso: string) => Math.max(0, Math.round((Date.parse(nowIso) - Date.parse(iso)) / 60000));
 
 /** Staff board (orders by status) and tabs view. Polls every 5 s; plays a sound on new orders when enabled. */
-export function StaffOrders({ restaurantId, initial, tables, canAct }: Props) {
+export function StaffOrders({ restaurantId, initial, tables, canAct, selfService }: Props) {
   const t = useTranslations("orders");
   const te = loose(useTranslations("orders"));
   const [board, setBoard] = useState<Board>(initial);
@@ -145,6 +148,14 @@ export function StaffOrders({ restaurantId, initial, tables, canAct }: Props) {
                       </li>
                     ))}
                   </ul>
+                  {o.comments.length > 0 ? (
+                    <div className="space-y-1 rounded-md bg-amber-50 p-2 text-sm">
+                      <p className="font-semibold">{t("commentsTitle")}</p>
+                      {o.comments.map((c) => (
+                        <p key={c.id}>“{c.body}”</p>
+                      ))}
+                    </div>
+                  ) : null}
                   {o.note ? <p className="text-sm italic text-muted-foreground">“{o.note}”</p> : null}
                   <p className="text-sm tabular-nums">{t("total")}: <strong>{money(o.totalMillimes)}</strong></p>
 
@@ -165,6 +176,17 @@ export function StaffOrders({ restaurantId, initial, tables, canAct }: Props) {
                       ) : null}
                       {o.status === "ready" ? <Button disabled={busy} onClick={() => setStatus(o.id, "served")}>{t("actions.served")}</Button> : null}
                     </div>
+                  ) : null}
+
+                  {selfService && o.kind === "takeaway" && o.status === "ready" && o.customerPhone ? (
+                    <a
+                      href={waLink(t("readyMessage", { seq: o.seq }), o.customerPhone)}
+                      target="_blank"
+                      rel="noopener"
+                      className="inline-flex h-9 items-center rounded-md border px-3 text-sm font-medium hover:bg-accent"
+                    >
+                      {t("notifyReady")}
+                    </a>
                   ) : null}
 
                   {reasonFor?.orderId === o.id ? (

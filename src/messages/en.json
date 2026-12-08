@@ -1213,7 +1213,10 @@
     "resolve": "Done",
     "noRequests": "No requests.",
     "done": "Done",
-    "orderNumber": "#{seq}"
+    "orderNumber": "#{seq}",
+    "notifyReady": "Notify (WhatsApp)",
+    "readyMessage": "Hello, your order #{seq} is ready. You can come and pick it up at the counter.",
+    "commentsTitle": "Customer comments"
   },
   "tables": {
     "title": "Tables",
@@ -1244,6 +1247,8 @@
     "requireAcceptance": "Staff must accept each order",
     "prepMinutes": "Estimated preparation time (min)",
     "saveSettings": "Save settings",
-    "planNotice": "Online ordering is included in the Premium plan."
+    "planNotice": "Online ordering is included in the Premium plan.",
+    "selfService": "Self-service",
+    "selfServiceHint": "Customers collect their order at the counter and are alerted when it is ready."
   }
 }

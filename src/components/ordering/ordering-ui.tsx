@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { OrderingDict } from "@/lib/menu-i18n";
 import { money } from "@/lib/money";
 import type { ItemPrices } from "@/lib/order-rules";
+import { readMyOrderIds, rememberOrder } from "@/lib/my-orders";
 import { placeOrder } from "@/server/actions/menu-orders";
 import { useOrdering } from "./ordering-context";
+import { StatusToast } from "./status-toast";
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
 
@@ -145,6 +147,7 @@ function CartForm({ labels, locale, onDone }: { labels: OrderingDict; locale: st
         }
         return;
       }
+      rememberOrder(slug, res.orderId);
       clear();
       onDone();
       router.push(`/m/${slug}/o/${res.orderId}`);
@@ -265,5 +268,75 @@ function CartForm({ labels, locale, onDone }: { labels: OrderingDict; locale: st
         </p>
       )}
     </div>
+  );
+}
+
+type MyOrderView = {
+  id: string;
+  seq: number;
+  kind: "dine_in" | "takeaway";
+  status: keyof OrderingDict["status"];
+  totalMillimes: number;
+  tableLabel: string | null;
+};
+
+/** Every order placed from this device on this restaurant, with its live status (polls every 15 s). */
+export function MyOrders({ slug, labels }: { slug: string; labels: OrderingDict }) {
+  const [orders, setOrders] = useState<MyOrderView[]>([]);
+  const [popup, setPopup] = useState<string | null>(null);
+  const closePopup = useCallback(() => setPopup(null), []);
+  const lastSeen = useRef(new Map<string, string>());
+
+  useEffect(() => {
+    let alive = true;
+    const ids = readMyOrderIds(slug);
+    if (ids.length === 0) return;
+    const load = () =>
+      Promise.all(
+        ids.map((id) =>
+          fetch(`/api/m/${slug}/orders/${id}`, { cache: "no-store" })
+            .then((r) => (r.ok ? (r.json() as Promise<MyOrderView>) : null))
+            .catch(() => null),
+        ),
+      ).then((rows) => {
+        if (!alive) return;
+        const current = rows.filter((o): o is MyOrderView => !!o);
+        // Popup when an order we already knew changed status (the first load is silent).
+        let changed: string | null = null;
+        for (const o of current) {
+          const before = lastSeen.current.get(o.id);
+          if (before !== undefined && before !== o.status) {
+            changed = `${fill(labels.orderNumber, { seq: o.seq })} · ${labels.status[o.status]}`;
+          }
+          lastSeen.current.set(o.id, o.status);
+        }
+        setOrders(current);
+        if (changed) setPopup(changed);
+      });
+    load();
+    const timer = setInterval(load, 15_000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [slug, labels]);
+
+  if (orders.length === 0) return null;
+  return (
+    <section className="mx-auto w-full max-w-md space-y-2 px-4 pb-28 pt-6" aria-label={labels.myOrders}>
+      <StatusToast message={popup} onClose={closePopup} />
+      <h2 className="text-base font-semibold">{labels.myOrders}</h2>
+      <ul className="space-y-2">
+        {orders.map((o) => (
+          <li key={o.id}>
+            <a href={`/m/${slug}/o/${o.id}`} className="flex items-center justify-between gap-3 rounded-md border px-3 py-2 text-sm">
+              <span className="font-medium">{fill(labels.orderNumber, { seq: o.seq })}</span>
+              <span className="m-muted">{labels.status[o.status]}</span>
+              <span className="tabular-nums">{money(o.totalMillimes)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

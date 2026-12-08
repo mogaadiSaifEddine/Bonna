@@ -158,6 +158,7 @@ export function TablesManager({ restaurantId, slug, baseUrl, tables, settings, c
           <Toggle label={t("dineIn")} checked={form.dineIn} onChange={(v) => setForm({ ...form, dineIn: v })} />
           <Toggle label={t("takeaway")} checked={form.takeaway} onChange={(v) => setForm({ ...form, takeaway: v })} />
           <Toggle label={t("paused")} checked={form.paused} onChange={(v) => setForm({ ...form, paused: v })} hint={t("pausedHint")} />
+          <Toggle label={t("selfService")} checked={form.selfService} onChange={(v) => setForm({ ...form, selfService: v })} hint={t("selfServiceHint")} />
           <Toggle label={t("requireAcceptance")} checked={form.requireAcceptance} onChange={(v) => setForm({ ...form, requireAcceptance: v })} />
           <label className="grid max-w-xs gap-1 text-sm">
             {t("prepMinutes")}

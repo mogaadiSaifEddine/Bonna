@@ -6,6 +6,7 @@ import { db } from "@/db";
 import {
   menuCategories,
   menuItems,
+  menuOrderComments,
   menuOrderItems,
   menuOrders,
   menus,
@@ -21,6 +22,7 @@ import {
   ORDER_LIMITS,
   checkCartShape,
   checkTransition,
+  isFinalStatus,
   isStaleTab,
   isValidTableToken,
   resolveItemPrice,
@@ -291,6 +293,30 @@ export async function requestService(input: { slug: string; token: string; kind:
   if (dup) return { ok: true };
 
   await db.insert(serviceRequests).values({ restaurantId: restaurant.id, tableId: table.id, sessionId: open?.id ?? null, kind });
+  return { ok: true };
+}
+
+export async function addOrderComment(input: { slug: string; orderId: string; body: string }): Promise<ActionOk> {
+  const parsed = z.object({ slug: z.string().min(1).max(100), orderId: z.uuid(), body: cleanText(300) }).safeParse(input);
+  if (!parsed.success || !parsed.data.body) return { ok: false, error: "validation" };
+  const { slug, orderId, body } = parsed.data;
+
+  const ip = await rateLimitAction("order-comment-ip", 30, 3600);
+  if (!ip.ok) return { ok: false, error: "rate_limited" };
+
+  const [row] = await db
+    .select({ restaurantId: menuOrders.restaurantId, status: menuOrders.status, slug: restaurants.slug })
+    .from(menuOrders)
+    .innerJoin(restaurants, eq(restaurants.id, menuOrders.restaurantId))
+    .where(eq(menuOrders.id, orderId))
+    .limit(1);
+  if (!row || row.slug !== slug) return { ok: false, error: "not_found" };
+  if (isFinalStatus(row.status as MenuOrderStatus)) return { ok: false, error: "closed" };
+
+  const perOrder = await rateLimit("order-comment", hashIp(orderId), 20, 3600);
+  if (!perOrder.ok) return { ok: false, error: "rate_limited" };
+
+  await db.insert(menuOrderComments).values({ orderId, restaurantId: row.restaurantId, body });
   return { ok: true };
 }
 

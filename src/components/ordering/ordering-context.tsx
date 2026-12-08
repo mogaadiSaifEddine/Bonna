@@ -13,6 +13,7 @@ export type OrderingState = {
   takeaway: boolean;
   tableLabel: string | null;
   requireAcceptance: boolean;
+  selfService: boolean;
   prepMinutes: number;
 };
 

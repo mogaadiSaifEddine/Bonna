@@ -1213,7 +1213,10 @@
     "resolve": "تمت المعالجة",
     "noRequests": "لا توجد طلبات.",
     "done": "تم",
-    "orderNumber": "#{seq}"
+    "orderNumber": "#{seq}",
+    "notifyReady": "إعلام (واتساب)",
+    "readyMessage": "مرحباً، طلبك رقم {seq} جاهز. يمكنك استلامه من الكاونتر.",
+    "commentsTitle": "ملاحظات الزبون"
   },
   "tables": {
     "title": "الطاولات",
@@ -1244,6 +1247,8 @@
     "requireAcceptance": "يجب على الفريق قبول كل طلب",
     "prepMinutes": "مدة التحضير المقدّرة (دقيقة)",
     "saveSettings": "حفظ الإعدادات",
-    "planNotice": "الطلب عبر الإنترنت مشمول في باقة Premium."
+    "planNotice": "الطلب عبر الإنترنت مشمول في باقة Premium.",
+    "selfService": "خدمة ذاتية",
+    "selfServiceHint": "يستلم الزبون طلبه من الكاونتر ويُعلم عندما يكون جاهزاً."
   }
 }

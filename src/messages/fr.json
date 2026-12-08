@@ -1213,7 +1213,10 @@
     "resolve": "Traité",
     "noRequests": "Aucune demande.",
     "done": "Fait",
-    "orderNumber": "#{seq}"
+    "orderNumber": "#{seq}",
+    "notifyReady": "Prévenir (WhatsApp)",
+    "readyMessage": "Bonjour, votre commande #{seq} est prête. Vous pouvez venir la récupérer au comptoir.",
+    "commentsTitle": "Commentaires client"
   },
   "tables": {
     "title": "Tables",
@@ -1244,6 +1247,8 @@
     "requireAcceptance": "Le personnel doit accepter chaque commande",
     "prepMinutes": "Temps de préparation estimé (min)",
     "saveSettings": "Enregistrer les réglages",
-    "planNotice": "La commande en ligne est incluse dans le plan Premium."
+    "planNotice": "La commande en ligne est incluse dans le plan Premium.",
+    "selfService": "Self-service",
+    "selfServiceHint": "Le client récupère sa commande au comptoir et est prévenu quand elle est prête."
   }
 }

@@ -140,3 +140,20 @@ The **Contenu** tab manages three public-menu sections (standard and premium pla
 (per weekday, hidden client-side outside their days using Tunisian time), an "about us" text per language with a
 picture, and a gallery of up to 12 photos. Menu items can carry a photo on standard and premium plans, set directly
 in the item dialog (also when creating the item).
+
+## Restaurant team (staff accounts)
+
+Owners add waiters and managers from the **Équipe** tab of the restaurant page (`restaurant_members`: userId,
+restaurantId, role `waiter|manager`, active). It is a per-restaurant membership, not a global role: these
+accounts stay `client` and get nothing from `restaurantViewAccess` / `restaurantEditAccess`, so billing,
+design, links, menu editing and other restaurants are out of reach. Operations use `restaurantOpsAccess`
+(`src/server/team.ts`) with the capability matrix in `src/lib/team.ts`: waiters get the board (tabs, service
+requests, status changes, new orders); managers also get dish availability and stats. Team members land on
+`/compte/service/[id]` after sign-in.
+
+The owner sets the initial password (8+ characters) and can reset it, deactivate (signs the tablet out) or
+remove the member. Members without an e-mail sign in with their phone number, mapped to a reserved
+`<phone>@phone.bonna.invalid` login. Orders entered from the board ("New order") reuse the diner price/tab
+core (`src/server/order-core.ts`), start `accepted`, record `createdByUserId`, and work while diner ordering
+is paused (plan must include ordering). Order, tab, availability and team actions are written to `audit_log`
+with `restaurantId` and listed on the team tab (not in the back-office journal).

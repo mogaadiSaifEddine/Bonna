@@ -7,20 +7,22 @@ import type { SessionUser } from "@/lib/auth/session";
 import type { ExportLabels, ExportOrder, DateRange } from "@/lib/orders-csv";
 import { isPrintPaper, PRINT_PAPERS, type PrintPaper, type TicketLabels, type TicketLine } from "@/lib/tickets";
 import { itemNames } from "@/server/menu-orders";
-import { restaurantViewAccess, type Restaurant } from "@/server/menus";
+import { can } from "@/lib/team";
+import type { Restaurant } from "@/server/menus";
+import { restaurantOpsRole } from "@/server/team";
 
 export const TICKET_LOCALES = ["fr", "ar", "en"] as const;
 export type TicketLocale = (typeof TICKET_LOCALES)[number];
 export const ticketLocale = (v: unknown): TicketLocale => (TICKET_LOCALES as readonly unknown[]).includes(v) ? (v as TicketLocale) : "fr";
 
 /**
- * The single access check for tickets and the orders export: staff
- * (admin/designer) or the restaurant's owner. Swap this for a membership-based
- * staff check when per-restaurant staff accounts exist.
+ * The single access check for tickets and the orders export: anyone who can use
+ * the restaurant's orders board (Bonna staff, the owner, active team members).
  */
 export async function ticketAccess(user: SessionUser | null, restaurantId: string): Promise<Restaurant | null> {
   if (!user || !/^[0-9a-f-]{36}$/i.test(restaurantId)) return null;
-  return restaurantViewAccess(user, restaurantId);
+  const access = await restaurantOpsRole(user, restaurantId);
+  return access && can(access.role, "board") ? access.restaurant : null;
 }
 
 /** Item names in the staff language when the menu item still exists, else the order-time snapshot. */

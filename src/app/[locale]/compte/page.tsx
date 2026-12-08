@@ -14,6 +14,7 @@ import { contactWhatsapp } from "@/server/contact";
 import { listRestaurantsForClientUser } from "@/server/menus";
 import { selfServeStatus } from "@/server/trial";
 import { CreateRestaurantCard } from "./create-restaurant-card";
+import { listMembershipsForUser } from "@/server/team";
 
 export const metadata = { robots: { index: false } };
 
@@ -33,8 +34,17 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
         .orderBy(desc(orders.createdAt))
     : [];
 
-  const [myRestaurants, selfServe] = await Promise.all([listRestaurantsForClientUser(user.id), selfServeStatus(user.id)]);
+  const [myRestaurants, selfServe, memberships] = await Promise.all([
+    listRestaurantsForClientUser(user.id),
+    selfServeStatus(user.id),
+    listMembershipsForUser(user.id),
+  ]);
+  // Team-only accounts (waiters, managers) land on their restaurant's orders board.
+  if (memberships.length > 0 && myRestaurants.length === 0 && rows.length === 0) {
+    redirect({ href: `/compte/service/${memberships[0].restaurantId}`, locale: locale as "fr" });
+  }
   const ts = await getTranslations("selfServe");
+  const tt = await getTranslations("team");
   const wa = selfServe.canCreate ? null : await contactWhatsapp();
 
   return (
@@ -65,6 +75,21 @@ export default async function AccountPage({ params }: PageProps<"/[locale]/compt
           {ts("moreRestaurants")}{" "}
           <a className="font-medium text-primary underline" href={waLink(ts("moreRestaurantsMessage"), wa)} target="_blank" rel="noopener">{ts("contactUs")}</a>
         </p>
+      ) : null}
+      {memberships.length > 0 ? (
+        <section>
+          <h2 className="mb-3 font-medium">{tt("myTeams")}</h2>
+          <ul className="divide-y rounded-xl border">
+            {memberships.map((m) => (
+              <li key={m.restaurantId}>
+                <Link href={`/compte/service/${m.restaurantId}`} className="flex items-center justify-between gap-3 p-4 hover:bg-muted/50">
+                  <span className="font-medium">{m.name}</span>
+                  <span className="text-sm text-primary">{tt(`roles.${m.role}`)} · {tt("openBoard")}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
       <section>
         <h2 className="mb-3 font-medium">{t("orders")}</h2>

@@ -26,7 +26,7 @@ export type RunOptions<R> = {
  * - `run` returns void, so it can be used directly as a form action or click handler.
  * - `execute` resolves with the result, for callers that need to act on it (close a form, read an id).
  */
-export function useAction(namespace: "menuEditor" | "orders" | "adminOrders" = "menuEditor") {
+export function useAction(namespace: "menuEditor" | "orders" | "adminOrders" | "team" = "menuEditor") {
   const t = loose(useTranslations(namespace));
   const router = useRouter();
   const [pending, setPending] = useState(false);

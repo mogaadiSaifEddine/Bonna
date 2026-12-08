@@ -6,17 +6,18 @@ import type { SessionUser } from "@/lib/auth/session";
 import {
   MIN_HUMAN_ACCEPT_SECONDS, REVENUE_STATUSES, STATS_TZ, fillDaily, type HeatRow, type StatsRange,
 } from "@/lib/restaurant-stats";
-import { restaurantViewAccess } from "@/server/menus";
+import { can } from "@/lib/team";
+import { restaurantOpsRole } from "@/server/team";
 
 /**
- * Single access check for the statistics tab. Today: Bonna staff and the
- * restaurant's owner (same as the other restaurant tabs). Extend here when
- * restaurant staff memberships (manager / waiter) exist, e.g. managers yes, waiters no.
+ * Single access check for the statistics tab: Bonna staff, the owner and
+ * team managers (capability "stats"); waiters do not see statistics.
  * Every query below takes a restaurantId that must come from this check.
  */
 export async function restaurantStatsAccess(user: SessionUser, restaurantId: string) {
   if (!/^[0-9a-f-]{36}$/i.test(restaurantId)) return null;
-  return restaurantViewAccess(user, restaurantId);
+  const access = await restaurantOpsRole(user, restaurantId);
+  return access && can(access.role, "stats") ? access.restaurant : null;
 }
 
 const ts = (d: Date) => sql`${d.toISOString()}::timestamptz`;

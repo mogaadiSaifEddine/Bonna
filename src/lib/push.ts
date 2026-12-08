@@ -35,7 +35,10 @@ export function summarizePushOutcomes(outcomes: PushOutcome[]) {
  * (owner `/compte/...` or staff `/admin/...`, optional locale prefix), so a stored path can't point elsewhere.
  */
 export function isBoardPath(path: string, restaurantId: string) {
-  const m = /^(?:\/(?:ar|en|fr))?\/(?:compte|admin)\/restaurants\/([0-9a-f-]{36})\/commandes$/i.exec(path);
+  const m =
+    /^(?:\/(?:ar|en|fr))?\/(?:compte|admin)\/restaurants\/([0-9a-f-]{36})\/commandes$/i.exec(path) ??
+    // Team members' (waiter / manager) board.
+    /^(?:\/(?:ar|en|fr))?\/compte\/service\/([0-9a-f-]{36})$/i.exec(path);
   return !!m && m[1].toLowerCase() === restaurantId.toLowerCase();
 }
 
@@ -64,4 +67,4 @@ export function boardPath(locale: string, area: "compte" | "admin", restaurantId
 }
 
 /** Restaurant section of a board path: the installed app's scope ("…/restaurants/<id>/"). */
-export const boardScope = (path: string) => path.replace(/commandes$/, "");
+export const boardScope = (path: string) => (/commandes$/.test(path) ? path.replace(/commandes$/, "") : `${path}/`);

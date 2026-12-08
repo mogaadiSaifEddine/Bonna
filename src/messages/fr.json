@@ -104,7 +104,8 @@
     "invalidEmail": "Saisissez une adresse e-mail valide.",
     "networkError": "Problème de connexion. Vérifiez votre internet et réessayez.",
     "showPassword": "Afficher le mot de passe",
-    "hidePassword": "Masquer le mot de passe"
+    "hidePassword": "Masquer le mot de passe",
+    "emailOrPhone": "E-mail ou téléphone"
   },
   "account": {
     "title": "Mon compte",
@@ -677,7 +678,8 @@
     "tabContent": "Contenu",
     "tabOrders": "Commandes",
     "tabTables": "Tables & QR",
-    "tabStats": "Statistiques"
+    "tabStats": "Statistiques",
+    "tabTeam": "Équipe"
   },
   "menuEditor": {
     "saved": "Enregistré",
@@ -1625,5 +1627,150 @@
     "faq4a": "Oui, à tout moment : contactez-nous sur WhatsApp et nous ajustons votre formule.",
     "bottomText": "Prêt à passer au menu digital ? Lancez votre essai gratuit de {days} jours dès maintenant.",
     "packsLink": "Besoin aussi de supports imprimés ? Voir nos packs menu + impression"
+  },
+  "team": {
+    "title": "Équipe du restaurant",
+    "intro": "Créez un accès pour chaque serveur ou manager : ils voient le tableau des commandes, jamais l'abonnement, le design ni les liens.",
+    "empty": "Aucun membre pour l'instant.",
+    "inactive": "Désactivé",
+    "role": "Rôle",
+    "roles": {
+      "platform": "Équipe Bonna",
+      "owner": "Propriétaire",
+      "waiter": "Serveur",
+      "manager": "Manager"
+    },
+    "roleHints": {
+      "waiter": "Tableau des commandes, notes des tables, appels, saisie de commandes.",
+      "manager": "Comme un serveur, plus la disponibilité des plats et les statistiques."
+    },
+    "deactivate": "Désactiver",
+    "activate": "Réactiver",
+    "deactivated": "Accès désactivé.",
+    "activated": "Accès réactivé.",
+    "resetPassword": "Nouveau mot de passe",
+    "newPassword": "Nouveau mot de passe",
+    "passwordChanged": "Mot de passe modifié. L'appareil connecté a été déconnecté.",
+    "remove": "Supprimer",
+    "removeConfirm": "Supprimer l'accès de {name} ? Son compte sera effacé (l'historique des commandes est conservé).",
+    "removed": "Membre supprimé.",
+    "save": "Enregistrer",
+    "saved": "Enregistré.",
+    "addTitle": "Ajouter un membre",
+    "addHint": "Indiquez un e-mail ou un numéro de téléphone : c'est l'identifiant de connexion. Choisissez un mot de passe et donnez-le à la personne.",
+    "name": "Nom",
+    "emailOptional": "E-mail (facultatif)",
+    "phoneOptional": "Téléphone (facultatif)",
+    "initialPassword": "Mot de passe",
+    "passwordHint": "8 caractères minimum. Vous pourrez le changer à tout moment.",
+    "add": "Créer l'accès",
+    "added": "Accès créé pour {name}.",
+    "fieldErrors": {
+      "required": "Champ obligatoire.",
+      "invalid_email": "Adresse e-mail invalide.",
+      "invalid_phone": "Numéro de téléphone invalide.",
+      "email_or_phone": "Indiquez un e-mail ou un téléphone.",
+      "password_short": "Le mot de passe doit comporter au moins 8 caractères.",
+      "account_exists": "Un compte Bonna utilise déjà cet identifiant."
+    },
+    "activityTitle": "Activité récente",
+    "activityEmpty": "Aucune activité enregistrée.",
+    "deletedUser": "Compte supprimé",
+    "activity": {
+      "order": {
+        "created": "a saisi la commande",
+        "accepted": "a accepté la commande",
+        "rejected": "a refusé la commande",
+        "preparing": "a mis en préparation la commande",
+        "ready": "a marqué prête la commande",
+        "served": "a servi la commande",
+        "cancelled": "a annulé la commande"
+      },
+      "tab": {
+        "closed_cash": "a encaissé (espèces) la table",
+        "closed_card": "a encaissé (carte) la table",
+        "closed_other": "a clôturé (autre) la table",
+        "moved": "a déplacé la note de la table"
+      },
+      "menu": {
+        "item_available": "a remis en vente",
+        "item_unavailable": "a marqué épuisé"
+      },
+      "team": {
+        "added_waiter": "a ajouté le serveur",
+        "added_manager": "a ajouté le manager",
+        "role_waiter": "a passé en serveur",
+        "role_manager": "a passé en manager",
+        "activated": "a réactivé",
+        "deactivated": "a désactivé",
+        "password_reset": "a changé le mot de passe de",
+        "removed": "a supprimé"
+      }
+    },
+    "myTeams": "Mes équipes",
+    "openBoard": "Ouvrir le tableau →",
+    "navBoard": "Commandes",
+    "navAvailability": "Disponibilité",
+    "navStats": "Statistiques",
+    "newOrder": "Nouvelle commande",
+    "newOrderHint": "Pour un client qui commande auprès du serveur. La commande part directement en cuisine (acceptée).",
+    "channel": "Type de commande",
+    "dineIn": "Sur place",
+    "takeaway": "À emporter",
+    "pickTable": "Table",
+    "pickTableFirst": "Choisissez une table",
+    "customerName": "Nom du client",
+    "customerPhoneOptional": "Téléphone (facultatif)",
+    "searchDishes": "Rechercher un plat",
+    "allCategories": "Tout",
+    "noDishes": "Aucun plat trouvé.",
+    "unavailable": "Épuisé",
+    "orderSummary": "Commande",
+    "itemCount": "{count, plural, =0 {vide} one {# article} other {# articles}}",
+    "emptyOrder": "Touchez un plat pour l'ajouter.",
+    "decrease": "Retirer un",
+    "increase": "Ajouter un",
+    "addLineNote": "+ Remarque",
+    "lineNote": "Remarque pour ce plat",
+    "lineNotePlaceholder": "Ex. sans oignons, bien cuit",
+    "orderNote": "Remarque sur la commande",
+    "total": "Total",
+    "sendOrder": "Envoyer la commande",
+    "orderSent": "Commande #{seq} envoyée.",
+    "availabilityHint": "Marquez un plat épuisé pendant le service : il disparaît des commandes en ligne et du menu.",
+    "hiddenCategory": "catégorie masquée",
+    "availableLabel": "{name} disponible",
+    "nowAvailable": "{name} est de nouveau disponible.",
+    "nowUnavailable": "{name} est marqué épuisé.",
+    "stats": {
+      "today": "Aujourd'hui",
+      "week": "7 derniers jours",
+      "orders": "Commandes",
+      "revenue": "Chiffre d'affaires",
+      "average": "Ticket moyen",
+      "staffEntered": "Saisies par l'équipe",
+      "topItems": "Plats les plus commandés (7 jours)",
+      "empty": "Pas encore de commandes.",
+      "note": "Commandes refusées et annulées exclues. Montants indicatifs, hors encaissements réels."
+    },
+    "errors": {
+      "generic": "Une erreur est survenue. Réessayez.",
+      "validation": "Vérifiez les champs.",
+      "unauthenticated": "Session expirée. Reconnectez-vous.",
+      "forbidden": "Action non autorisée.",
+      "not_found": "Introuvable (peut-être déjà supprimé).",
+      "ordering_unavailable": "Les commandes ne sont pas incluses dans l'abonnement actuel.",
+      "invalid_table": "Table introuvable ou désactivée.",
+      "empty_cart": "Ajoutez au moins un plat.",
+      "too_many_lines": "Trop de lignes dans la commande.",
+      "quantity_out_of_range": "Quantité invalide.",
+      "amount_too_large": "Montant trop élevé.",
+      "item_unavailable": "Ce plat n'est plus disponible.",
+      "invalid_phone": "Numéro de téléphone invalide.",
+      "plan_limit": "Les comptes d'équipe nécessitent un abonnement avec commandes en ligne.",
+      "account_exists": "Un compte Bonna utilise déjà cet identifiant.",
+      "team_full": "Nombre maximal de membres atteint.",
+      "shared_account": "Ce compte est aussi utilisé ailleurs : son mot de passe ne peut pas être changé ici."
+    }
   }
 }

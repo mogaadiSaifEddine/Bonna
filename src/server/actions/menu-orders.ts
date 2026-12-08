@@ -1,13 +1,10 @@
 "use server";
 
-import { and, eq, inArray, isNull, max, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import {
-  menuCategories,
-  menuItems,
   menuOrderComments,
-  menuOrderItems,
   menuOrders,
   menus,
   restaurants,
@@ -23,27 +20,23 @@ import {
   checkCartShape,
   checkTransition,
   isFinalStatus,
-  isStaleTab,
   isValidTableToken,
-  resolveItemPrice,
   STATUS_TIMESTAMP,
-  sumTotal,
-  tunisMinutes,
   type MenuOrderStatus,
 } from "@/lib/menu-orders";
 import { PLAN_FEATURES } from "@/lib/menu-plans";
 import { normalizeTnPhone } from "@/lib/whatsapp";
 import { cleanText } from "@/lib/validation";
 import { isOnline } from "@/lib/subscription";
-import { restaurantViewAccess, currentSubscription, subState } from "@/server/menus";
-import { itemNames, orderingSettings, tableByToken } from "@/server/menu-orders";
+import { currentSubscription, subState } from "@/server/menus";
+import { audit } from "@/server/audit";
+import { restaurantOpsAccess } from "@/server/team";
+import { orderingSettings, tableByToken } from "@/server/menu-orders";
+import { createMenuOrder, type PlaceResult as CorePlaceResult } from "@/server/order-core";
 import { notifyAfterResponse, pushNewOrder, pushServiceRequest } from "@/server/order-alerts";
-import { OPTION_LIMITS, priceWithOptions } from "@/lib/menu-options";
-import { loadOptionGroups } from "@/server/menu-options";
+import { OPTION_LIMITS } from "@/lib/menu-options";
 
-export type PlaceResult =
-  | { ok: true; orderId: string; seq: number }
-  | { ok: false; error: string; fieldErrors?: Record<string, string>; unavailableIds?: string[] };
+export type PlaceResult = CorePlaceResult;
 
 export type ActionOk = { ok: true } | { ok: false; error: string };
 
@@ -137,141 +130,35 @@ export async function placeOrder(input: unknown): Promise<PlaceResult> {
     if (!p.ok) return { ok: false, error: "rate_limited" };
   }
 
-  // Idempotent resubmit: same key returns the same order.
-  const [existing] = await db
-    .select({ id: menuOrders.id, seq: menuOrders.seq })
-    .from(menuOrders)
-    .where(and(eq(menuOrders.restaurantId, restaurant.id), eq(menuOrders.idempotencyKey, data.idempotencyKey)))
-    .limit(1);
-  if (existing) return { ok: true, orderId: existing.id, seq: existing.seq };
-
-  // Prices and availability come from the database, never from the client.
-  const ids = [...new Set(data.lines.map((l) => l.menuItemId))];
-  const rows = await db
-    .select({ item: menuItems, catActive: menuCategories.active })
-    .from(menuItems)
-    .innerJoin(menuCategories, eq(menuCategories.id, menuItems.categoryId))
-    .where(and(eq(menuCategories.menuId, menu.id), inArray(menuItems.id, ids), isNull(menuItems.deletedAt)));
-  const now = new Date();
-  const nowMin = tunisMinutes(now);
-  const byId = new Map(rows.map((r) => [r.item.id, r]));
-  const groupsByItem = await loadOptionGroups(rows.map((r) => r.item.id));
-  const unavailableIds: string[] = [];
-  const optionErrorIds: string[] = [];
-  const priced = data.lines.map((l) => {
-    const row = byId.get(l.menuItemId);
-    const it = row?.item;
-    const available = !!row && row.catActive && it!.available && (!it!.unavailableUntil || it!.unavailableUntil <= now);
-    const price = available
-      ? resolveItemPrice(
-          { regular: it!.priceMillimes, lunch: it!.priceLunchMillimes, dinner: it!.priceDinnerMillimes },
-          {
-            lunch: { start: menu.lunchStart, end: menu.lunchEnd },
-            dinner: { start: menu.dinnerStart, end: menu.dinnerEnd },
-          },
-          { timePrices: PLAN_FEATURES[plan].timePrices, nowMin },
-        )
-      : null;
-    // Unit price = item price (time pricing as above) + deltas of the chosen options.
-    const line = priceWithOptions(price, groupsByItem.get(l.menuItemId) ?? [], l.optionIds, data.locale);
-    if (!line.ok) {
-      (line.error === "item_unavailable" ? unavailableIds : optionErrorIds).push(l.menuItemId);
-      return { ...l, priceMillimes: 0, options: [] };
-    }
-    return { ...l, priceMillimes: line.unitMillimes, options: line.options };
-  });
-  if (unavailableIds.length) return { ok: false, error: "item_unavailable", unavailableIds: [...new Set(unavailableIds)] };
-  if (optionErrorIds.length) return { ok: false, error: "options_changed", unavailableIds: [...new Set(optionErrorIds)] };
-
-  const total = sumTotal(priced);
-  if (!total.ok) return { ok: false, error: "amount_too_large" };
-
-  const names = await itemNames(ids, data.locale);
   const initialStatus: MenuOrderStatus = settings.requireAcceptance ? "pending" : "accepted";
-
-  try {
-    const orderId = await db.transaction(async (tx) => {
-      // Serialises order writes per restaurant (tab creation and sequence numbers).
-      await tx.execute(sql`select 1 from restaurants where id = ${restaurant.id} for update`);
-
-      const [again] = await tx
-        .select({ id: menuOrders.id })
-        .from(menuOrders)
-        .where(and(eq(menuOrders.restaurantId, restaurant.id), eq(menuOrders.idempotencyKey, data.idempotencyKey)))
-        .limit(1);
-      if (again) return { id: again.id, seq: -1 };
-
-      let sessionId: string | null = null;
-      if (tableId) {
-        const [open] = await tx
-          .select()
-          .from(tableSessions)
-          .where(and(eq(tableSessions.tableId, tableId), eq(tableSessions.status, "open")))
-          .limit(1);
-        if (open && !isStaleTab(open.openedAt, now)) {
-          sessionId = open.id;
-        } else {
-          // A stale tab (> 12 h) is closed automatically; the new order opens a fresh tab.
-          if (open) {
-            await tx
-              .update(tableSessions)
-              .set({ status: "closed", closedAt: now, paymentMethod: "auto" })
-              .where(eq(tableSessions.id, open.id));
-          }
-          const [created] = await tx.insert(tableSessions).values({ restaurantId: restaurant.id, tableId }).returning({ id: tableSessions.id });
-          sessionId = created.id;
-        }
-      }
-
-      const [{ next }] = await tx
-        .select({ next: max(menuOrders.seq) })
-        .from(menuOrders)
-        .where(eq(menuOrders.restaurantId, restaurant.id));
-      const seq = (next ?? 0) + 1;
-
-      const [order] = await tx
-        .insert(menuOrders)
-        .values({
-          restaurantId: restaurant.id,
-          seq,
-          kind: data.kind,
-          tableId,
-          sessionId,
-          status: initialStatus,
-          customerName: data.kind === "takeaway" ? data.customerName?.trim() ?? null : null,
-          customerPhone: data.kind === "takeaway" ? normalizeTnPhone(data.customerPhone ?? "") : null,
-          pickupAt: data.kind === "takeaway" && data.pickupAt ? new Date(data.pickupAt) : null,
-          note: data.note || null,
-          locale: data.locale,
-          totalMillimes: total.total,
-          idempotencyKey: data.idempotencyKey,
-          acceptedAt: initialStatus === "accepted" ? now : null,
-        })
-        .returning({ id: menuOrders.id, seq: menuOrders.seq });
-
-      await tx.insert(menuOrderItems).values(
-        priced.map((l) => ({
-          orderId: order.id,
-          menuItemId: l.menuItemId,
-          name: names.get(l.menuItemId) ?? "—",
-          priceMillimes: l.priceMillimes,
-          quantity: l.quantity,
-          note: l.note || null,
-          options: l.options,
-        })),
-      );
-      return { id: order.id, seq: order.seq };
-    });
-    if (orderId.seq > 0) {
-      // Web push to opted-in board devices, after the diner already has the response.
-      const placed = { seq: orderId.seq, kind: data.kind, tableLabel, itemCount: priced.reduce((n, l) => n + l.quantity, 0), totalMillimes: total.total };
-      notifyAfterResponse("push-new-order", () => pushNewOrder(restaurant.id, placed));
-    }
-    return { ok: true, orderId: orderId.id, seq: orderId.seq };
-  } catch (e) {
-    console.error("placeOrder failed", e);
-    return { ok: false, error: "generic" };
+  const result = await createMenuOrder({
+    restaurant,
+    menu,
+    plan,
+    kind: data.kind,
+    tableId,
+    lines: data.lines,
+    customerName: data.kind === "takeaway" ? data.customerName?.trim() ?? null : null,
+    customerPhone: data.kind === "takeaway" ? normalizeTnPhone(data.customerPhone ?? "") : null,
+    pickupAt: data.kind === "takeaway" && data.pickupAt ? new Date(data.pickupAt) : null,
+    note: data.note || null,
+    locale: data.locale,
+    idempotencyKey: data.idempotencyKey,
+    status: initialStatus,
+    createdByUserId: null,
+  });
+  if (result.ok && result.created) {
+    // Web push to opted-in board devices, after the diner already has the response.
+    const placed = {
+      seq: result.seq,
+      kind: data.kind,
+      tableLabel,
+      itemCount: data.lines.reduce((n, l) => n + l.quantity, 0),
+      totalMillimes: result.totalMillimes ?? 0,
+    };
+    notifyAfterResponse("push-new-order", () => pushNewOrder(restaurant.id, placed));
   }
+  return result;
 }
 
 /* -------------------------------------------------------------------------- */
@@ -346,12 +233,12 @@ export async function addOrderComment(input: { slug: string; orderId: string; bo
 /* Staff: board, tabs, requests                                                */
 /* -------------------------------------------------------------------------- */
 
+/** Board access: platform staff, the owner, or an active team member (waiter / manager). */
 async function staffRestaurant(restaurantId: unknown) {
   if (!z.uuid().safeParse(restaurantId).success) throw new AuthError("forbidden");
   const user = await getCurrentUser();
   if (!user) throw new AuthError("unauthenticated");
-  const restaurant = await restaurantViewAccess(user, restaurantId as string);
-  if (!restaurant) throw new AuthError("forbidden");
+  const { restaurant } = await restaurantOpsAccess(user, restaurantId as string, "board");
   return { user, restaurant };
 }
 
@@ -367,7 +254,7 @@ async function staffWrite(restaurantId: unknown, fn: (ctx: { user: { id: string 
 }
 
 export async function setOrderStatus(input: { restaurantId: string; orderId: string; to: MenuOrderStatus; reason?: string | null }): Promise<ActionOk> {
-  return staffWrite(input.restaurantId, async ({ restaurant }) => {
+  return staffWrite(input.restaurantId, async ({ user, restaurant }) => {
     if (!z.uuid().safeParse(input.orderId).success) return { ok: false, error: "validation" };
     const [order] = await db
       .select({ id: menuOrders.id, status: menuOrders.status })
@@ -393,6 +280,7 @@ export async function setOrderStatus(input: { restaurantId: string; orderId: str
       .returning({ id: menuOrders.id });
     // Compare-and-set: another staff member may have changed the order meanwhile.
     if (updated.length === 0) return { ok: false, error: "conflict" };
+    await audit(user.id, `order.${input.to}`, order.id, restaurant.id);
     return { ok: true };
   });
 }
@@ -406,6 +294,7 @@ export async function closeTab(input: { restaurantId: string; sessionId: string;
       .where(and(eq(tableSessions.id, input.sessionId), eq(tableSessions.restaurantId, restaurant.id), eq(tableSessions.status, "open")))
       .returning({ id: tableSessions.id });
     if (closed.length === 0) return { ok: false, error: "not_open" };
+    await audit(user.id, `tab.closed_${input.method}`, input.sessionId, restaurant.id);
     await db
       .update(serviceRequests)
       .set({ status: "done", doneAt: new Date() })
@@ -415,9 +304,9 @@ export async function closeTab(input: { restaurantId: string; sessionId: string;
 }
 
 export async function moveTab(input: { restaurantId: string; sessionId: string; toTableId: string }): Promise<ActionOk> {
-  return staffWrite(input.restaurantId, async ({ restaurant }) => {
+  return staffWrite(input.restaurantId, async ({ user, restaurant }) => {
     if (!z.uuid().safeParse(input.sessionId).success || !z.uuid().safeParse(input.toTableId).success) return { ok: false, error: "validation" };
-    return db.transaction(async (tx) => {
+    const res = await db.transaction(async (tx) => {
       await tx.execute(sql`select 1 from restaurants where id = ${restaurant.id} for update`);
       const [session] = await tx
         .select()
@@ -444,6 +333,8 @@ export async function moveTab(input: { restaurantId: string; sessionId: string; 
       await tx.update(serviceRequests).set({ tableId: input.toTableId }).where(and(eq(serviceRequests.sessionId, session.id), eq(serviceRequests.status, "open")));
       return { ok: true } as ActionOk;
     });
+    if (res.ok) await audit(user.id, "tab.moved", input.sessionId, restaurant.id);
+    return res;
   });
 }
 

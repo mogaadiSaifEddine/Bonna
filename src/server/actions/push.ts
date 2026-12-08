@@ -7,7 +7,8 @@ import { db } from "@/db";
 import { pushSubscriptions } from "@/db/schema";
 import { AuthError, getCurrentUser } from "@/lib/auth/session";
 import { isBoardPath, localeOfPath } from "@/lib/push";
-import { restaurantViewAccess } from "@/server/menus";
+import { can } from "@/lib/team";
+import { restaurantOpsRole } from "@/server/team";
 import { pushConfig } from "@/server/push";
 
 export type PushResult = { ok: true } | { ok: false; error: string };
@@ -16,14 +17,14 @@ export type PushStatus = { ok: true; publicKey: string | null; subscribed: boole
 const endpointSchema = z.url({ protocol: /^https$/ }).max(2000);
 const keySchema = z.string().min(8).max(300).regex(/^[A-Za-z0-9_\-=+/]+$/);
 
-/** Signed-in user with access to the restaurant's board (owner or Bonna staff). */
+/** Signed-in user with access to the restaurant's board (owner, Bonna staff or team member). */
 async function boardUser(restaurantId: unknown) {
   if (!z.uuid().safeParse(restaurantId).success) throw new AuthError("forbidden");
   const user = await getCurrentUser();
   if (!user) throw new AuthError("unauthenticated");
-  const restaurant = await restaurantViewAccess(user, restaurantId as string);
-  if (!restaurant) throw new AuthError("forbidden");
-  return { user, restaurant };
+  const access = await restaurantOpsRole(user, restaurantId as string);
+  if (!access || !can(access.role, "board")) throw new AuthError("forbidden");
+  return { user, restaurant: access.restaurant };
 }
 
 async function guarded<T extends { ok: boolean }>(fn: () => Promise<T>): Promise<T | { ok: false; error: string }> {

@@ -68,6 +68,7 @@ export async function RestaurantHeader({ data, base }: { data: PageData; base: s
           { href: `${base}/liens`, label: t("tabLinks") },
           { href: `${base}/commandes`, label: t("tabOrders") },
           { href: `${base}/tables`, label: t("tabTables") },
+          { href: `${base}/statistiques`, label: t("tabStats") },
         ]}
       />
     </div>
@@ -105,7 +106,7 @@ async function FirstRunChecklist({ data, base }: { data: PageData; base: string 
 }
 
 /** Plan-gated feature notice with a WhatsApp route to upgrade. */
-async function UpgradeHint({ message }: { message: string }) {
+export async function UpgradeHint({ message }: { message: string }) {
   const t = await getTranslations("restaurants");
   const whatsapp = await getSetting("whatsapp_number");
   return (

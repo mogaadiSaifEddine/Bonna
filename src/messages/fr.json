@@ -1299,6 +1299,43 @@
     "rotateAllDone": "QR codes renouvelés",
     "qrStyle": "Style du QR",
     "qrStyleDefault": "Couleur du restaurant (comme le QR du menu)",
-    "qrLogo": "Logo au centre"
+    "qrLogo": "Logo au centre",
+    "alertAfterMinutes": "Alerter le propriétaire si une commande n'est pas acceptée après (min)",
+    "alertAfterMinutesHint": "E-mail et notification au propriétaire, une fois par commande. 0 = désactivé."
+  },
+  "orderAlerts": {
+    "enablePush": "Activer les notifications",
+    "pushOn": "Notifications activées sur cet appareil",
+    "pushDenied": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur.",
+    "pushIosHint": "Sur iPhone / iPad : touchez Partager puis « Sur l'écran d'accueil », ouvrez Bonna depuis l'icône, puis activez les notifications.",
+    "pushError": "Impossible d'activer les notifications sur cet appareil.",
+    "pushEnabledTitle": "Notifications activées",
+    "pushEnabledBody": "Cet appareil sera prévenu à chaque nouvelle commande.",
+    "keepScreenOn": "Garder l'écran allumé",
+    "screenOn": "Écran toujours allumé",
+    "installApp": "Installer l'application",
+    "connectionRestored": "Connexion rétablie. Le tableau est à jour.",
+    "manifest": {
+      "name": "Bonna · Commandes",
+      "shortName": "Commandes",
+      "description": "Tableau des commandes en direct"
+    },
+    "push": {
+      "newOrderTitle": "Nouvelle commande #{seq}",
+      "newOrderBodyTable": "Table {table} · {count, plural, one {# article} other {# articles}} · {total}",
+      "newOrderBodyTakeaway": "À emporter · {count, plural, one {# article} other {# articles}} · {total}",
+      "waiterTitle": "Table {table} appelle un serveur",
+      "billTitle": "Table {table} demande l'addition",
+      "serviceBody": "Touchez pour ouvrir le tableau des commandes.",
+      "pendingTitle": "Commande #{seq} en attente depuis {minutes} min",
+      "pendingBody": "Personne ne l'a encore acceptée. Le client attend."
+    },
+    "email": {
+      "subject": "Commande #{seq} non acceptée · {restaurant}",
+      "body": "La commande #{seq} ({where}, {total}) attend depuis {minutes} min sans être acceptée. Le client attend : ouvrez le tableau des commandes pour l'accepter ou la refuser.",
+      "cta": "Ouvrir les commandes",
+      "table": "table {table}",
+      "takeaway": "à emporter"
+    }
   }
 }

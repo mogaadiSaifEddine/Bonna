@@ -144,6 +144,7 @@ const settingsSchema = z.object({
   selfService: z.boolean(),
   tokenRotation: z.enum(["off", "daily", "weekly"]),
   prepMinutes: z.number().int().min(0).max(240),
+  alertAfterMinutes: z.number().int().min(0).max(60).default(2),
 });
 
 export async function saveOrderingSettings(input: { restaurantId: string } & RestaurantOrdering): Promise<TableResult> {

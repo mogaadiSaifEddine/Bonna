@@ -25,6 +25,7 @@ export const DEFAULT_ORDERING: RestaurantOrdering = {
   selfService: false,
   tokenRotation: "off",
   tokenRotatedAt: null,
+  alertAfterMinutes: 2,
 };
 
 /** Stored settings merged over the defaults. */

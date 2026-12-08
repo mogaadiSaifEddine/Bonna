@@ -1299,6 +1299,43 @@
     "rotateAllDone": "تم تجديد رموز QR",
     "qrStyle": "نمط رمز QR",
     "qrStyleDefault": "لون المطعم (مثل رمز القائمة)",
-    "qrLogo": "الشعار في الوسط"
+    "qrLogo": "الشعار في الوسط",
+    "alertAfterMinutes": "تنبيه المالك إذا لم يُقبل الطلب بعد (دقيقة)",
+    "alertAfterMinutesHint": "بريد إلكتروني وإشعار للمالك، مرة واحدة لكل طلب. 0 = معطّل."
+  },
+  "orderAlerts": {
+    "enablePush": "تفعيل الإشعارات",
+    "pushOn": "الإشعارات مفعّلة على هذا الجهاز",
+    "pushDenied": "الإشعارات محظورة لهذا الموقع. اسمحوا بها من إعدادات المتصفح.",
+    "pushIosHint": "على iPhone / iPad: اضغطوا على مشاركة ثم «إضافة إلى الشاشة الرئيسية»، افتحوا Bonna من الأيقونة، ثم فعّلوا الإشعارات.",
+    "pushError": "تعذّر تفعيل الإشعارات على هذا الجهاز.",
+    "pushEnabledTitle": "تم تفعيل الإشعارات",
+    "pushEnabledBody": "سيتم تنبيه هذا الجهاز عند كل طلب جديد.",
+    "keepScreenOn": "إبقاء الشاشة مضاءة",
+    "screenOn": "الشاشة مضاءة دائمًا",
+    "installApp": "تثبيت التطبيق",
+    "connectionRestored": "عاد الاتصال. اللوحة محدّثة.",
+    "manifest": {
+      "name": "Bonna · الطلبات",
+      "shortName": "الطلبات",
+      "description": "لوحة الطلبات المباشرة"
+    },
+    "push": {
+      "newOrderTitle": "طلب جديد #{seq}",
+      "newOrderBodyTable": "طاولة {table} · {count, plural, one {صنف واحد} two {صنفان} few {# أصناف} many {# صنفًا} other {# صنف}} · {total}",
+      "newOrderBodyTakeaway": "للأخذ · {count, plural, one {صنف واحد} two {صنفان} few {# أصناف} many {# صنفًا} other {# صنف}} · {total}",
+      "waiterTitle": "طاولة {table} تطلب نادلًا",
+      "billTitle": "طاولة {table} تطلب الحساب",
+      "serviceBody": "اضغطوا لفتح لوحة الطلبات.",
+      "pendingTitle": "الطلب #{seq} في الانتظار منذ {minutes} دقيقة",
+      "pendingBody": "لم يقبله أحد بعد. الحريف ينتظر."
+    },
+    "email": {
+      "subject": "الطلب #{seq} لم يُقبل · {restaurant}",
+      "body": "الطلب #{seq} ({where}، {total}) ينتظر منذ {minutes} دقيقة دون أن يُقبل. الحريف ينتظر: افتحوا لوحة الطلبات لقبوله أو رفضه.",
+      "cta": "فتح الطلبات",
+      "table": "طاولة {table}",
+      "takeaway": "للأخذ"
+    }
   }
 }

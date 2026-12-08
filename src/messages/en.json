@@ -1299,6 +1299,43 @@
     "rotateAllDone": "QR codes renewed",
     "qrStyle": "QR style",
     "qrStyleDefault": "Restaurant colour (like the menu QR)",
-    "qrLogo": "Logo in the centre"
+    "qrLogo": "Logo in the centre",
+    "alertAfterMinutes": "Alert the owner when an order is not accepted after (min)",
+    "alertAfterMinutesHint": "Email and notification to the owner, once per order. 0 = off."
+  },
+  "orderAlerts": {
+    "enablePush": "Enable notifications",
+    "pushOn": "Notifications on for this device",
+    "pushDenied": "Notifications are blocked for this site. Allow them in the browser settings.",
+    "pushIosHint": "On iPhone / iPad: tap Share then \"Add to Home Screen\", open Bonna from the icon, then enable notifications.",
+    "pushError": "Could not enable notifications on this device.",
+    "pushEnabledTitle": "Notifications enabled",
+    "pushEnabledBody": "This device will be alerted for every new order.",
+    "keepScreenOn": "Keep screen on",
+    "screenOn": "Screen stays on",
+    "installApp": "Install app",
+    "connectionRestored": "Connection restored. The board is up to date.",
+    "manifest": {
+      "name": "Bonna · Orders",
+      "shortName": "Orders",
+      "description": "Live orders board"
+    },
+    "push": {
+      "newOrderTitle": "New order #{seq}",
+      "newOrderBodyTable": "Table {table} · {count, plural, one {# item} other {# items}} · {total}",
+      "newOrderBodyTakeaway": "Takeaway · {count, plural, one {# item} other {# items}} · {total}",
+      "waiterTitle": "Table {table} is calling a waiter",
+      "billTitle": "Table {table} asks for the bill",
+      "serviceBody": "Tap to open the orders board.",
+      "pendingTitle": "Order #{seq} waiting for {minutes} min",
+      "pendingBody": "Nobody has accepted it yet. The customer is waiting."
+    },
+    "email": {
+      "subject": "Order #{seq} not accepted · {restaurant}",
+      "body": "Order #{seq} ({where}, {total}) has been waiting for {minutes} min without being accepted. The customer is waiting: open the orders board to accept or reject it.",
+      "cta": "Open orders",
+      "table": "table {table}",
+      "takeaway": "takeaway"
+    }
   }
 }
